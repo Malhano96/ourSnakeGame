@@ -1,0 +1,150 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36" version="29.3.6">
+  <diagram name="Page-1" id="Xzrvr7U9RqDMNPrC1iHU">
+    <mxGraphModel dx="2305" dy="1103" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-1" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;fontFamily=Verdana;fontSize=12;align=center;" value="Game UI&amp;nbsp;&lt;div&gt;(Start Screen)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="490" width="220" x="510" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-2" parent="kzmhXLF93pvinsaZ1gIr-1" style="html=1;points=[];perimeter=orthogonalPerimeter;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;fontFamily=Verdana;fontSize=12;align=center;" value="" vertex="1">
+          <mxGeometry height="170" width="10" x="105" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-4" edge="1" parent="kzmhXLF93pvinsaZ1gIr-1" style="html=1;verticalAlign=bottom;endArrow=block;labelBackgroundColor=none;fontFamily=Verdana;fontSize=12;edgeStyle=elbowEdgeStyle;elbow=vertical;" target="kzmhXLF93pvinsaZ1gIr-8" value="2. Validate Input">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="130" />
+              <mxPoint x="75" y="130" />
+              <mxPoint x="95" y="110" />
+              <mxPoint x="55" y="100" />
+            </Array>
+            <mxPoint x="115" y="130" as="sourcePoint" />
+            <mxPoint x="259.5" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-6" edge="1" parent="kzmhXLF93pvinsaZ1gIr-1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;" value="2.a.ii. Warns to complete fields correctly&amp;nbsp;&amp;nbsp;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="80" y="410" />
+            </Array>
+            <mxPoint x="110" y="410" as="sourcePoint" />
+            <mxPoint x="-140.5" y="410" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-34" parent="kzmhXLF93pvinsaZ1gIr-1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="80" width="10" x="105" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="QpQHaLhZ6wXpXfL-GevX-1" parent="kzmhXLF93pvinsaZ1gIr-1" style="rounded=0;whiteSpace=wrap;html=1;" value="Pre-condition: Game Launched, User Registered" vertex="1">
+          <mxGeometry height="20" width="300" x="-90" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-29" edge="1" parent="kzmhXLF93pvinsaZ1gIr-1" source="kzmhXLF93pvinsaZ1gIr-1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;" value="4. Redirect to Game Menu">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="50" y="260" as="sourcePoint" />
+            <mxPoint x="-140.5" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-8" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;fontFamily=Verdana;fontSize=12;align=center;" value="System Logic" vertex="1">
+          <mxGeometry height="480" width="100" x="750" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-9" parent="kzmhXLF93pvinsaZ1gIr-8" style="html=1;points=[];perimeter=orthogonalPerimeter;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;fontFamily=Verdana;fontSize=12;align=center;" value="" vertex="1">
+          <mxGeometry height="120" width="10" x="45" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-14" parent="kzmhXLF93pvinsaZ1gIr-8" style="rounded=0;whiteSpace=wrap;html=1;" value="End Use Case (Success)" vertex="1">
+          <mxGeometry height="30" width="270" x="-170" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-15" edge="1" parent="kzmhXLF93pvinsaZ1gIr-8" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;" value="Return error: Invalid credentials">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="100" y="370" />
+            </Array>
+            <mxPoint x="229.5" y="370" as="sourcePoint" />
+            <mxPoint x="50" y="370" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-17" edge="1" parent="kzmhXLF93pvinsaZ1gIr-8" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;" value="3. Show success information">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="45" y="230" as="sourcePoint" />
+            <mxPoint x="-125" y="230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-31" edge="1" parent="kzmhXLF93pvinsaZ1gIr-8" style="endArrow=none;dashed=1;html=1;dashPattern=1 3;strokeWidth=2;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="-90" y="330" />
+              <mxPoint x="30" y="330" />
+            </Array>
+            <mxPoint x="-380.5" y="330" as="sourcePoint" />
+            <mxPoint x="229.5" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-32" connectable="0" parent="kzmhXLF93pvinsaZ1gIr-31" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="2a. Validation Failed" vertex="1">
+          <mxGeometry relative="1" x="-0.0112" y="-8" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-5" edge="1" parent="kzmhXLF93pvinsaZ1gIr-8" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;" value="Return error message">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="45.25" y="390" as="sourcePoint" />
+            <mxPoint x="-135.25" y="390" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-16" parent="kzmhXLF93pvinsaZ1gIr-8" style="rounded=0;whiteSpace=wrap;html=1;" value="User uses correct information (Resume Step 2)" vertex="1">
+          <mxGeometry height="30" width="260" x="-170" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="QpQHaLhZ6wXpXfL-GevX-5" parent="kzmhXLF93pvinsaZ1gIr-8" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="50" width="10" x="45" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-18" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;fontFamily=Verdana;fontSize=12;align=center;" value="Database" vertex="1">
+          <mxGeometry height="475" width="100" x="930" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-19" parent="kzmhXLF93pvinsaZ1gIr-18" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="75" width="10" x="45" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-10" edge="1" parent="kzmhXLF93pvinsaZ1gIr-18" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;" value="Valid credentials">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="45" y="195" as="sourcePoint" />
+            <mxPoint x="-134.5" y="195" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-27" parent="kzmhXLF93pvinsaZ1gIr-18" style="rounded=0;whiteSpace=wrap;html=1;" value="Special Requirement:&lt;div&gt;Hashed Password&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="110" x="-90" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-20" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;fontFamily=Verdana;fontSize=12;align=center;" value="User" vertex="1">
+          <mxGeometry height="480" width="100" x="320" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-21" parent="kzmhXLF93pvinsaZ1gIr-20" style="html=1;points=[];perimeter=orthogonalPerimeter;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;fontFamily=Verdana;fontSize=12;align=center;" value="" vertex="1">
+          <mxGeometry height="170" width="10" x="45" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-33" parent="kzmhXLF93pvinsaZ1gIr-20" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="60" width="10" x="45" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="QpQHaLhZ6wXpXfL-GevX-3" edge="1" parent="kzmhXLF93pvinsaZ1gIr-20" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" target="kzmhXLF93pvinsaZ1gIr-1" value="2.a.iii All fields entered correctly">
+          <mxGeometry relative="1" width="80" as="geometry">
+            <mxPoint x="50" y="450" as="sourcePoint" />
+            <mxPoint x="130" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-25" edge="1" parent="1" source="kzmhXLF93pvinsaZ1gIr-21" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0;entryY=0;labelBackgroundColor=none;fontFamily=Verdana;fontSize=12;edgeStyle=elbowEdgeStyle;elbow=vertical;" target="kzmhXLF93pvinsaZ1gIr-2" value="1. User enters User ID and password">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="230" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-26" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="User" vertex="1">
+          <mxGeometry height="60" width="30" x="280" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="kzmhXLF93pvinsaZ1gIr-11" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" value="Validate User credentials">
+          <mxGeometry relative="1" width="80" as="geometry">
+            <Array as="points">
+              <mxPoint x="915" y="280" />
+            </Array>
+            <mxPoint x="805" y="280" as="sourcePoint" />
+            <mxPoint x="984.5" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QpQHaLhZ6wXpXfL-GevX-6" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="UC-02 - Sequence Diagram - Login" vertex="1">
+          <mxGeometry height="30" width="200" x="280" y="50" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
