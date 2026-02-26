@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36" version="29.5.2">
   <diagram name="Page-1" id="fS726Re7AphDaoCt3mQ_">
-    <mxGraphModel dx="980" dy="1378" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="992" dy="1693" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -43,7 +43,7 @@
         <mxCell id="G9D_AGg57CaIZL9xpDx--2" parent="Nz-jXBHGmD6UlwbwStev-62" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+selectDifficulty() : : Enum(Easy, Normal, Hard)" vertex="1">
           <mxGeometry height="40" width="263" y="168" as="geometry" />
         </mxCell>
-        <mxCell id="G9D_AGg57CaIZL9xpDx--3" parent="Nz-jXBHGmD6UlwbwStev-62" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+selectMazeType() : : Enum(0, 1, 2)" vertex="1">
+        <mxCell id="G9D_AGg57CaIZL9xpDx--3" parent="Nz-jXBHGmD6UlwbwStev-62" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+selectMazeType() : : Enum(0, 1)" vertex="1">
           <mxGeometry height="40" width="263" y="208" as="geometry" />
         </mxCell>
         <mxCell id="Nz-jXBHGmD6UlwbwStev-66" parent="Nz-jXBHGmD6UlwbwStev-62" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+startGame() : : Void" vertex="1">
@@ -156,10 +156,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="Nz-jXBHGmD6UlwbwStev-103" edge="1" parent="1" source="Nz-jXBHGmD6UlwbwStev-67" style="curved=1;startArrow=none;endArrow=open;endSize=12;exitX=1;exitY=0.78;entryX=0.74;entryY=0;rounded=0;" target="Nz-jXBHGmD6UlwbwStev-82" value="executes global queries">
+        <mxCell id="Nz-jXBHGmD6UlwbwStev-103" edge="1" parent="1" source="Nz-jXBHGmD6UlwbwStev-67" style="curved=1;startArrow=none;endArrow=open;endSize=12;exitX=1;exitY=0.78;entryX=0.114;entryY=0;rounded=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="Nz-jXBHGmD6UlwbwStev-82" value="executes global queries">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="730" y="540" />
+              <mxPoint x="590" y="530" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -178,7 +178,7 @@
           <mxGeometry height="30" width="60" x="220" y="860" as="geometry" />
         </mxCell>
         <mxCell id="G9D_AGg57CaIZL9xpDx--8" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28.923076923076923;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;" value="GameEngine" vertex="1">
-          <mxGeometry height="413.9230769230769" width="280" x="590" y="20" as="geometry" />
+          <mxGeometry height="442.9230769230769" width="280" x="590" y="20" as="geometry" />
         </mxCell>
         <mxCell id="G9D_AGg57CaIZL9xpDx--9" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="-isPaused: Boolean" vertex="1">
           <mxGeometry height="29" width="280" y="28.923076923076923" as="geometry" />
@@ -204,23 +204,26 @@
         <mxCell id="G9D_AGg57CaIZL9xpDx--16" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+initSession() : : Void" vertex="1">
           <mxGeometry height="29" width="280" y="210.9230769230769" as="geometry" />
         </mxCell>
-        <mxCell id="G9D_AGg57CaIZL9xpDx--17" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+updateMovement() : : Void" vertex="1">
+        <mxCell id="A64j3Mj6-1bXQ6AbXs7E-1" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+gameStartTracking() : : Void" vertex="1">
           <mxGeometry height="29" width="280" y="239.9230769230769" as="geometry" />
         </mxCell>
-        <mxCell id="G9D_AGg57CaIZL9xpDx--18" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+checkCollisions() : : Boolean" vertex="1">
+        <mxCell id="G9D_AGg57CaIZL9xpDx--17" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+updateMovement() : : Void" vertex="1">
           <mxGeometry height="29" width="280" y="268.9230769230769" as="geometry" />
         </mxCell>
-        <mxCell id="G9D_AGg57CaIZL9xpDx--19" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+spawnFood() : : Void" vertex="1">
+        <mxCell id="G9D_AGg57CaIZL9xpDx--18" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+checkCollisions() : : Boolean" vertex="1">
           <mxGeometry height="29" width="280" y="297.9230769230769" as="geometry" />
         </mxCell>
-        <mxCell id="G9D_AGg57CaIZL9xpDx--22" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+updateHUD() : : Void" vertex="1">
+        <mxCell id="G9D_AGg57CaIZL9xpDx--19" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+spawnFood() : : Void" vertex="1">
           <mxGeometry height="29" width="280" y="326.9230769230769" as="geometry" />
         </mxCell>
-        <mxCell id="G9D_AGg57CaIZL9xpDx--20" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+pauseGame() : : Void" vertex="1">
+        <mxCell id="G9D_AGg57CaIZL9xpDx--22" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+updateHUD() : : Void" vertex="1">
           <mxGeometry height="29" width="280" y="355.9230769230769" as="geometry" />
         </mxCell>
-        <mxCell id="G9D_AGg57CaIZL9xpDx--21" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+processGameOver() : : Void" vertex="1">
+        <mxCell id="G9D_AGg57CaIZL9xpDx--20" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+pauseGame() : : Void" vertex="1">
           <mxGeometry height="29" width="280" y="384.9230769230769" as="geometry" />
+        </mxCell>
+        <mxCell id="G9D_AGg57CaIZL9xpDx--21" parent="G9D_AGg57CaIZL9xpDx--8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+processGameOver() : : Void" vertex="1">
+          <mxGeometry height="29" width="280" y="413.9230769230769" as="geometry" />
         </mxCell>
         <mxCell id="G9D_AGg57CaIZL9xpDx--26" edge="1" parent="1" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;exitX=0.993;exitY=0.079;exitDx=0;exitDy=0;exitPerimeter=0;" value="difficulty/mazeType">
           <mxGeometry relative="1" width="160" as="geometry">
@@ -233,6 +236,9 @@
         </mxCell>
         <mxCell id="G9D_AGg57CaIZL9xpDx--29" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="1" vertex="1">
           <mxGeometry height="30" width="60" x="540" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="84__OQdlzO__Odzig8eT-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="UML Class Diagram" vertex="1">
+          <mxGeometry height="30" width="130" x="80" y="-30" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
