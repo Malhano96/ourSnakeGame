@@ -1,46 +1,73 @@
-### The Snake
+# SnakePlus - Group A1
+## COMP 5541 Winter 2026
 
-A simple snake game in java .
-Using Threads and Java Swing to display the game.
-The code is well commented, if you have any questions or want to continue this project feel free to do so 👌
+Extended from [hexadeciman/Snake](https://github.com/hexadeciman/Snake).
+Original source files preserved in `src/snakeplus/core/`.
 
-### How it looks:
-![alt tag](https://i.imgur.com/RVxiGad.png)
+## Setup
+1. Clone this repo
+2. Download `sqlite-jdbc-3.45.3.0.jar` → place in `lib/`
+   (https://github.com/xerial/sqlite-jdbc/releases)
+3. `chmod +x build.sh run.sh`
+4. `./build.sh` → produces `SnakePlus.jar`
+5. `./run.sh` or `java -jar SnakePlus.jar`
 
-### How you can support me:
-<a href="https://www.buymeacoffee.com/w9h0f8K" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
-
-### How to run the project:
-
-#### Requirements:
-* Java runtime installed
-* Alternatively: Docker
-
-#### How to play the game:
-* Just download the SnakeGame.jar file
-* Run it
-* Start playing with the arrows keys
-* If you lose, just close it and re-open it (I will add a restart button possibly)
-
-#### How to run on Mac OSX with Docker:
-* Install [Xquartz](https://www.xquartz.org/)
-* Launch XQuartz. Under the XQuartz menu, select Preferences
-* Go to the security tab and ensure "Allow connections from network clients" is checked.
-* In XQuartz terminal: Run xhost + ${hostname} to allow connections to the macOS host *
-* run ```sudo docker-compose up --build```
-
-#### Troubleshooting (No X11 DISPLAY variable was set):
-* If on linux make sure you don't have a headless version of Java installed
-* Otherwise check to make sure display environment variable is set
+## Structure
 ```
-export DISPLAY=:0.0
+src/snakeplus/
+├── Main.java                 ← New entry point (Phase 0)
+│
+├── core/                     ← ORIGINAL hexadeciman/Snake (package decl added)
+│   ├── Main.java                 (kept for reference)
+│   ├── Window.java
+│   ├── ThreadsController.java
+│   ├── DataOfSquare.java
+│   ├── SquarePanel.java
+│   ├── KeyboardListener.java
+│   └── Tuple.java
+│
+├── extension/                ← All new logic from A3 design
+│   ├── Difficulty.java           READY (enum)
+│   ├── MazeType.java             READY (enum)
+│   ├── UserRole.java             READY (enum)
+│   ├── Direction.java            READY (enum)
+│   ├── GameRecord.java           READY (data class)
+│   ├── PasswordUtil.java         READY (utility)
+│   ├── InputValidator.java       READY (utility)
+│   ├── schema.sql                READY (DB schema)
+│   ├── DatabaseManager.java      STUB → Parts 1, 2, 6, 7
+│   ├── SessionManager.java       STUB → Part 3
+│   ├── User.java                 STUB → Part 3
+│   ├── Player.java               STUB → Part 3
+│   ├── Administrator.java        STUB → Part 3
+│   ├── GameEngine.java           STUB → Part 5
+│   └── GameDataManager.java      STUB → Part 6
+│
+└── ui/                       ← All Swing panels
+    ├── MainFrame.java            STUB → Phase 0
+    ├── LoginPanel.java           STUB → Part 4
+    ├── SignUpPanel.java          STUB → Part 4
+    ├── MainMenuPanel.java        STUB → Part 4
+    ├── GamePanel.java            STUB → Part 5
+    ├── HistoryPanel.java         STUB → Part 7
+    └── AdminPanel.java           STUB → Part 7
 ```
 
-### Mentions
-#### Blog Posts:
-- [hackr.io](https://hackr.io/blog/java-projects)
-- [NullClass](https://nullclass.com/free-java-projects-for-beginners-2021-with-source-code/)
-- [niithanoi.edu.vn](https://niithanoi.edu.vn/10-project-java-mien-phi-danh-cho-nguoi-moi-hoc.html#h2-title-10) 
+## Part Ownership
 
-#### Academia:
-- [NCU CSIE Taiwan Uni.](https://www.csie.ntu.edu.tw/~d00922011/java/304/java.html)
+| Part | Builds | Tests (from A3) |
+|------|--------|-----------------|
+| Phase 0 | Main.java, MainFrame, Timer refactor, obstacle color in DataOfSquare | — |
+| 1. DB Foundation | DatabaseManager: connection + schema methods | ITC-08 |
+| 2. Auth Backend | DatabaseManager: user methods | TC-09, TC-10 |
+| 3. Session+Users | SessionManager, User, Player, Administrator | TC-01–03, TC-07, TC-08, TC-11 |
+| 4. Auth UI | LoginPanel, SignUpPanel, MainMenuPanel | ITC-01, ITC-02, ITC-07 |
+| 5. GameEngine | GameEngine, GamePanel | TC-16–24, ITC-03 |
+| 6. Data Pipeline | GameDataManager, DatabaseManager: saveGameRecord | TC-25–27, ITC-04 |
+| 7. History/Admin | HistoryPanel, AdminPanel, DatabaseManager: query methods | TC-04, TC-12–15, ITC-05–06 |
+
+## Ground Rules
+- Pull before you push
+- Write your unit tests alongside your implementation
+- Push working code daily, even if incomplete
+- Original files in `core/` stay recognizable — extend or wrap, don't delete

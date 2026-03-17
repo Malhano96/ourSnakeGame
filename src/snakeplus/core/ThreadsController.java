@@ -1,6 +1,19 @@
+package snakeplus.core;
+
 import java.util.ArrayList;
 
-
+/**
+ * ORIGINAL FILE from hexadeciman/Snake
+ * Only change: added package declaration.
+ *
+ * KEY ISSUES for Phase 0 / Part 5 refactoring:
+ * - Extends Thread with while(true)/sleep(50) — must become javax.swing.Timer
+ * - Updates Swing components off-EDT (thread-unsafe)
+ * - Snake wraps at edges (modulo) — A3 requires wall collision = game over
+ * - stopTheGame() is infinite loop — needs to become processGameOver() with data pipeline
+ * - x/y coordinate usage is inconsistent between checkCollision and spawnFood
+ * - No pause, no restart, no score tracking, no obstacle support
+ */
 //Controls all the game logic .. most important class in this project.
 public class ThreadsController extends Thread {
 	 ArrayList<ArrayList<DataOfSquare>> Squares= new ArrayList<ArrayList<DataOfSquare>>();

@@ -1,3 +1,11 @@
+package snakeplus.core;
+
+/**
+ * ORIGINAL FILE from hexadeciman/Snake
+ * Only change: added package declaration.
+ * Could be replaced with java.awt.Point, but keeping it for traceability.
+ * Note: xf/yf fields are unused in the original code.
+ */
 public class Tuple { 
 	  public  int x; 
 	  public  int y; 
@@ -26,4 +34,4 @@ public class Tuple {
 	  }
 		  
 		  
-} 
+}

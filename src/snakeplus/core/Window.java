@@ -1,10 +1,17 @@
+package snakeplus.core;
+
 import java.awt.GridLayout;
 import java.awt.event.KeyListener;
 import java.util.ArrayList;
 
 import javax.swing.JFrame;
 
-
+/**
+ * ORIGINAL FILE from hexadeciman/Snake
+ * Only change: added package declaration.
+ * Phase 0 will refactor layout from GridLayout-only to BorderLayout+CardLayout
+ * to accommodate HUD side panel and menu screens.
+ */
 class Window extends JFrame{
 	private static final long serialVersionUID = -2542001418764869760L;
 	public static ArrayList<ArrayList<DataOfSquare>> Grid;

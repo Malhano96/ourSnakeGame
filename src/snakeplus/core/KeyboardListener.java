@@ -1,6 +1,17 @@
+package snakeplus.core;
+
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
+/**
+ * ORIGINAL FILE from hexadeciman/Snake
+ * Only change: added package declaration.
+ *
+ * Part 5 will refactor to:
+ * - Use Direction enum instead of raw int codes
+ * - Call gameEngine.setDirection() instead of writing to a public static field
+ * - Add P key for pause toggle
+ */
  public class KeyboardListener extends KeyAdapter{
  	
  		public void keyPressed(KeyEvent e){

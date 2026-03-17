@@ -1,6 +1,15 @@
+package snakeplus.core;
+
 import java.util.ArrayList;
 import java.awt.Color;
 
+/**
+ * ORIGINAL FILE from hexadeciman/Snake
+ * Only change: added package declaration.
+ *
+ * Phase 0 TODO: add index 3 (obstacle color, e.g. Color.GRAY) to support MazeType.OBSTACLES.
+ * Currently: 0=darkGray (snake), 1=blue (food), 2=white (empty).
+ */
 public class DataOfSquare {
 
 	
