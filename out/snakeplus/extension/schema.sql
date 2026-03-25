@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE TABLE IF NOT EXISTS game_records (
-    run_id         TEXT    PRIMARY KEY,
+    run_id         INTEGER PRIMARY KEY,
     user_id        INTEGER NOT NULL,
     score          INTEGER NOT NULL DEFAULT 0,
     duration       INTEGER NOT NULL DEFAULT 0,
@@ -19,9 +19,9 @@ CREATE TABLE IF NOT EXISTS game_records (
     food_consumed  INTEGER NOT NULL DEFAULT 0,
     difficulty     TEXT    NOT NULL DEFAULT 'NORMAL',
     maze_type      TEXT    NOT NULL DEFAULT 'EMPTY',
-    timestamp      TEXT    NOT NULL,
+    timestamp_start TEXT    NOT NULL,
+    timestamp_end  TEXT    NOT NULL,
     move_list      TEXT,
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_game_records_user ON game_records(user_id);
