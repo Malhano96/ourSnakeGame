@@ -31,7 +31,7 @@ public class SessionManager {
     public void logout() {
         // TODO Part 3
     }
-
+// here too
     public int getCurrentUserID() { return currentUserID; }
     public String getCurrentUserName() { return currentUserName; }
     public UserRole getCurrentRole() { return currentRole; }
