@@ -10,6 +10,11 @@ import javax.swing.JPanel;
  */
 public class LoginPanel extends JPanel {
 
+
+/**
+ *  HOWS IT GOING HOMIE, this is the part I will be doing!!!
+ */
+
     public LoginPanel(MainFrame frame) {
         // TODO Part 4: username field, password field, login button,
         //   "Sign Up" link that calls frame.showCard("signup")
