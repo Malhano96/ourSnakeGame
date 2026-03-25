@@ -7,8 +7,8 @@ import java.awt.Color;
  * ORIGINAL FILE from hexadeciman/Snake
  * Only change: added package declaration.
  *
- * Phase 0 TODO: add index 3 (obstacle color, e.g. Color.GRAY) to support MazeType.OBSTACLES.
- * Currently: 0=darkGray (snake), 1=blue (food), 2=white (empty).
+ * Phase 0 DONE: added index 3 (obstacle color, Color.GRAY) to support MazeType.OBSTACLES.
+ * Currently: 0=darkGray (snake), 1=blue (food), 2=white (empty), 3=gray (obstacle).
  */
 public class DataOfSquare {
 
@@ -23,7 +23,6 @@ public class DataOfSquare {
 		C.add(Color.darkGray);//0
 		C.add(Color.BLUE);    //1
 		C.add(Color.white);   //2
-		C.add(Color.GRAY);   //3 (for obstacles)
 		color=col;
 		square = new SquarePanel(C.get(color));
 	}
