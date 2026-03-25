@@ -6,6 +6,8 @@ package snakeplus.extension;
  * Owner: Part 3.
  * Test cases: TC-01, TC-02, TC-03
  */
+
+
 public abstract class User {
 
     protected int userID;
@@ -18,38 +20,47 @@ public abstract class User {
         this.passwordHash = passwordHash;
     }
 
-    /**
-     * Validates credentials, retrieves role, instantiates correct subclass,
-     * calls SessionManager.login(). A3 Section 14.1, TC-01.
-     * @return true if login succeeded
-     */
     public static boolean login(String username, String password, DatabaseManager db) {
-        // TODO Part 3
-        return false;
+        try {
+            var userRow = db.getUserByUsername(username);
+            if (userRow == null) return false;
+
+            int id = userRow.userID();
+            String storedHash = userRow.passwordHash();
+            String salt = userRow.salt();
+            UserRole role = userRow.role();
+
+            if (!PasswordUtil.verify(password, salt, storedHash))
+                return false;
+
+            User user = createFromRole(id, username, storedHash, role);
+            SessionManager.getInstance().login(id, username, role);
+            return true;
+
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    /** Ends session via SessionManager. TC-02. */
     public static void logout() {
-        // TODO Part 3
+        SessionManager.getInstance().logout();
     }
 
-    /**
-     * Validates input, hashes password, calls db.createUser().
-     * A3 Section 14.1, Issue 3 resolution. TC-03.
-     * @return true if registration succeeded
-     */
     public static boolean register(String username, String password, DatabaseManager db) {
-        // TODO Part 3
-        return false;
+        if (!InputValidator.validateUsername(username)) return false;
+        if (!InputValidator.validatePassword(password)) return false;
+
+        String salt = PasswordUtil.generateSalt();
+        String hash = PasswordUtil.hash(password, salt);
+
+        return db.createUser(username, hash, salt, UserRole.PLAYER);
     }
 
-    /**
-     * Factory method — returns Player or Administrator based on role.
-     * A3 Issue 7 resolution.
-     */
     public static User createFromRole(int userID, String userName, String passwordHash, UserRole role) {
-        // TODO Part 3
-        return null;
+        return switch (role) {
+            case PLAYER -> new Player(userID, userName, passwordHash);
+            case ADMIN -> new Administrator(userID, userName, passwordHash);
+        };
     }
 
     public int getUserID() { return userID; }

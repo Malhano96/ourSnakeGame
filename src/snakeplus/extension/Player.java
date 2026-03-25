@@ -1,6 +1,6 @@
-package snakeplus.extension;
 
-import java.util.List;
+
+
 
 /**
  * Player subclass of User.
@@ -8,6 +8,10 @@ import java.util.List;
  * Owner: Part 3.
  * Test cases: TC-04, TC-05, TC-06
  */
+package snakeplus.extension;
+
+import java.util.List;
+
 public class Player extends User {
 
     private Difficulty activeDifficulty = Difficulty.NORMAL;
@@ -17,25 +21,20 @@ public class Player extends User {
         super(userID, userName, passwordHash);
     }
 
-    /** Fetch own game records. TC-04. */
     public List<GameRecord> viewPersonalHistory(DatabaseManager db) {
-        // TODO Part 3
-        return List.of();
+        return db.queryPlayerHistory(this.userID);
     }
 
-    /** Cycle difficulty. TC-05/TC-06 use this before startGame. */
     public void selectDifficulty(Difficulty difficulty) {
         this.activeDifficulty = difficulty;
     }
 
-    /** Cycle maze layout. */
     public void selectMazeType(MazeType maze) {
         this.activeMaze = maze;
     }
 
-    /** Launch a game session with current settings. TC-06. */
     public void startGame() {
-        // TODO Part 3: call GameEngine.initSession() with activeDifficulty, activeMaze
+        GameEngine.initSession(this.userID, this.activeDifficulty, this.activeMaze);
     }
 
     public Difficulty getActiveDifficulty() { return activeDifficulty; }
