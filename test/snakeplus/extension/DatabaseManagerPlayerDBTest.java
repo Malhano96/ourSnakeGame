@@ -109,77 +109,66 @@ class DatabaseManagerPlayerDBTest {
 
     @Test
     @DisplayName("InputValidator: valid username accepted")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_validUsername() {
         assertTrue(InputValidator.isValidUsername("player1"));
     }
 
     @Test
     @DisplayName("InputValidator: 3 chars accepted (boundary)")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_min3() {
         assertTrue(InputValidator.isValidUsername("abc"));
     }
 
     @Test
     @DisplayName("InputValidator: 2 chars rejected (boundary)")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_tooShort() {
         assertFalse(InputValidator.isValidUsername("ab"));
     }
 
     @Test
     @DisplayName("InputValidator: 20 chars accepted (boundary)")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_max20() {
         assertTrue(InputValidator.isValidUsername("a".repeat(20)));
     }
 
     @Test
     @DisplayName("InputValidator: 21 chars rejected (boundary)")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_tooLong() {
         assertFalse(InputValidator.isValidUsername("a".repeat(21)));
     }
 
     @Test
     @DisplayName("InputValidator: special chars rejected")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_specialChars() {
         assertFalse(InputValidator.isValidUsername("user!name"));
     }
 
     @Test
     @DisplayName("InputValidator: null username rejected")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_nullUsername() {
         assertFalse(InputValidator.isValidUsername(null));
     }
 
     @Test
     @DisplayName("InputValidator: valid password accepted")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_validPassword() {
         assertTrue(InputValidator.isValidPassword("SecureP1"));
     }
 
     @Test
     @DisplayName("InputValidator: password missing uppercase rejected")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_noUppercase() {
         assertFalse(InputValidator.isValidPassword("nouppercase1"));
     }
 
     @Test
     @DisplayName("InputValidator: password missing digit rejected")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_noDigit() {
         assertFalse(InputValidator.isValidPassword("NoDigitHere"));
     }
 
     @Test
     @DisplayName("InputValidator: password too short rejected")
-    @Disabled("Remove @Disabled once InputValidator is implemented")
     void inputValidator_tooShortPassword() {
         assertFalse(InputValidator.isValidPassword("Short1A"));
     }
@@ -188,7 +177,6 @@ class DatabaseManagerPlayerDBTest {
 
     @Test
     @DisplayName("PasswordUtil: hash is not plaintext")
-    @Disabled("Remove @Disabled once PasswordUtil is implemented")
     void passwordUtil_hashNotPlaintext() {
         String salt = PasswordUtil.generateSalt();
         String hash = PasswordUtil.hash("password", salt);
@@ -197,7 +185,6 @@ class DatabaseManagerPlayerDBTest {
 
     @Test
     @DisplayName("PasswordUtil: same password, different salt → different hash")
-    @Disabled("Remove @Disabled once PasswordUtil is implemented")
     void passwordUtil_differentSalts() {
         String salt1 = PasswordUtil.generateSalt();
         String salt2 = PasswordUtil.generateSalt();
@@ -207,7 +194,6 @@ class DatabaseManagerPlayerDBTest {
 
     @Test
     @DisplayName("PasswordUtil: verify correct password returns true")
-    @Disabled("Remove @Disabled once PasswordUtil is implemented")
     void passwordUtil_verifyCorrect() {
         String salt = PasswordUtil.generateSalt();
         String hash = PasswordUtil.hash("password", salt);
@@ -216,7 +202,6 @@ class DatabaseManagerPlayerDBTest {
 
     @Test
     @DisplayName("PasswordUtil: verify wrong password returns false")
-    @Disabled("Remove @Disabled once PasswordUtil is implemented")
     void passwordUtil_verifyWrong() {
         String salt = PasswordUtil.generateSalt();
         String hash = PasswordUtil.hash("password", salt);
@@ -225,7 +210,6 @@ class DatabaseManagerPlayerDBTest {
 
     @Test
     @DisplayName("PasswordUtil: generateSalt returns non-null non-empty")
-    @Disabled("Remove @Disabled once PasswordUtil is implemented")
     void passwordUtil_saltNotNull() {
         String salt = PasswordUtil.generateSalt();
         assertNotNull(salt);
