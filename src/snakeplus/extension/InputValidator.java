@@ -56,22 +56,53 @@ package snakeplus.extension;
 public class InputValidator {
 
     public static boolean isValidUsername(String username) {
-        // TODO: implement
-        return false;
+        // is the username empty or null?
+        if (username == null || username.isEmpty())
+            return false;
+        // does the username match the regex for 3-20 alphanumeric characters?
+        return username.matches("^[a-zA-Z0-9]{3,20}$");
     }
 
     public static boolean isValidPassword(String password) {
-        // TODO: implement
-        return false;
+        // is the password empty or null?
+        if (password == null || password.isEmpty()) {
+            return false;
+        }
+        // does the password fail any criteria?
+        return password.length() >= 8
+            && password.matches(".*[A-Z].*")
+            && password.matches(".*[a-z].*")
+            && password.matches(".*[0-9].*");
     }
 
     public static String getUsernameError(String username) {
-        // TODO: implement — return error message string, or null if valid
-        return null;
+        if (username == null || username.isEmpty()) {
+            return "Username cannot be empty.";
+        }
+        if (!username.matches("^[a-zA-Z0-9]{3,20}$")) {
+            if (username.length() < 3 || username.length() > 20) {
+                return "Username must be 3-20 characters.";
+            } else {
+                return "Username must be alphanumeric only.";
+            }
+        }
+        return null; // valid
+        
     }
 
     public static String getPasswordError(String password) {
-        // TODO: implement — return error message string, or null if valid
-        return null;
+        if (password == null || password.isEmpty()) {
+            return "Password cannot be empty.";
+        }
+        if (password.length() < 8) {
+            return "Password must be at least 8 characters.";
+        }
+        if (!password.matches(".*[A-Z].*"))
+            return "Password must contain at least one uppercase letter.";
+        if (!password.matches(".*[a-z].*"))
+            return "Password must contain at least one lowercase letter.";
+        if (!password.matches(".*[0-9].*"))
+            return "Password must contain at least one digit.";
+        return null; // valid
     }
 }

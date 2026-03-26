@@ -9,6 +9,10 @@
 
 set -e
 
+mkdir -p test-reports
+exec > >(tee test-reports/output.txt) 2>&1
+
+
 # ── Paths ─────────────────────────────────────────────────────────────────
 OUT_MAIN="out/main"
 OUT_TEST="out/test"
@@ -38,6 +42,9 @@ fi
 # ── Create reports dir ────────────────────────────────────────────────────
 mkdir -p "$REPORTS_DIR"
 
+# ── Rebuild before running ────────────────────────────────────────────────
+./build_tests.sh
+
 # ── Run ───────────────────────────────────────────────────────────────────
 echo "=== Running SnakePlus Tests ==="
 echo ""
@@ -45,31 +52,34 @@ echo ""
 if [ $# -eq 0 ]; then
     # Run all tests, scan the out/test classpath
     java -Djava.awt.headless=true \
-         -jar "$JUNIT_JAR" \
+         -jar "$JUNIT_JAR" execute \
          --class-path "$CP" \
          --scan-class-path "$OUT_TEST" \
          --reports-dir "$REPORTS_DIR" \
          --details verbose \
-         --details-theme ascii
+         --details-theme ascii \
+         --disable-ansi-colors 
 else
     # If argument looks like a class name (contains a dot), select that class
     if [[ "$1" == *"."* ]]; then
         java -Djava.awt.headless=true \
-             -jar "$JUNIT_JAR" \
+             -jar "$JUNIT_JAR" execute \
              --class-path "$CP" \
              --select-class "$1" \
              --reports-dir "$REPORTS_DIR" \
              --details verbose \
-             --details-theme ascii
+             --details-theme ascii \
+             --disable-ansi-colors
     else
         # Pass all arguments through (e.g. --tag, --include-engine)
         java -Djava.awt.headless=true \
-             -jar "$JUNIT_JAR" \
+             -jar "$JUNIT_JAR" execute \
              --class-path "$CP" \
              --scan-class-path "$OUT_TEST" \
              --reports-dir "$REPORTS_DIR" \
              --details verbose \
              --details-theme ascii \
+             --disable-ansi-colors \
              "$@"
     fi
 fi
