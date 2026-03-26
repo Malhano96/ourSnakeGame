@@ -8,10 +8,10 @@ test/snakeplus/
 │   ├── UserTest.java                     TC-01, TC-02, TC-03
 │   ├── PlayerTest.java                   TC-04, TC-05, TC-06
 │   ├── AdministratorTest.java            TC-07, TC-08
-│   ├── DatabaseManagerPlayerDBTest.java  TC-09, TC-10
+│   ├── DatabaseManagerPlayerDBTest.java  TC-09, TC-10 + InputValidator + PasswordUtil
 │   ├── UserRoleTest.java                 TC-11
 │   ├── HistoryQueryTest.java             TC-12, TC-13, TC-14, TC-15
-│   ├── GameEngineTest.java               TC-16, TC-17, TC-18, TC-19, TC-20, TC-21, TC-22, TC-23, TC-24
+│   ├── GameEngineTest.java               TC-16 to TC-24 + Direction enum
 │   └── GameDataManagerTest.java          TC-25, TC-26, TC-27
 └── integration/                       ← Integration tests (ITC-01 to ITC-08)
     ├── SignUpFlowTest.java               ITC-01
@@ -22,6 +22,18 @@ test/snakeplus/
     ├── AdminHistoryFlowTest.java         ITC-06
     ├── InvalidLoginFlowTest.java         ITC-07
     └── DBFailureFlowTest.java            ITC-08
+```
+
+```
+test/snakeplus/
+└── ui/                                ← UI display logic tests
+    ├── MainFrameTest.java                CardLayout navigation (6 tests)
+    ├── LoginPanelTest.java               Fields, buttons, error label (5 tests)
+    ├── SignUpPanelTest.java              Fields, buttons, error area (5 tests)
+    ├── MainMenuPanelTest.java            Role-based button visibility (3 tests)
+    ├── GamePanelTest.java                Grid, HUD, overlays (6 tests)
+    ├── HistoryPanelTest.java             Table, columns, filters (6 tests)
+    └── AdminPanelTest.java               Table, player column, filters (6 tests)
 ```
 
 ## How to use
@@ -77,3 +89,10 @@ without Mockito first, using real in-memory SQLite.
 | PlayerHistoryFlowTest | Olivier (Part 7) | ITC-05 |
 | AdminHistoryFlowTest | Olivier (Part 7) | ITC-06 |
 | DBFailureFlowTest | Yiorgio (Part 1) | ITC-08 |
+| MainFrameTest | Phase 0 | CardLayout nav |
+| LoginPanelTest | Majed (Part 4) | Display logic |
+| SignUpPanelTest | Majed (Part 4) | Display logic |
+| MainMenuPanelTest | Majed (Part 4) | Display logic |
+| GamePanelTest | Youcef (Part 5) | Display logic |
+| HistoryPanelTest | Olivier (Part 7) | Display logic |
+| AdminPanelTest | Olivier (Part 7) | Display logic |

@@ -1,103 +1,73 @@
 package snakeplus.integration;
 
-import snakeplus.extension.*;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+import snakeplus.extension.*;
 
 /**
  * Integration test: New User Sign Up (ITC-01)
- * A3 reference: Section 19.3, page 115.
- *
+ * A3 Section 19.3, page 115.
  * Owner: Majed (Part 4 — Auth UI)
  *
- * Components under test:
- *   SignUpPanel → User.register() → DatabaseManager (validation + insert)
- *   → SessionManager → SQLite DB
- *
- * This is a top-down integration test. It verifies the full sign-up flow
- * from UI action through to database persistence.
- *
- * For headless testing, simulate the UI actions by calling the underlying
- * methods directly (User.register, DatabaseManager.registerUser) rather
- * than clicking Swing buttons.
+ * Flow: SignUpPanel → User.register(username, password, db)
+ *   → InputValidator → PasswordUtil → db.createUser() → SQLite
  */
 @DisplayName("ITC-01: New User Sign Up Flow")
 class SignUpFlowTest {
 
+    private DatabaseManager db;
+
     @BeforeEach
     void setUp() {
-        // TODO: Initialize in-memory SQLite via DatabaseManager
-        // TODO: Reset SessionManager
-        // TODO: Create AppFrame (headless) if testing via UI layer
+        // TODO: db = new DatabaseManager(":memory:");
+        // TODO: SessionManager.getInstance().logout();
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: Close DB, dispose frame
+        // TODO: db.close();
     }
 
-    // ── Main flow ────────────────────────────────────────────────────────────
-
     @Test
-    @DisplayName("ITC-01: Valid sign-up creates user in DB and redirects")
+    @DisplayName("ITC-01: Valid sign-up creates user and allows login")
     @Disabled("Remove @Disabled once sign-up flow is implemented")
     void itc01_validSignUp() {
-        // Steps from A3:
-        //   1. Enter "newplayer" as username, "SecurePass123" as password
-        //   2. User.register() validates: username 3-20 alphanum, password 8+ with upper/lower/digit
-        //   3. checkUsernameExists returns false
-        //   4. Password is hashed, user inserted into DB
-        //
-        // TODO: String err = SnakePlus.User.register("newplayer", "SecurePass123", app)
-        // TODO: assertNull(err) — success
-        // TODO: Verify user exists in DB: db.checkUsernameExists("newplayer") == true
-        // TODO: Verify user can now log in: db.verifyUser("newplayer", "SecurePass123") != null
+        // TODO: assertTrue(User.register("newplayer", "SecurePass1", db));
+        // TODO: assertTrue(db.checkUsernameExists("newplayer"));
+        // TODO: assertTrue(User.login("newplayer", "SecurePass1", db));
         fail("Not yet implemented");
     }
 
-    // ── Boundary cases ───────────────────────────────────────────────────────
-
     @Test
-    @DisplayName("ITC-01 boundary: empty username shows error")
+    @DisplayName("ITC-01 boundary: empty username rejected")
     @Disabled("Remove @Disabled once sign-up flow is implemented")
     void itc01_emptyUsername() {
-        // TODO: String err = SnakePlus.User.register("", "SecurePass123", app)
-        //       OR: err = DatabaseManager.registerUser("", "SecurePass123")
-        // TODO: assertNotNull(err)
+        // TODO: assertFalse(User.register("", "SecurePass1", db));
         fail("Not yet implemented");
     }
 
     @Test
-    @DisplayName("ITC-01 boundary: duplicate username shows error")
+    @DisplayName("ITC-01 boundary: duplicate username rejected")
     @Disabled("Remove @Disabled once sign-up flow is implemented")
-    void itc01_duplicateUsername() {
-        // TODO: Register "newplayer" first
-        // TODO: String err = register again with "newplayer"
-        // TODO: assertNotNull(err) — "Username already taken"
+    void itc01_duplicate() {
+        // TODO: User.register("newplayer", "SecurePass1", db);
+        // TODO: assertFalse(User.register("newplayer", "OtherPass1", db));
         fail("Not yet implemented");
     }
 
     @Test
-    @DisplayName("ITC-01 boundary: username < 3 chars shows error")
+    @DisplayName("ITC-01 boundary: username < 3 chars rejected")
     @Disabled("Remove @Disabled once sign-up flow is implemented")
-    void itc01_usernameTooShort() {
-        // TODO: assertNotNull(register("ab", "SecurePass123", app))
+    void itc01_shortUsername() {
+        // TODO: assertFalse(User.register("ab", "SecurePass1", db));
         fail("Not yet implemented");
     }
 
     @Test
-    @DisplayName("ITC-01 boundary: username with special chars shows error")
-    @Disabled("Remove @Disabled once sign-up flow is implemented")
-    void itc01_usernameSpecialChars() {
-        // TODO: assertNotNull(register("bad!user", "SecurePass123", app))
-        fail("Not yet implemented");
-    }
-
-    @Test
-    @DisplayName("ITC-01 boundary: password missing complexity shows error")
+    @DisplayName("ITC-01 boundary: weak password rejected")
     @Disabled("Remove @Disabled once sign-up flow is implemented")
     void itc01_weakPassword() {
-        // TODO: assertNotNull(register("newplayer", "nodigit", app))
+        // TODO: assertFalse(User.register("newplayer", "nodigit", db));
         fail("Not yet implemented");
     }
 }

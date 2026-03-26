@@ -1,90 +1,74 @@
 package snakeplus.integration;
 
-import snakeplus.extension.*;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+import snakeplus.extension.*;
 
 /**
  * Integration test: Database Connection Failure (ITC-08)
- * A3 reference: Section 19.3, page 122.
- *
+ * A3 Section 19.3, page 122.
  * Owner: Yiorgio (Part 1 — DB Foundation)
  *
- * Components: GameEngine.processGameOver() → GameDataManager.finalizeGameData()
- *             → DatabaseManager.saveGameResult() → SQLException
- *             → Error handling system → UI notification
- *
- * Key requirement: the application does NOT crash. Game Over screen still
- * displays. Error notification shown. If reconnect succeeds, retry save.
- * If reconnect fails, error persists but player sees their final score.
+ * Flow: GameEngine.processGameOver() → GameDataManager.finalizeGameData()
+ *   → db.saveGameRecord() → SQLException
+ *   → app does NOT crash, game over screen still displays
  */
 @DisplayName("ITC-08: Database Connection Failure")
 class DBFailureFlowTest {
 
+    private DatabaseManager db;
+
     @BeforeEach
     void setUp() {
-        // TODO: Set up in-memory DB normally first
-        // TODO: Register + login "existinguser"
-        // TODO: Create AppFrame (headless)
+        // TODO: db = new DatabaseManager(":memory:");
+        // TODO: register + login user
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: Restore DB connection, cleanup
+        // TODO: attempt db.close();
+        // TODO: SessionManager.getInstance().logout();
     }
 
     @Test
-    @DisplayName("ITC-08: DB failure during save → no crash, game ends")
+    @DisplayName("ITC-08: DB failure during save → no crash")
     @Disabled("Remove @Disabled once DB failure handling is implemented")
-    void itc08_dbFailureNoCrash() {
-        // Steps from A3:
-        //   1. Start game, play until Game Over
-        //   2. processGameOver() → finalizeGameData() → saveGameResult()
-        //   3. saveGameResult() fails (connection closed)
-        //   4. App does NOT crash
-        //   5. Game Over screen still displays
-        //
-        // To simulate: close the DB connection before processGameOver()
-        // TODO: engine.initSession()
-        // TODO: Simulate some gameplay
-        // TODO: Close the DB connection (simulate failure)
-        //       db.dbConnection.close() — may need reflection for private field
-        //       OR: delete the DB file, then call processGameOver()
-        // TODO: assertDoesNotThrow(() -> engine.processGameOver())
-        // TODO: assertTrue(engine.gameOver) — game still ends
+    void itc08_noCrash() {
+        // TODO: set up GameEngine + GameDataManager with db
+        // TODO: initSession
+        // TODO: db.close(); // simulate connection loss
+        // TODO: assertDoesNotThrow(() -> engine.processGameOver());
         fail("Not yet implemented");
     }
 
     @Test
-    @DisplayName("ITC-08: saveGameResult returns false on failure")
+    @DisplayName("ITC-08: saveGameRecord returns false on failure")
     @Disabled("Remove @Disabled once DB failure handling is implemented")
     void itc08_saveReturnsFalse() {
-        // Lower-level test: call saveGameResult directly with broken connection
-        // TODO: Close DB connection
-        // TODO: boolean result = db.saveGameResult("existinguser", 50, 30, 5, "medium", "empty", "timestamp")
-        // TODO: assertFalse(result)
+        // TODO: db.close();
+        // TODO: GameRecord record = ... build a test record ...
+        // TODO: assertFalse(db.saveGameRecord(record));
         fail("Not yet implemented");
     }
 
     @Test
     @DisplayName("ITC-08: reconnect restores connection")
-    @Disabled("Remove @Disabled once DB failure handling is implemented")
-    void itc08_reconnectRestores() {
-        // TODO: Close DB connection
-        // TODO: assertFalse(db.isConnected())
-        // TODO: boolean reconnected = db.reconnect()
-        // TODO: If SQLite JAR is available: assertTrue(reconnected)
-        // TODO: assertTrue(db.isConnected())
+    @Disabled("Remove @Disabled once reconnect is implemented")
+    void itc08_reconnect() {
+        // TODO: db.close();
+        // TODO: assertFalse(db.checkConnection());
+        // TODO: assertTrue(db.reconnect());
+        // TODO: assertTrue(db.checkConnection());
         fail("Not yet implemented");
     }
 
     @Test
-    @DisplayName("ITC-08 boundary: mid-write failure rolls back")
+    @DisplayName("ITC-08 boundary: mid-write failure rolls back — no partial records")
     @Disabled("Remove @Disabled once DB failure handling is implemented")
-    void itc08_rollbackOnPartialWrite() {
-        // Boundary: connection fails mid-write → no partial records
-        // TODO: This is hard to simulate without transaction control
-        // TODO: Verify game_records count stays the same after failed save
+    void itc08_rollback() {
+        // TODO: count records before
+        // TODO: simulate failure during save
+        // TODO: count records after — should be the same
         fail("Not yet implemented");
     }
 }

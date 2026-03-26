@@ -1,74 +1,69 @@
 package snakeplus.integration;
 
-import snakeplus.extension.*;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+import snakeplus.extension.*;
 import java.util.List;
 
 /**
  * Integration test: Player Queries Own History (ITC-05)
- * A3 reference: Section 19.3, page 119.
- *
+ * A3 Section 19.3, page 119.
  * Owner: Olivier (Part 7 — History/Admin)
  *
- * Components: HistoryPanel → SessionManager.getCurrentUser()
- *             → Player.viewPersonalHistory() → DatabaseManager.queryPlayerHistory()
- *             → SQLite DB
+ * Flow: HistoryPanel → SessionManager.getCurrentUserID()
+ *   → Player.viewPersonalHistory(db) → db.queryPlayerHistory(userID)
  *
- * Key requirement: player sees ONLY their own records, not other players'.
+ * Key: player sees ONLY own records.
  */
 @DisplayName("ITC-05: Player Queries Own History")
 class PlayerHistoryFlowTest {
 
+    private DatabaseManager db;
+    private Player player;
+    private int playerID;
+    private int otherID;
+
     @BeforeEach
     void setUp() {
-        // TODO: In-memory DB
-        // TODO: Register "existinguser" and "otheruser"
-        // TODO: Insert game records for both users
-        // TODO: Login as "existinguser"
+        // TODO: db = new DatabaseManager(":memory:");
+        // TODO: register "existinguser" and "otheruser", store IDs
+        // TODO: login as "existinguser"
+        // TODO: player = new Player(playerID, "existinguser", "hash");
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: Cleanup
+        // TODO: db.close(); SessionManager.getInstance().logout();
     }
 
     @Test
     @DisplayName("ITC-05: Player sees only own records")
     @Disabled("Remove @Disabled once history flow is implemented")
-    void itc05_playerSeesOwnRecords() {
-        // Steps from A3:
-        //   1. HistoryPanel gets userID from SessionManager
-        //   2. Calls queryPlayerHistory("existinguser")
-        //   3. Returns only this player's records
-        //
-        // TODO: Insert 2 records for "existinguser", 3 for "otheruser"
-        // TODO: List<String[]> records = db.queryPlayerHistory("existinguser")
-        // TODO: assertEquals(2, records.size())
-        // TODO: Verify no records from "otheruser" are present
+    void itc05_ownRecordsOnly() {
+        // TODO: insert 2 records for playerID, 3 for otherID
+        // TODO: List<GameRecord> records = player.viewPersonalHistory(db);
+        // TODO: assertEquals(2, records.size());
+        // TODO: for each: assertEquals(playerID, record.getUserID());
         fail("Not yet implemented");
     }
 
     @Test
-    @DisplayName("ITC-05 boundary: no history shows empty message")
+    @DisplayName("ITC-05 boundary: no history → empty list")
     @Disabled("Remove @Disabled once history flow is implemented")
     void itc05_noHistory() {
-        // TODO: Register "freshuser" with no games
-        // TODO: records = db.queryPlayerHistory("freshuser")
-        // TODO: assertTrue(records.isEmpty())
+        // TODO: List<GameRecord> records = player.viewPersonalHistory(db);
+        // TODO: assertTrue(records.isEmpty());
         fail("Not yet implemented");
     }
 
     @Test
-    @DisplayName("ITC-05 boundary: 100+ records loads within 3 seconds")
+    @DisplayName("ITC-05 boundary: 100+ records loads under 3 seconds")
     @Disabled("Remove @Disabled once history flow is implemented")
-    void itc05_performanceCheck() {
-        // NFR-04: load time under 3 seconds for 100+ records
-        // TODO: Insert 100+ records for "existinguser"
-        // TODO: long start = System.currentTimeMillis()
-        // TODO: db.queryPlayerHistory("existinguser")
-        // TODO: long elapsed = System.currentTimeMillis() - start
-        // TODO: assertTrue(elapsed < 3000)
+    void itc05_performance() {
+        // TODO: insert 100+ records for playerID
+        // TODO: long start = System.currentTimeMillis();
+        // TODO: player.viewPersonalHistory(db);
+        // TODO: assertTrue(System.currentTimeMillis() - start < 3000);
         fail("Not yet implemented");
     }
 }

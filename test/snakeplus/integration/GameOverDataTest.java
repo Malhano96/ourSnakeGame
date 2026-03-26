@@ -1,68 +1,58 @@
 package snakeplus.integration;
 
-import snakeplus.extension.*;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+import snakeplus.extension.*;
 import java.util.List;
 
 /**
  * Integration test: Gameplay to Game Over and Data Persistence (ITC-04)
- * A3 reference: Section 19.3, page 118.
- *
+ * A3 Section 19.3, page 118.
  * Owner: Rémi (Part 6 — Data Pipeline)
  *
- * Components: GameEngine.processGameOver() → GameDataManager.finalizeGameData()
- *             → DatabaseManager.saveGameResult() → SQLite DB
+ * Flow: GameEngine.processGameOver()
+ *   → GameDataManager.finalizeGameData(score, length)
+ *   → db.saveGameRecord(GameRecord) → SQLite
  *
- * Score formula: base = food * 10, final = base * difficulty multiplier
- *   Easy=1.0, Medium=1.5, Hard=2.0
+ * Score formula: (foodConsumed * 10) * difficulty.getMultiplier()
  */
 @DisplayName("ITC-04: Gameplay to Game Over Data Persistence")
 class GameOverDataTest {
 
+    private DatabaseManager db;
+    private int testUserID;
+
     @BeforeEach
     void setUp() {
-        // TODO: In-memory DB, register + login "existinguser"
-        // TODO: Create AppFrame (headless)
+        // TODO: db = new DatabaseManager(":memory:");
+        // TODO: register + login user, store testUserID
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: Stop timers, dispose, cleanup
+        // TODO: db.close(); SessionManager.getInstance().logout();
     }
 
     @Test
     @DisplayName("ITC-04: Game over saves correct record to DB")
     @Disabled("Remove @Disabled once game over flow is implemented")
-    void itc04_gameOverSavesRecord() {
-        // Steps from A3:
-        //   1. Start game (Hard, Obstacles) — initSession()
-        //   2. Play until collision → processGameOver()
-        //   3. GameDataManager.finalizeGameData() creates GameRecord
-        //   4. Score = (food * 10) * 2.0 (hard multiplier)
-        //   5. saveGameResult() writes to DB
-        //
-        // TODO: app.gameDifficulty = "hard"; app.mazeType = "obstacles"
-        // TODO: engine.initSession()
-        // TODO: Simulate eating 5 food items (or set foodEaten = 5, currentScore = 100)
-        // TODO: engine.processGameOver()
-        // TODO: List<String[]> records = db.queryPlayerHistory("existinguser")
-        // TODO: assertEquals(1, records.size())
-        // TODO: assertEquals("100", records.get(0)[1]) — score = 5*10*2.0
-        // TODO: assertEquals("hard", records.get(0)[2]) — difficulty
+    void itc04_gameOverSaves() {
+        // TODO: set up GameEngine with HARD difficulty
+        // TODO: initSession, simulate food eating, trigger processGameOver()
+        // TODO: List<GameRecord> records = db.queryPlayerHistory(testUserID);
+        // TODO: assertEquals(1, records.size());
+        // TODO: verify score = (food * 10) * 2.0
         fail("Not yet implemented");
     }
 
     @Test
-    @DisplayName("ITC-04 boundary: score 0 game still saved")
+    @DisplayName("ITC-04 boundary: score 0 still saved")
     @Disabled("Remove @Disabled once game over flow is implemented")
-    void itc04_zeroScoreSaved() {
-        // Boundary: game ends immediately → score=0, still saved
-        // TODO: engine.initSession()
-        // TODO: engine.processGameOver() — no food eaten
-        // TODO: records = db.queryPlayerHistory("existinguser")
-        // TODO: assertEquals(1, records.size())
-        // TODO: assertEquals("0", records.get(0)[1])
+    void itc04_zeroScore() {
+        // TODO: initSession, immediate processGameOver()
+        // TODO: List<GameRecord> records = db.queryPlayerHistory(testUserID);
+        // TODO: assertEquals(1, records.size());
+        // TODO: assertEquals(0, records.get(0).getScore());
         fail("Not yet implemented");
     }
 }

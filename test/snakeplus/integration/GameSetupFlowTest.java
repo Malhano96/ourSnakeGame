@@ -1,68 +1,52 @@
 package snakeplus.integration;
 
-import snakeplus.extension.*;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+import snakeplus.extension.*;
 
 /**
  * Integration test: Game Setup with Difficulty and Maze (ITC-03)
- * A3 reference: Section 19.3, page 117.
- *
+ * A3 Section 19.3, page 117.
  * Owner: Youcef (Part 5 — GameEngine)
  *
- * Components: MainMenu → Player.selectDifficulty() → Player.selectMazeType()
- *             → Player.startGame() → GameEngine.initSession()
+ * Flow: MainMenu → Player.selectDifficulty(Difficulty)
+ *   → Player.selectMazeType(MazeType) → Player.startGame()
+ *   → GameEngine.initSession()
  */
 @DisplayName("ITC-03: Game Setup Flow")
 class GameSetupFlowTest {
 
+    private DatabaseManager db;
+    private Player player;
+
     @BeforeEach
     void setUp() {
-        // TODO: In-memory DB, register and login "existinguser"
-        // TODO: Create AppFrame (headless), set currentUser
+        // TODO: db = new DatabaseManager(":memory:");
+        // TODO: register + login user, create Player instance
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: Stop timers, dispose frame, cleanup
+        // TODO: db.close(); SessionManager.getInstance().logout();
     }
 
     @Test
-    @DisplayName("ITC-03: Hard + Obstacles config propagates to GameEngine")
+    @DisplayName("ITC-03: HARD + OBSTACLES propagates to GameEngine")
     @Disabled("Remove @Disabled once game setup flow is implemented")
     void itc03_configPropagates() {
-        // Steps from A3:
-        //   1. Select "Hard" difficulty → Player.selectDifficulty("Hard")
-        //   2. Select "Obstacles" maze → Player.selectMazeType("Obstacles")
-        //   3. Click "New Game" → Player.startGame() → GameEngine.initSession()
-        //   4. GameEngine configures with selected parameters
-        //
-        // TODO: app.gameDifficulty = "hard"
-        // TODO: app.mazeType = "obstacles"
-        // TODO: app.navigate("game") — triggers initSession()
-        // TODO: Verify engine.activeDifficulty == "hard"
-        // TODO: Verify engine.activeMaze == "obstacles"
-        // TODO: Verify HUD shows "Hard" and "Obstacles"
-        // TODO: Verify obstacles list is non-empty (obstacles maze generates them)
+        // TODO: player.selectDifficulty(Difficulty.HARD);
+        // TODO: player.selectMazeType(MazeType.OBSTACLES);
+        // TODO: player.startGame();
+        // TODO: verify GameEngine received HARD and OBSTACLES via its getters
         fail("Not yet implemented");
     }
 
     @Test
-    @DisplayName("ITC-03 boundary: no difficulty → default Medium")
+    @DisplayName("ITC-03 boundary: no selection → defaults NORMAL, EMPTY")
     @Disabled("Remove @Disabled once game setup flow is implemented")
-    void itc03_defaultDifficulty() {
-        // TODO: Do not set difficulty (leave as "medium" default)
-        // TODO: Start game, verify activeDifficulty == "medium"
-        fail("Not yet implemented");
-    }
-
-    @Test
-    @DisplayName("ITC-03 boundary: no maze → default Empty")
-    @Disabled("Remove @Disabled once game setup flow is implemented")
-    void itc03_defaultMaze() {
-        // TODO: Do not set maze (leave as "empty" default)
-        // TODO: Start game, verify activeMaze == "empty"
-        // TODO: Verify obstacles list is empty
+    void itc03_defaults() {
+        // TODO: assertEquals(Difficulty.NORMAL, player.getActiveDifficulty());
+        // TODO: assertEquals(MazeType.EMPTY, player.getActiveMaze());
         fail("Not yet implemented");
     }
 }
