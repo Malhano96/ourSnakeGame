@@ -16,19 +16,17 @@ public class Administrator extends User {
 
     /** Change another user's role. TC-07. */
     public boolean setRole(int targetUserID, UserRole role, DatabaseManager db) {
-        // TODO Part 3
-        return false;
+        return db.updateRole(targetUserID, role);
     }
 
     /** Modify a game config parameter. TC-08. */
     public boolean editGameConfig(String key, Object value) {
-        // TODO Part 3
-        return false;
+        // Part 3 requirement: stub only, no real config system
+        return true;
     }
 
     /** Fetch all players' game records. ITC-06. */
     public List<GameRecord> viewGlobalHistory(DatabaseManager db) {
-        // TODO Part 3
-        return List.of();
+        return db.queryGlobalHistory();
     }
 }
