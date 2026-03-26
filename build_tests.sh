@@ -1,7 +1,7 @@
 #!/bin/bash
 # build_tests.sh — Compile SnakePlus test suite
-# Requires: JDK 17+, junit-platform-console-standalone-1.10.2.jar in lib/
-#           sqlite-jdbc-3.45.3.0.jar in lib/
+# Requires: JDK 17+, junit-platform-console-standalone-1.14.3.jar in lib/
+#           sqlite-jdbc-3.51.3.0.jar in lib/
 
 set -e
 
@@ -13,14 +13,14 @@ OUT_MAIN="$OUT_DIR/main"
 OUT_TEST="$OUT_DIR/test"
 LIB_DIR="lib"
 
-JUNIT_JAR="$LIB_DIR/junit-platform-console-standalone-1.10.2.jar"
-SQLITE_JAR="$LIB_DIR/sqlite-jdbc-3.45.3.0.jar"
+JUNIT_JAR="$LIB_DIR/junit-platform-console-standalone-1.14.3.jar"
+SQLITE_JAR="$LIB_DIR/sqlite-jdbc-3.51.3.0.jar"
 
 # ── Checks ────────────────────────────────────────────────────────────────
 if [ ! -f "$JUNIT_JAR" ]; then
     echo "ERROR: JUnit JAR not found at $JUNIT_JAR"
     echo "Download from:"
-    echo "  https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.2/junit-platform-console-standalone-1.10.2.jar"
+    echo "  https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.2/junit-platform-console-standalone-1.14.3.jar"
     echo "Place it in lib/"
     exit 1
 fi

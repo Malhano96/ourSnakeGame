@@ -15,8 +15,8 @@ OUT_TEST="out/test"
 LIB_DIR="lib"
 REPORTS_DIR="test-reports"
 
-JUNIT_JAR="$LIB_DIR/junit-platform-console-standalone-1.10.2.jar"
-SQLITE_JAR="$LIB_DIR/sqlite-jdbc-3.45.3.0.jar"
+JUNIT_JAR="$LIB_DIR/junit-platform-console-standalone-1.14.3.jar"
+SQLITE_JAR="$LIB_DIR/sqlite-jdbc-3.51.3.0.jar"
 
 # ── Checks ────────────────────────────────────────────────────────────────
 if [ ! -f "$JUNIT_JAR" ]; then

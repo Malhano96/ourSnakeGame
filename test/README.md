@@ -26,9 +26,9 @@ test/snakeplus/
 
 ## How to use
 
-1. Place `junit-platform-console-standalone-1.10.2.jar` in `lib/`
-   Download: https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.2/
-2. Place `sqlite-jdbc-3.45.3.0.jar` in `lib/` (same one the app uses)
+1. Place `junit-platform-console-standalone-1.14.3.jar` in `lib/`
+   Download: https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.14.3/
+2. Place `sqlite-jdbc-3.51.3.0.jar` in `lib/` (same one the app uses)
 3. `chmod +x build_tests.sh run_tests.sh`
 4. `./build_tests.sh` — compiles all tests
 5. `./run_tests.sh` — runs all tests
