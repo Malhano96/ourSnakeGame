@@ -24,13 +24,29 @@ public abstract class User {
      * @return true if login succeeded
      */
     public static boolean login(String username, String password, DatabaseManager db) {
-        // TODO Part 3
-        return false;
+        if (username == null || password == null) return false;
+
+        // Step 1: verify username exists + password hash matches
+        if (!db.verifyUser(username, PasswordUtil.hash(password, db.getSalt(username)))) {
+            return false;
+        }
+
+        // Step 2: get role
+        UserRole role = db.verifyStatus(username);
+        int userID = db.getUserID(username);
+        if (userID == -1) return false;
+
+        // Step 3: create correct subclass
+        User user = createFromRole(userID, username, "", role);
+
+        // Step 4: update session
+        SessionManager.getInstance().login(userID, username, role);
+        return true;
     }
 
     /** Ends session via SessionManager. TC-02. */
     public static void logout() {
-        // TODO Part 3
+        SessionManager.getInstance().logout();
     }
 
     /**
@@ -39,8 +55,15 @@ public abstract class User {
      * @return true if registration succeeded
      */
     public static boolean register(String username, String password, DatabaseManager db) {
-        // TODO Part 3
-        return false;
+        if (!InputValidator.isValidUsername(username)) return false;
+        if (!InputValidator.isValidPassword(password)) return false;
+        if (db.checkUsernameExists(username)) return false;
+
+        String salt = PasswordUtil.generateSalt();
+        String hash = PasswordUtil.hash(password, salt);
+
+        int newID = db.createUser(username, hash, salt, UserRole.PLAYER);
+        return newID != -1;
     }
 
     /**
@@ -48,8 +71,10 @@ public abstract class User {
      * A3 Issue 7 resolution.
      */
     public static User createFromRole(int userID, String userName, String passwordHash, UserRole role) {
-        // TODO Part 3
-        return null;
+        if (role == UserRole.ADMIN) {
+            return new Administrator(userID, userName, passwordHash);
+        }
+        return new Player(userID, userName, passwordHash);
     }
 
     public int getUserID() { return userID; }
