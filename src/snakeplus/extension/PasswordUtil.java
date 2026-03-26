@@ -71,3 +71,4 @@ public class PasswordUtil {
         return hash(password, salt).equals(storedHash);
     }
 }
+

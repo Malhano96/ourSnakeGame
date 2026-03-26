@@ -24,12 +24,18 @@ public class SessionManager {
 
     /** Called after successful login + role verification. */
     public void login(int userID, String userName, UserRole role) {
-        // TODO Part 3
+        this.currentUserID = userID;
+        this.currentUserName = userName;
+        this.currentRole = role;
+        this.authenticated = true;
     }
 
     /** Clears session state. */
     public void logout() {
-        // TODO Part 3
+        this.currentUserID = -1;
+        this.currentUserName = null;
+        this.currentRole = null;
+        this.authenticated = false;
     }
 
     public int getCurrentUserID() { return currentUserID; }
