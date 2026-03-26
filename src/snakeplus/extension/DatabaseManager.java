@@ -1,6 +1,9 @@
 package snakeplus.extension;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -42,43 +45,115 @@ public class DatabaseManager {
 
     /** A3 Section 14.3: confirm username/password match. TC-09, TC-10. */
     public boolean verifyUser(String username, String passwordHash) {
-        // TODO Part 2
+        String sql = "SELECT password_hash FROM users WHERE userName = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, username);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("password_hash").equals(passwordHash);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error verifying user: " + e.getMessage());
+        }
         return false;
     }
 
     /** A3 Section 14.3: return role for a verified user. */
     public UserRole verifyStatus(String username) {
-        // TODO Part 2
+        String sql = "SELECT role FROM users WHERE userName = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, username);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return UserRole.valueOf(rs.getString("role"));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error verifying status: " + e.getMessage());
+        }
         return UserRole.PLAYER;
     }
 
     /** A3 Issue 3: check if username is taken. */
     public boolean checkUsernameExists(String username) {
-        // TODO Part 2
+        String sql = "SELECT 1 FROM users WHERE userName = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, username);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            System.err.println("Error checking username: " + e.getMessage());
+        }
         return false;
     }
 
     /** Insert new user. Returns userID or -1 on failure. */
     public int createUser(String username, String passwordHash, String salt, UserRole role) {
-        // TODO Part 2
+        String sql = "INSERT INTO users (userName, password_hash, salt, role) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
+            pstmt.setString(1, username);
+            pstmt.setString(2, passwordHash);
+            pstmt.setString(3, salt);
+            pstmt.setString(4, role.name());
+            int affectedRows = pstmt.executeUpdate();
+            
+            if (affectedRows > 0) {
+                try (ResultSet rs = pstmt.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        return rs.getInt(1);
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error creating user: " + e.getMessage());
+        }
         return -1;
     }
 
     /** A3 Section 14.1: admin changes a user's role. */
     public boolean updateRole(int userID, UserRole newRole) {
-        // TODO Part 2
+        String sql = "UPDATE users SET role = ? WHERE userID = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, newRole.name());
+            pstmt.setInt(2, userID);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Error updating role: " + e.getMessage());
+        }
         return false;
     }
 
     /** Get userID by username. Returns -1 if not found. */
     public int getUserID(String username) {
-        // TODO Part 2
+        String sql = "SELECT userID FROM users WHERE userName = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, username);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("userID");
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error getting user ID: " + e.getMessage());
+        }
         return -1;
     }
 
     /** Get salt for a username (needed to verify password). */
     public String getSalt(String username) {
-        // TODO Part 2
+        String sql = "SELECT salt FROM users WHERE userName = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, username);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("salt");
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error getting salt: " + e.getMessage());
+        }
         return null;
     }
 
