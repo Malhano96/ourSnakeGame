@@ -30,16 +30,17 @@ class DatabaseManagerPlayerDBTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: seed a test user:
-        //   String salt = PasswordUtil.generateSalt();
-        //   String hash = PasswordUtil.hash("SecureP1", salt);
-        //   db.createUser("validUser", hash, salt, UserRole.PLAYER);
+        db = new DatabaseManager(":memory:");
+        
+        // seed a test user
+        String salt = PasswordUtil.generateSalt();
+        String hash = PasswordUtil.hash("SecureP1", salt);
+        db.createUser("validUser", hash, salt, UserRole.PLAYER);
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: db.close();
+        db.close();
     }
 
     // =========================================================================
@@ -49,31 +50,26 @@ class DatabaseManagerPlayerDBTest {
 
     @Test
     @DisplayName("TC-09: Valid credentials return true")
-    @Disabled("Remove @Disabled once verifyUser is implemented")
     void tc09_validCredentials() {
-        // TODO: String salt = db.getSalt("validUser");
-        // TODO: String hash = PasswordUtil.hash("SecureP1", salt);
-        // TODO: assertTrue(db.verifyUser("validUser", hash));
-        fail("Not yet implemented");
+        String salt = db.getSalt("validUser");
+        String hash = PasswordUtil.hash("SecureP1", salt);
+        assertTrue(db.verifyUser("validUser", hash));
     }
 
     @Test
     @DisplayName("TC-09 path: valid user, wrong password returns false")
-    @Disabled("Remove @Disabled once verifyUser is implemented")
     void tc09_wrongPassword() {
-        // TODO: String salt = db.getSalt("validUser");
-        // TODO: String hash = PasswordUtil.hash("wrongPass1", salt);
-        // TODO: assertFalse(db.verifyUser("validUser", hash));
-        fail("Not yet implemented");
+        String salt = db.getSalt("validUser");
+        String hash = PasswordUtil.hash("wrongPass1", salt);
+        assertFalse(db.verifyUser("validUser", hash));
     }
 
     @Test
     @DisplayName("TC-09 boundary: empty DB returns false")
-    @Disabled("Remove @Disabled once verifyUser is implemented")
     void tc09_emptyDatabase() {
-        // TODO: use a fresh DB with no users
-        // TODO: assertFalse(db.verifyUser("nobody", "anyHash"));
-        fail("Not yet implemented");
+        DatabaseManager emptyDb = new DatabaseManager(":memory:");
+        assertFalse(emptyDb.verifyUser("nobody", "anyHash"));
+        emptyDb.close();
     }
 
     // =========================================================================
@@ -83,26 +79,20 @@ class DatabaseManagerPlayerDBTest {
 
     @Test
     @DisplayName("TC-10: Unknown username returns false")
-    @Disabled("Remove @Disabled once verifyUser is implemented")
     void tc10_unknownUsername() {
-        // TODO: assertFalse(db.verifyUser("unknownUser", "anyHash"));
-        fail("Not yet implemented");
+        assertFalse(db.verifyUser("unknownUser", "anyHash"));
     }
 
     @Test
     @DisplayName("TC-10 boundary: empty username returns false")
-    @Disabled("Remove @Disabled once verifyUser is implemented")
     void tc10_emptyUsername() {
-        // TODO: assertFalse(db.verifyUser("", "anyHash"));
-        fail("Not yet implemented");
+        assertFalse(db.verifyUser("", "anyHash"));
     }
 
     @Test
     @DisplayName("TC-10 boundary: empty password hash returns false")
-    @Disabled("Remove @Disabled once verifyUser is implemented")
     void tc10_emptyPasswordHash() {
-        // TODO: assertFalse(db.verifyUser("validUser", ""));
-        fail("Not yet implemented");
+        assertFalse(db.verifyUser("validUser", ""));
     }
 
     // ── InputValidator (used by TC-03 registration flow) ─────────────────────
