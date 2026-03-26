@@ -6,8 +6,6 @@ package snakeplus.extension;
  * Owner: Part 3.
  * Test cases: TC-01, TC-02, TC-03
  */
-
-
 public abstract class User {
 
     protected int userID;
@@ -20,47 +18,63 @@ public abstract class User {
         this.passwordHash = passwordHash;
     }
 
+    /**
+     * Validates credentials, retrieves role, instantiates correct subclass,
+     * calls SessionManager.login(). A3 Section 14.1, TC-01.
+     * @return true if login succeeded
+     */
     public static boolean login(String username, String password, DatabaseManager db) {
-        try {
-            var userRow = db.getUserByUsername(username);
-            if (userRow == null) return false;
+        if (username == null || password == null) return false;
 
-            int id = userRow.userID();
-            String storedHash = userRow.passwordHash();
-            String salt = userRow.salt();
-            UserRole role = userRow.role();
-
-            if (!PasswordUtil.verify(password, salt, storedHash))
-                return false;
-
-            User user = createFromRole(id, username, storedHash, role);
-            SessionManager.getInstance().login(id, username, role);
-            return true;
-
-        } catch (Exception e) {
+        // Step 1: verify username exists + password hash matches
+        if (!db.verifyUser(username, PasswordUtil.hash(password, db.getSalt(username)))) {
             return false;
         }
+
+        // Step 2: get role
+        UserRole role = db.verifyStatus(username);
+        int userID = db.getUserID(username);
+        if (userID == -1) return false;
+
+        // Step 3: create correct subclass
+        User user = createFromRole(userID, username, "", role);
+
+        // Step 4: update session
+        SessionManager.getInstance().login(userID, username, role);
+        return true;
     }
 
+    /** Ends session via SessionManager. TC-02. */
     public static void logout() {
         SessionManager.getInstance().logout();
     }
 
+    /**
+     * Validates input, hashes password, calls db.createUser().
+     * A3 Section 14.1, Issue 3 resolution. TC-03.
+     * @return true if registration succeeded
+     */
     public static boolean register(String username, String password, DatabaseManager db) {
-        if (!InputValidator.validateUsername(username)) return false;
-        if (!InputValidator.validatePassword(password)) return false;
+        if (!InputValidator.isValidUsername(username)) return false;
+        if (!InputValidator.isValidPassword(password)) return false;
+        if (db.checkUsernameExists(username)) return false;
 
         String salt = PasswordUtil.generateSalt();
         String hash = PasswordUtil.hash(password, salt);
 
-        return db.createUser(username, hash, salt, UserRole.PLAYER);
+        int newID = db.createUser(username, hash, salt, UserRole.PLAYER);
+        return newID != -1;
     }
 
+    /**
+     * Factory method — returns Player or Administrator based on role.
+     * A3 Issue 7 resolution.
+     */
     public static User createFromRole(int userID, String userName, String passwordHash, UserRole role) {
-        return switch (role) {
-            case PLAYER -> new Player(userID, userName, passwordHash);
-            case ADMIN -> new Administrator(userID, userName, passwordHash);
-        };
+        if (role == UserRole.ADMIN) {
+            return new Administrator(userID, userName, passwordHash);
+        }
+        return new Player(userID, userName, passwordHash);
     }
 
     public int getUserID() { return userID; }

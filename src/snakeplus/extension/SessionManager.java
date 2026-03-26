@@ -6,8 +6,6 @@ package snakeplus.extension;
  * Owner: Part 3.
  * Test cases: TC-01, TC-02, TC-11
  */
-
-
 public class SessionManager {
 
     private static SessionManager instance;
@@ -24,6 +22,7 @@ public class SessionManager {
         return instance;
     }
 
+    /** Called after successful login + role verification. */
     public void login(int userID, String userName, UserRole role) {
         this.currentUserID = userID;
         this.currentUserName = userName;
@@ -31,6 +30,7 @@ public class SessionManager {
         this.authenticated = true;
     }
 
+    /** Clears session state. */
     public void logout() {
         this.currentUserID = -1;
         this.currentUserName = null;
@@ -43,4 +43,3 @@ public class SessionManager {
     public UserRole getCurrentRole() { return currentRole; }
     public boolean isLoggedIn() { return authenticated; }
 }
-
