@@ -6,7 +6,7 @@ Original source files preserved in `src/snakeplus/core/`.
 
 ## Setup
 1. Clone this repo
-2. Download `sqlite-jdbc-3.45.3.0.jar` → place in `lib/`
+2. Download `sqlite-jdbc-3.51.3.0.jar` → place in `lib/`
    (https://github.com/xerial/sqlite-jdbc/releases)
 3. `chmod +x build.sh run.sh`
 4. `./build.sh` → produces `SnakePlus.jar`
