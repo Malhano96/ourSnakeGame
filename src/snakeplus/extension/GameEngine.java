@@ -27,6 +27,11 @@ public class GameEngine {
     private Difficulty activeDifficulty;
     private Direction currentDirection = Direction.RIGHT;
 
+    private GameDataManager gameDataManager;
+    public GameEngine(GameDataManager gdm) {
+    this.gameDataManager = gdm;
+    }
+
     // TODO Part 5: javax.swing.Timer field
     // TODO Part 5: reference to GameDataManager
     // TODO Part 5: grid state (from core/Window.Grid pattern or new structure)
@@ -62,6 +67,14 @@ public class GameEngine {
         // TODO Part 5: avoid snake body AND obstacles
     }
 
+    public void recordFoodEaten(){
+        if (snakeEatsFood) { // Need a function to identify when food is eaten
+            foodConsumed++; // GameEngine's own logic
+            gameDataManager.recordFoodEaten(); // notify data manager
+        }
+    }
+
+
     /** Refresh HUD side panel. TC-22. */
     public void updateHUD() {
         // TODO Part 5
@@ -81,6 +94,9 @@ public class GameEngine {
     public void setDirection(Direction dir) {
         if (dir.opposite() != currentDirection) {
             currentDirection = dir;
+
+            // provide to GameDataManager
+            gameDataManager.recordMove(dir);
         }
     }
 
