@@ -33,8 +33,9 @@ public class Player extends User {
     }
 
     /** Launch a game session with current settings. TC-06. */
-    public void startGame() {
-        GameEngine engine = new GameEngine();
+    public void startGame(DatabaseManager db) {
+        GameDataManager gdm = new GameDataManager(db);
+        GameEngine engine = new GameEngine(gdm);
         engine.setDifficulty(activeDifficulty);
         engine.setMap(activeMaze);
         engine.initSession();
