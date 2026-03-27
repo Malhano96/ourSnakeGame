@@ -19,9 +19,18 @@ public class DatabaseManager {
     private Connection connection;
     private String dbPath;
 
+    // mock
+    private boolean connected;
+    // mock
+
+
     public DatabaseManager(String dbPath) {
         this.dbPath = dbPath;
         // TODO Part 1: open connection, run schema.sql if tables don't exist
+        
+        // MOCK while waiting  for it
+        this.connected = true;
+        // mock
     }
 
     // --- Connection lifecycle (Part 1) ---
@@ -29,17 +38,27 @@ public class DatabaseManager {
     /** A3 Issue 6: verify DB file is accessible. */
     public boolean checkConnection() {
         // TODO Part 1
-        return false;
+
+        // mock
+        return connected;
+        // mock;
     }
 
     /** A3 Issue 6: restore a lost connection. */
     public boolean reconnect() {
         // TODO Part 1
-        return false;
+
+        // mock
+        connected = true;
+        return true;
+        // mock
     }
 
     public void close() {
         // TODO Part 1
+        // mock
+        connected = false;
+        // mock
     }
 
     // --- User operations (Part 2) ---
