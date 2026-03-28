@@ -42,11 +42,6 @@ public class Administrator extends User {
         // TODO: Config accepted (no persistent storage for now)
         return true;
     }
-
-    /** A3 Section 14.1: test helper for invincibility mode. */
-    public void setInvincibilityForTest(int targetUserID, boolean enabled) {
-        // TODO: No real implementation needed for current scope
-    }
  
     /** Fetch all players' game records. ITC-06. */
     public List<GameRecord> viewGlobalHistory(DatabaseManager db) {
