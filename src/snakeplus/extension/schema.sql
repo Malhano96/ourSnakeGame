@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS game_records (
     difficulty     TEXT    NOT NULL DEFAULT 'NORMAL',
     maze_type      TEXT    NOT NULL DEFAULT 'EMPTY',
     timestamp      TEXT    NOT NULL,
+    timestamp_end  TEXT,
     move_list      TEXT,
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );

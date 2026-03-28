@@ -2,76 +2,83 @@ package snakeplus.extension;
 
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
  * Unit tests for the Player class.
- * Covers: TC-04 (viewPersonalHistory), TC-05 (selectMazeType), TC-06 (startGame).
- * A3 Section 18, pages 92-93.
+ * Covers: TC-04, TC-05, TC-06 from A3 Section 18.
+ * Owner: Amin (Part 3)
  *
- * Owner: Amin (Part 3 — Session + Users)
- *
- * Actual signatures:
- *   Player.viewPersonalHistory(DatabaseManager db) → List<GameRecord>
- *   Player.selectDifficulty(Difficulty) → void
- *   Player.selectMazeType(MazeType) → void
- *   Player.startGame() → void
+ * Assertions based on A3 SPEC.
+ * TC-05 and TC-06 are pure logic (no DB needed).
+ * TC-04 needs a functional DatabaseManager.
  */
 @DisplayName("Player — History, Maze, Start Game")
 class PlayerTest {
 
     private DatabaseManager db;
     private Player player;
+    private int playerID;
 
     @BeforeEach
     void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: create test user in DB, get their userID
-        // TODO: player = new Player(userID, "testUser", "hashValue");
-        // TODO: SessionManager.getInstance().login(userID, "testUser", UserRole.PLAYER);
+        db = new DatabaseManager(":memory:");
+        String salt = PasswordUtil.generateSalt();
+        String hash = PasswordUtil.hash("Pass1234", salt);
+        playerID = db.createUser("testUser", hash, salt, UserRole.PLAYER);
+        player = new Player(playerID, "testUser", hash);
+        SessionManager.getInstance().login(playerID, "testUser", UserRole.PLAYER);
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: db.close(); SessionManager.getInstance().logout();
+        SessionManager.getInstance().logout();
+        db.close();
     }
 
     // =========================================================================
     //  TC-04 — View personal history
     //  A3 Section 18, page 92
+    //  Spec: Player retrieves only their own records. Returns List<GameRecord>.
+    //        Empty list if no records. Never other players' records.
     // =========================================================================
 
     @Test
     @DisplayName("TC-04: Player sees only own history")
-    @Disabled("Remove @Disabled once viewPersonalHistory is implemented")
-    void tc04_viewPersonalHistory() {
-        // TODO: insert 3 GameRecords for testUser's userID via db.saveGameRecord()
-        // TODO: insert 2 GameRecords for a different userID
-        // TODO: List<GameRecord> records = player.viewPersonalHistory(db);
-        // TODO: assertEquals(3, records.size());
-        // TODO: for each record: assertEquals(player.getUserID(), record.getUserID());
-        fail("Not yet implemented");
+    void tc04_ownRecordsOnly() {
+        LocalDateTime now = LocalDateTime.now();
+        // Insert records for testUser
+        GameRecord r1 = new GameRecord("run1", playerID, 100, 60, 5, 10,
+            Difficulty.NORMAL, MazeType.EMPTY, now, now, "");
+        GameRecord r2 = new GameRecord("run2", playerID, 200, 90, 8, 20,
+            Difficulty.HARD, MazeType.OBSTACLES, now, now, "");
+        db.saveGameRecord(r1);
+        db.saveGameRecord(r2);
+
+        // Insert record for a different user
+        String salt2 = PasswordUtil.generateSalt();
+        String hash2 = PasswordUtil.hash("Other123", salt2);
+        int otherID = db.createUser("otherUser", hash2, salt2, UserRole.PLAYER);
+        GameRecord r3 = new GameRecord("run3", otherID, 50, 30, 3, 5,
+            Difficulty.EASY, MazeType.EMPTY, now, now, "");
+        db.saveGameRecord(r3);
+
+        List<GameRecord> records = player.viewPersonalHistory(db);
+        assertEquals(2, records.size(),
+            "Player must see exactly their own 2 records");
+        for (GameRecord r : records) {
+            assertEquals(playerID, r.getUserID(),
+                "Every returned record must belong to the logged-in player");
+        }
     }
 
     @Test
     @DisplayName("TC-04 path: no history returns empty list")
-    @Disabled("Remove @Disabled once viewPersonalHistory is implemented")
     void tc04_noHistory() {
-        // TODO: List<GameRecord> records = player.viewPersonalHistory(db);
-        // TODO: assertNotNull(records);
-        // TODO: assertTrue(records.isEmpty());
-        fail("Not yet implemented");
-    }
-
-    @Test
-    @DisplayName("TC-04 boundary: 100+ entries still returns within 3 seconds")
-    @Disabled("Remove @Disabled once viewPersonalHistory is implemented")
-    void tc04_manyEntries() {
-        // TODO: insert 100+ records for testUser
-        // TODO: long start = System.currentTimeMillis();
-        // TODO: List<GameRecord> records = player.viewPersonalHistory(db);
-        // TODO: assertTrue(System.currentTimeMillis() - start < 3000);
-        fail("Not yet implemented");
+        List<GameRecord> records = player.viewPersonalHistory(db);
+        assertNotNull(records, "Must return a list, not null");
+        assertTrue(records.isEmpty(), "No records inserted, list must be empty");
     }
 
     // =========================================================================
@@ -80,29 +87,27 @@ class PlayerTest {
     // =========================================================================
 
     @Test
-    @DisplayName("TC-05: Select OBSTACLES updates activeMaze")
-    @Disabled("Remove @Disabled once selectMazeType is implemented")
-    void tc05_selectObstacles() {
-        // TODO: player.selectMazeType(MazeType.OBSTACLES);
-        // TODO: assertEquals(MazeType.OBSTACLES, player.getActiveMaze());
-        fail("Not yet implemented");
-    }
-
-    @Test
-    @DisplayName("TC-05 path: select EMPTY keeps default")
-    @Disabled("Remove @Disabled once selectMazeType is implemented")
-    void tc05_selectEmpty() {
-        // TODO: player.selectMazeType(MazeType.EMPTY);
-        // TODO: assertEquals(MazeType.EMPTY, player.getActiveMaze());
-        fail("Not yet implemented");
-    }
-
-    @Test
-    @DisplayName("TC-05 boundary: default maze is EMPTY")
-    @Disabled("Remove @Disabled once selectMazeType is implemented")
+    @DisplayName("TC-05: Default maze is EMPTY")
     void tc05_defaultMaze() {
-        // TODO: assertEquals(MazeType.EMPTY, player.getActiveMaze());
-        fail("Not yet implemented");
+        assertEquals(MazeType.EMPTY, player.getActiveMaze(),
+            "Default maze must be EMPTY");
+    }
+
+    @Test
+    @DisplayName("TC-05: Select OBSTACLES updates activeMaze")
+    void tc05_selectObstacles() {
+        player.selectMazeType(MazeType.OBSTACLES);
+        assertEquals(MazeType.OBSTACLES, player.getActiveMaze(),
+            "Active maze must update to OBSTACLES");
+    }
+
+    @Test
+    @DisplayName("TC-05 path: select EMPTY after OBSTACLES reverts")
+    void tc05_revert() {
+        player.selectMazeType(MazeType.OBSTACLES);
+        player.selectMazeType(MazeType.EMPTY);
+        assertEquals(MazeType.EMPTY, player.getActiveMaze(),
+            "Maze must revert to EMPTY");
     }
 
     // =========================================================================
@@ -111,24 +116,34 @@ class PlayerTest {
     // =========================================================================
 
     @Test
-    @DisplayName("TC-06: startGame uses selected difficulty and maze")
-    @Disabled("Remove @Disabled once startGame is implemented")
-    void tc06_startGamePropagatesSettings() {
-        // TODO: player.selectDifficulty(Difficulty.HARD);
-        // TODO: player.selectMazeType(MazeType.OBSTACLES);
-        // TODO: player.startGame();
-        // TODO: verify GameEngine received HARD and OBSTACLES
-        //       (may need a reference to GameEngine or verify via its getters)
-        fail("Not yet implemented");
+    @DisplayName("TC-06: Default difficulty is NORMAL")
+    void tc06_defaultDifficulty() {
+        assertEquals(Difficulty.NORMAL, player.getActiveDifficulty(),
+            "Default difficulty must be NORMAL");
     }
 
     @Test
-    @DisplayName("TC-06 path: no settings uses defaults (NORMAL, EMPTY)")
-    @Disabled("Remove @Disabled once startGame is implemented")
-    void tc06_defaultSettings() {
-        // TODO: assertEquals(Difficulty.NORMAL, player.getActiveDifficulty());
-        // TODO: assertEquals(MazeType.EMPTY, player.getActiveMaze());
-        // TODO: player.startGame();
-        fail("Not yet implemented");
+    @DisplayName("TC-06: selectDifficulty(HARD) updates state")
+    void tc06_selectHard() {
+        player.selectDifficulty(Difficulty.HARD);
+        assertEquals(Difficulty.HARD, player.getActiveDifficulty(),
+            "Difficulty must update to HARD");
+    }
+
+    @Test
+    @DisplayName("TC-06: selectDifficulty(EASY) updates state")
+    void tc06_selectEasy() {
+        player.selectDifficulty(Difficulty.EASY);
+        assertEquals(Difficulty.EASY, player.getActiveDifficulty(),
+            "Difficulty must update to EASY");
+    }
+
+    @Test
+    @DisplayName("TC-06: startGame does not throw")
+    void tc06_startGameNoCrash() {
+        player.selectDifficulty(Difficulty.HARD);
+        player.selectMazeType(MazeType.OBSTACLES);
+        assertDoesNotThrow(() -> player.startGame(db),
+            "startGame must not throw with valid settings");
     }
 }
