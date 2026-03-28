@@ -24,15 +24,18 @@ class HistoryQueryTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: create two users, store their IDs:
-        //   testUserID = db.createUser("testUser", hash, salt, UserRole.PLAYER);
-        //   otherUserID = db.createUser("otherUser", hash, salt, UserRole.PLAYER);
+        db = new DatabaseManager(":memory:");
+        String salt1 = PasswordUtil.generateSalt();
+        String hash1 = PasswordUtil.hash("Pass1234", salt1);
+        testUserID = db.createUser("testUser", hash1, salt1, UserRole.PLAYER);
+        String salt2 = PasswordUtil.generateSalt();
+        String hash2 = PasswordUtil.hash("Other123", salt2);
+        otherUserID = db.createUser("otherUser", hash2, salt2, UserRole.PLAYER);
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: db.close();
+        db.close();
     }
 
     // =========================================================================
@@ -42,32 +45,30 @@ class HistoryQueryTest {
 
     @Test
     @DisplayName("TC-12: Player history returns matching records")
-    @Disabled("Remove @Disabled once queryPlayerHistory is implemented")
     void tc12_playerHistoryWithRecords() {
-        // TODO: insert 3 GameRecords for testUserID via db.saveGameRecord()
-        // TODO: insert 2 GameRecords for otherUserID
-        // TODO: List<GameRecord> records = db.queryPlayerHistory(testUserID);
-        // TODO: assertEquals(3, records.size());
-        // TODO: for each record: assertEquals(testUserID, record.getUserID());
-        fail("Not yet implemented");
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        db.saveGameRecord(new GameRecord("r1", testUserID, 100, 60, 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        db.saveGameRecord(new GameRecord("r2", testUserID, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
+        db.saveGameRecord(new GameRecord("r3", testUserID, 50, 30, 3, 5, Difficulty.EASY, MazeType.EMPTY, now, now, ""));
+        db.saveGameRecord(new GameRecord("r4", otherUserID, 300, 120, 10, 30, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
+        db.saveGameRecord(new GameRecord("r5", otherUserID, 150, 60, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        java.util.List<GameRecord> records = db.queryPlayerHistory(testUserID);
+        assertEquals(3, records.size());
+        for (GameRecord r : records) {
+            assertEquals(testUserID, r.getUserID());
+        }
     }
 
     @Test
     @DisplayName("TC-12 path: user with no history returns empty")
-    @Disabled("Remove @Disabled once queryPlayerHistory is implemented")
     void tc12_noHistory() {
-        // TODO: List<GameRecord> records = db.queryPlayerHistory(testUserID);
-        // TODO: assertTrue(records.isEmpty());
-        fail("Not yet implemented");
+        assertTrue(db.queryPlayerHistory(testUserID).isEmpty());
     }
 
     @Test
     @DisplayName("TC-12 boundary: empty username ID (-1) returns empty")
-    @Disabled("Remove @Disabled once queryPlayerHistory is implemented")
     void tc12_invalidUserID() {
-        // TODO: List<GameRecord> records = db.queryPlayerHistory(-1);
-        // TODO: assertTrue(records.isEmpty());
-        fail("Not yet implemented");
+        assertTrue(db.queryPlayerHistory(-1).isEmpty());
     }
 
     // =========================================================================
@@ -77,12 +78,10 @@ class HistoryQueryTest {
 
     @Test
     @DisplayName("TC-13: No records returns empty list, no exceptions")
-    @Disabled("Remove @Disabled once queryPlayerHistory is implemented")
     void tc13_noRecords() {
-        // TODO: List<GameRecord> records = db.queryPlayerHistory(testUserID);
-        // TODO: assertNotNull(records);
-        // TODO: assertTrue(records.isEmpty());
-        fail("Not yet implemented");
+        java.util.List<GameRecord> records = db.queryPlayerHistory(testUserID);
+        assertNotNull(records);
+        assertTrue(records.isEmpty());
     }
 
     // =========================================================================
@@ -92,32 +91,29 @@ class HistoryQueryTest {
 
     @Test
     @DisplayName("TC-14: Global history returns all users' records")
-    @Disabled("Remove @Disabled once queryGlobalHistory is implemented")
     void tc14_globalHistoryWithRecords() {
-        // TODO: insert records for testUserID and otherUserID
-        // TODO: List<GameRecord> records = db.queryGlobalHistory();
-        // TODO: assertFalse(records.isEmpty());
-        // TODO: verify records from both users appear (check getUserID())
-        fail("Not yet implemented");
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        db.saveGameRecord(new GameRecord("r1", testUserID, 100, 60, 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        db.saveGameRecord(new GameRecord("r2", otherUserID, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
+        java.util.List<GameRecord> records = db.queryGlobalHistory();
+        assertEquals(2, records.size());
     }
 
     @Test
     @DisplayName("TC-14 path: empty DB returns empty list")
-    @Disabled("Remove @Disabled once queryGlobalHistory is implemented")
     void tc14_noRecords() {
-        // TODO: List<GameRecord> records = db.queryGlobalHistory();
-        // TODO: assertTrue(records.isEmpty());
-        fail("Not yet implemented");
+        assertTrue(db.queryGlobalHistory().isEmpty());
     }
 
     @Test
     @DisplayName("TC-14 boundary: large history still returns")
-    @Disabled("Remove @Disabled once queryGlobalHistory is implemented")
     void tc14_largeHistory() {
-        // TODO: insert 100+ records
-        // TODO: List<GameRecord> records = db.queryGlobalHistory();
-        // TODO: assertFalse(records.isEmpty());
-        fail("Not yet implemented");
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        for (int i = 0; i < 110; i++) {
+            db.saveGameRecord(new GameRecord("r" + i, testUserID, i * 10, 60, 5, i, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        }
+        assertFalse(db.queryGlobalHistory().isEmpty());
+        assertTrue(db.queryGlobalHistory().size() >= 110);
     }
 
     // =========================================================================
@@ -127,11 +123,9 @@ class HistoryQueryTest {
 
     @Test
     @DisplayName("TC-15: Empty DB returns empty global history, no exceptions")
-    @Disabled("Remove @Disabled once queryGlobalHistory is implemented")
     void tc15_emptyGlobalHistory() {
-        // TODO: List<GameRecord> records = db.queryGlobalHistory();
-        // TODO: assertNotNull(records);
-        // TODO: assertTrue(records.isEmpty());
-        fail("Not yet implemented");
+        java.util.List<GameRecord> records = db.queryGlobalHistory();
+        assertNotNull(records);
+        assertTrue(records.isEmpty());
     }
 }

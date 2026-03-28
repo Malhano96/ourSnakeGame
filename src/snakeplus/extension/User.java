@@ -11,11 +11,13 @@ public abstract class User {
     protected int userID;
     protected String userName;
     protected String passwordHash;
+    protected int highScore;        // A3 Section 14.1: highest score associated with a userID
 
     public User(int userID, String userName, String passwordHash) {
         this.userID = userID;
         this.userName = userName;
         this.passwordHash = passwordHash;
+        this.highScore = 0;
     }
 
     /**
@@ -25,21 +27,26 @@ public abstract class User {
      */
     public static boolean login(String username, String password, DatabaseManager db) {
         if (username == null || password == null) return false;
+        if (username.isEmpty() || password.isEmpty()) return false;
 
-        // Step 1: verify username exists + password hash matches
-        if (!db.verifyUser(username, PasswordUtil.hash(password, db.getSalt(username)))) {
+        // Step 1: get salt for this user (null if user doesn't exist)
+        String salt = db.getSalt(username);
+        if (salt == null) return false;
+
+        // Step 2: verify username + password hash
+        if (!db.verifyUser(username, PasswordUtil.hash(password, salt))) {
             return false;
         }
 
-        // Step 2: get role
+        // Step 3: get role and userID
         UserRole role = db.verifyStatus(username);
         int userID = db.getUserID(username);
         if (userID == -1) return false;
 
-        // Step 3: create correct subclass
+        // Step 4: create correct subclass
         User user = createFromRole(userID, username, "", role);
 
-        // Step 4: update session
+        // Step 5: update session
         SessionManager.getInstance().login(userID, username, role);
         return true;
     }
@@ -79,4 +86,5 @@ public abstract class User {
 
     public int getUserID() { return userID; }
     public String getUserName() { return userName; }
+    public int getHighScore() { return highScore; }
 }
