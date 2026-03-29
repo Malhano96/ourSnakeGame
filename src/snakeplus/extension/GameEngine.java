@@ -60,101 +60,32 @@ public class GameEngine {
     public void updateMovement() {
         // TODO Part 5: replace moveInterne logic, remove modulo wrap
         // TODO Part 5: after moving head, check food:
-                /**
+        //   if (snakeEatsFood()) {
+        //       foodConsumed++;
+        //       spawnFood();
+        //   }
+
+        /**
         * Check if snake head is on the food cell. Design Change 1.
         * Called by updateMovement() after moving the snake.
         * @return true if head position equals food position
         */
-
-        Point head = snakeBody.get(0);
-
-        int newX = head.x;
-        int newY = head.y;
-
-        switch (currentDirection) { // we just need to incriment based on the direction of travel in order to pinpoint the next grid location
-            case RIGHT -> newX++;
-            case LEFT -> newX--;
-            case UP -> newY--;
-            case DOWN -> newY++;
-        }
-
-        // new head logic
-        Point newHead = new Point(newX, newY);
-        snakeBody.add(0, newHead);
-
-        if (snakeEatsFood()) {
-            foodConsumed++;
-            spawnFood();
-        } else {
-            snakeBody.remove(snakeBody.size() - 1);
-        }
-
     }
 
     private boolean snakeEatsFood() {
         // TODO Part 5: compare snake head position to food position
-        Point head = snakeBody.get(0);
-        return head.equals(foodPosition);
+        return false;
     }
 
     /** Check wall, obstacle, and self collision. TC-20. */
     public boolean checkCollisions() {
         // TODO Part 5: add wall + obstacle checks, fix x/y inconsistency (R9)
-        // if head is outside grid - collision true
-        // for each body segment:
-        // if head == segment - collission true
-        // if head == obstacle - collision true
-        // else return false
-
-        Point head = snakeBody.get(0); // We can simplify this datatype if needed, but for now it represents a coordinate (x, y) in our grid.
-
-        // wall collision
-        if (head.x < 0 || head.x >= width || head.y < 0 || head.y >= height) {
-            return true;
-        }
-
-        // self collision
-        for (int i = 1; i < snakeBody.size(); i++) {
-            if (head.equals(snakeBody.get(i))) {
-                return true;
-            }
-        }
-
-        // obstacle collision
-        for (Point obstacle : obstacles) {
-            if (head.equals(obstacle)) {
-                return true;
-            }
-        }
         return false;
     }
 
     /** Place food on empty cell. TC-21. */
     public void spawnFood() {
         // TODO Part 5: avoid snake body AND obstacles
-    Point newFood;
-
-        while (true) {
-            int x = random.nextInt(width);
-            int y = random.nextInt(height);
-
-            newFood = new Point(x, y);
-
-            // check snake body
-            if (snakeBody.contains(newFood)) {
-                continue;
-            }
-
-            // check obstacles
-            if (obstacles != null && obstacles.contains(newFood)) {
-                continue;
-            }
-
-            // valid spot found
-            break;
-        }
-
-    foodPosition = newFood;
     }
 
     /** Refresh HUD side panel. TC-22. */
