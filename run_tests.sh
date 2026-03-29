@@ -32,11 +32,10 @@ echo ""
 # We exclude lines containing [S] SKIPPED, "reason:", "uniqueId:", "parent:", and "source:"
 # This leaves only SUCCESS, FAILURE, and the final Summary.
 
-JAVA_OPTS="-Djava.awt.headless=true --enable-native-access=ALL-UNNAMED"
+JAVA_OPTS="--enable-native-access=ALL-UNNAMED"
 
 run_junit() {
-    java $JAVA_OPTS -jar "$JUNIT_JAR" execute \
-        --class-path "$CP" \
+    java $JAVA_OPTS -cp "$CP" org.junit.platform.console.ConsoleLauncher execute \
         --reports-dir "$REPORTS_DIR" \
         --details verbose \
         --details-theme ascii \

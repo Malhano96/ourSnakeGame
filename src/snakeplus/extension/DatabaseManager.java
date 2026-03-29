@@ -39,8 +39,10 @@ public class DatabaseManager {
             connection = DriverManager.getConnection("jdbc:sqlite:" + dbPath);
         } catch (ClassNotFoundException e) {
             System.err.println("[DB] SQLite JDBC driver not found.");
+            throw new RuntimeException("SQLite JDBC driver not found. Check lib folder and filename.", e);
         } catch (SQLException e) {
             System.err.println("[DB] Connection failed: " + e.getMessage());
+            throw new RuntimeException("Failed to connect to database.", e);
         }
     }
 
