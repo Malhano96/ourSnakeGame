@@ -230,4 +230,36 @@ public class UiHelper {
         dialog.setVisible(true);
         return result[0];
     }
+
+    // Styled JComboBox with white background and gray border
+    public static JComboBox<String> styledCb(String[] items) {
+        JComboBox<String> cb = new JComboBox<>(items);
+        cb.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cb.setBackground(Color.WHITE);
+        cb.setBorder(new LineBorder(GRAY_BORDER, 1));
+        return cb;
+    }
+
+    // Button for ordering/sorting columns in HistoryPanel (gray with hover effect)
+    public static JButton orderBtn(String text) {
+        JButton btn = new JButton(text);
+        btn.setBackground(new Color(229, 231, 235));
+        btn.setForeground(new Color(55, 65, 81));
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setOpaque(true);
+        btn.setBorder(new EmptyBorder(6, 12, 6, 12));
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return btn;
+    }
+
+    // DocumentListener that runs a Runnable on any text change (insert, remove, or style change)
+    public static javax.swing.event.DocumentListener docListener(Runnable r) {
+        return new javax.swing.event.DocumentListener() {
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { r.run(); }
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { r.run(); }
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { r.run(); }
+        };
+    }
 }

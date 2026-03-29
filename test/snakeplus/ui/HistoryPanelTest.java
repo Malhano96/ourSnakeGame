@@ -32,7 +32,7 @@ class HistoryPanelTest {
     void setUp() {
         SessionManager.getInstance().login(1, "testUser", UserRole.PLAYER);
         frame = new MainFrame();
-        panel = new HistoryPanel(frame);
+        panel = new HistoryPanel(frame, false);
     }
 
     @AfterEach
@@ -44,7 +44,7 @@ class HistoryPanelTest {
     @Test
     @DisplayName("HistoryPanel constructs without exception")
     void constructsWithoutError() {
-        assertDoesNotThrow(() -> new HistoryPanel(frame));
+        assertDoesNotThrow(() -> new HistoryPanel(frame, false));
     }
 
     @Test
