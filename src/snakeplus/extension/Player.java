@@ -19,8 +19,7 @@ public class Player extends User {
 
     /** Fetch own game records. TC-04. */
     public List<GameRecord> viewPersonalHistory(DatabaseManager db) {
-        // TODO Part 3
-        return List.of();
+        return db.queryPlayerHistory(this.userID);
     }
 
     /** Cycle difficulty. TC-05/TC-06 use this before startGame. */
@@ -34,8 +33,12 @@ public class Player extends User {
     }
 
     /** Launch a game session with current settings. TC-06. */
-    public void startGame() {
-        // TODO Part 3: call GameEngine.initSession() with activeDifficulty, activeMaze
+    public void startGame(DatabaseManager db) {
+        GameDataManager gdm = new GameDataManager(db);
+        GameEngine engine = new GameEngine(gdm);
+        engine.setDifficulty(activeDifficulty);
+        engine.setMap(activeMaze);
+        engine.initSession();
     }
 
     public Difficulty getActiveDifficulty() { return activeDifficulty; }

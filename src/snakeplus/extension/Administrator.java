@@ -14,21 +14,37 @@ public class Administrator extends User {
         super(userID, userName, passwordHash);
     }
 
-    /** Change another user's role. TC-07. */
+    /** Change another user's role. TC-07.
+     *  A3 spec: non-admin caller must be denied. */
     public boolean setRole(int targetUserID, UserRole role, DatabaseManager db) {
-        // TODO Part 3
-        return false;
+        // Verify caller is admin via SessionManager
+        if (SessionManager.getInstance().getCurrentRole() != UserRole.ADMIN) {
+            return false;
+        }
+        return db.updateRole(targetUserID, role);
     }
 
-    /** Modify a game config parameter. TC-08. */
+    /** Modify a game config parameter. TC-08.
+     *  A3 spec: invalid key returns false, zero/negative rejected. */
     public boolean editGameConfig(String key, Object value) {
-        // TODO Part 3
-        return false;
+        // Part 3 requirement: stub only, no real config system
+        if (key == null) return false;
+ 
+        // Only known keys are accepted
+        if (!key.equals("speedMultiplier")) return false;
+ 
+        // Validate numeric values: must be positive
+        if (value instanceof Number) {
+            double v = ((Number) value).doubleValue();
+            if (v <= 0.0) return false;
+        }
+ 
+        // TODO: Config accepted (no persistent storage for now)
+        return true;
     }
-
+ 
     /** Fetch all players' game records. ITC-06. */
     public List<GameRecord> viewGlobalHistory(DatabaseManager db) {
-        // TODO Part 3
-        return List.of();
+        return db.queryGlobalHistory();
     }
 }

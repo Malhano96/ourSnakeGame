@@ -27,6 +27,16 @@ public class GameEngine {
     private Difficulty activeDifficulty;
     private Direction currentDirection = Direction.RIGHT;
 
+    private GameDataManager gameDataManager;
+    public GameEngine(GameDataManager gdm) {
+        this.gameDataManager = gdm;
+    }
+
+    // TEMPORARY: until Player.startGame() wires GameDataManager
+    public GameEngine() {
+        this.gameDataManager = null;
+    }
+
     // TODO Part 5: javax.swing.Timer field
     // TODO Part 5: reference to GameDataManager
     // TODO Part 5: grid state (from core/Window.Grid pattern or new structure)
@@ -49,6 +59,22 @@ public class GameEngine {
     /** Move snake head one cell in current direction. TC-19. */
     public void updateMovement() {
         // TODO Part 5: replace moveInterne logic, remove modulo wrap
+        // TODO Part 5: after moving head, check food:
+        //   if (snakeEatsFood()) {
+        //       foodConsumed++;
+        //       spawnFood();
+        //   }
+
+        /**
+        * Check if snake head is on the food cell. Design Change 1.
+        * Called by updateMovement() after moving the snake.
+        * @return true if head position equals food position
+        */
+    }
+
+    private boolean snakeEatsFood() {
+        // TODO Part 5: compare snake head position to food position
+        return false;
     }
 
     /** Check wall, obstacle, and self collision. TC-20. */
@@ -81,6 +107,12 @@ public class GameEngine {
     public void setDirection(Direction dir) {
         if (dir.opposite() != currentDirection) {
             currentDirection = dir;
+
+            // provide to GameDataManager
+            // TEMPORARY: null check until no-arg constructor is removed.
+            if (gameDataManager != null) {
+                gameDataManager.recordMove(dir);
+            }
         }
     }
 

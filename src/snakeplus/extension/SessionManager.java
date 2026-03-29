@@ -1,5 +1,7 @@
 package snakeplus.extension;
 
+import java.time.LocalDateTime;
+
 /**
  * Tracks the currently logged-in user. Singleton.
  * A3 Section 14.5, Issue 9 resolution.
@@ -14,6 +16,7 @@ public class SessionManager {
     private String currentUserName;
     private UserRole currentRole;
     private boolean authenticated = false;
+    private LocalDateTime loginTimestamp;    // A3 Section 14.5: when the current session started
 
     private SessionManager() {}
 
@@ -24,16 +27,25 @@ public class SessionManager {
 
     /** Called after successful login + role verification. */
     public void login(int userID, String userName, UserRole role) {
-        // TODO Part 3
+        this.currentUserID = userID;
+        this.currentUserName = userName;
+        this.currentRole = role;
+        this.authenticated = true;
+        this.loginTimestamp = LocalDateTime.now();
     }
 
     /** Clears session state. */
     public void logout() {
-        // TODO Part 3
+        this.currentUserID = -1;
+        this.currentUserName = null;
+        this.currentRole = null;
+        this.authenticated = false;
+        this.loginTimestamp = null;
     }
 
     public int getCurrentUserID() { return currentUserID; }
     public String getCurrentUserName() { return currentUserName; }
     public UserRole getCurrentRole() { return currentRole; }
     public boolean isLoggedIn() { return authenticated; }
+    public LocalDateTime getLoginTimestamp() { return loginTimestamp; }
 }

@@ -1,30 +1,56 @@
 #!/bin/bash
-# Compile and package SnakePlus into a fat JAR
-# Usage: ./build.sh
-# Output: SnakePlus.jar (runnable with: java -jar SnakePlus.jar)
+# build.sh — Compile and package SnakePlus into a fat JAR (OS Agnostic)
+# Usage: bash build.sh
 
-mkdir -p out
+set -e
 
-# Step 1: Compile
-javac -cp "lib/*" -d out $(find src -name "*.java")
+# ── OS Detection for Classpath Separator ──────────────────────────────────
+SEP=":"
+if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
+    SEP=";"
+fi
+
+# ── Setup ─────────────────────────────────────────────────────────────────
+OUT_DIR="out"
+mkdir -p "$OUT_DIR"
+
+# ── Step 1: Compile ───────────────────────────────────────────────────────
+echo "=== Compiling Source ==="
+
+LIB_CP="lib/*"
+
+# Using ${SEP} for future-proofing if you add more source paths
+javac -cp "${LIB_CP}" -d "$OUT_DIR" $(find src -name "*.java")
+
 if [ $? -ne 0 ]; then
     echo "Compilation failed."
     exit 1
 fi
 
-# Step 2: Copy non-java resources (schema.sql) into out/
-cp src/snakeplus/extension/schema.sql out/snakeplus/extension/ 2>/dev/null
+# ── Step 2: Copy non-java resources ───────────────────────────────────────
+echo "=== Copying Resources ==="
+# Ensure the destination directory exists before copying
+mkdir -p "$OUT_DIR/snakeplus/extension/"
+cp src/snakeplus/extension/schema.sql "$OUT_DIR/snakeplus/extension/" 2>/dev/null || true
 
-# Step 3: Unpack the SQLite JDBC driver into out/ so it's bundled in the JAR
+# ── Step 3: Unpack JARs for Fat JAR ───────────────────────────────────────
+echo "=== Unpacking Dependencies ==="
+# We move into out/ to unpack so the manifest and classes merge correctly
 for jar in lib/*.jar; do
-    [ -f "$jar" ] && (cd out && jar xf "../$jar")
+    if [ -f "$jar" ]; then
+        echo "Unpacking $(basename "$jar")..."
+        (cd "$OUT_DIR" && jar xf "../$jar")
+    fi
 done
 
-# Step 4: Build the fat JAR with manifest
-# The following line will be when our main works, till then the legacy main is invoked
-#echo "Main-Class: snakeplus.Main" > out/MANIFEST.MF
-echo "Main-Class: snakeplus.core.Main" > out/MANIFEST.MF
-jar cfm SnakePlus.jar out/MANIFEST.MF -C out .
+# ── Step 4: Build the Fat JAR ─────────────────────────────────────────────
+echo "=== Creating Fat JAR ==="
+# Using the core Main for now as requested
+echo "Main-Class: snakeplus.core.Main" > "$OUT_DIR/MANIFEST.MF"
 
+# Create the final JAR using the Manifest
+jar cfm SnakePlus.jar "$OUT_DIR/MANIFEST.MF" -C "$OUT_DIR" .
+
+echo ""
 echo "Build OK → SnakePlus.jar"
 echo "Run with: java -jar SnakePlus.jar"

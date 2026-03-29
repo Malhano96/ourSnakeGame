@@ -36,20 +36,39 @@ package snakeplus.extension;
  *   - verify("password", salt, hash("password", salt)) must return true
  *   - verify("wrongpass", salt, hash("password", salt)) must return false
  */
+
+
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
+
 public class PasswordUtil {
 
     public static String generateSalt() {
-        // TODO: implement
-        return null;
+        try {
+            byte[] salt = new byte[16];
+            SecureRandom sr = new SecureRandom();
+            sr.nextBytes(salt);
+            return Base64.getEncoder().encodeToString(salt);
+        } catch (Exception e) {
+            throw new RuntimeException("Salt generation failed", e);
+        }
     }
 
     public static String hash(String password, String salt) {
-        // TODO: implement
-        return null;
+        try {
+            byte[] saltBytes = Base64.getDecoder().decode(salt);
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            md.update(saltBytes);
+            byte[] hashed = md.digest(password.getBytes());
+            return Base64.getEncoder().encodeToString(hashed);
+        } catch (Exception e) {
+            throw new RuntimeException("Hashing failed", e);
+        }
     }
 
     public static boolean verify(String password, String salt, String storedHash) {
-        // TODO: implement
-        return false;
+        return hash(password, salt).equals(storedHash);
     }
 }
+
