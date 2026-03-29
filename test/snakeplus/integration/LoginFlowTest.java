@@ -21,50 +21,43 @@ class LoginFlowTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: User.register("existinguser", "Pass1234", db);
-        // TODO: SessionManager.getInstance().logout();
+        db = new DatabaseManager(":memory:");
+        User.register("existinguser", "Pass1234", db);
+        SessionManager.getInstance().logout();
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: db.close(); SessionManager.getInstance().logout();
+        db.close(); SessionManager.getInstance().logout();
     }
 
     @Test
     @DisplayName("ITC-02: Valid credentials → session active, role set")
-    @Disabled("Remove @Disabled once login flow is implemented")
     void itc02_validLogin() {
-        // TODO: assertTrue(User.login("existinguser", "Pass1234", db));
-        // TODO: assertTrue(SessionManager.getInstance().isLoggedIn());
-        // TODO: assertEquals(UserRole.PLAYER, SessionManager.getInstance().getCurrentRole());
-        // TODO: assertTrue(SessionManager.getInstance().getCurrentUserID() > 0);
-        fail("Not yet implemented");
+        assertTrue(User.login("existinguser", "Pass1234", db));
+        assertTrue(SessionManager.getInstance().isLoggedIn());
+        assertEquals(UserRole.PLAYER, SessionManager.getInstance().getCurrentRole());
+        assertTrue(SessionManager.getInstance().getCurrentUserID() > 0);
     }
 
     @Test
     @DisplayName("ITC-02 boundary: wrong password rejected")
-    @Disabled("Remove @Disabled once login flow is implemented")
     void itc02_wrongPassword() {
-        // TODO: assertFalse(User.login("existinguser", "Wrong1234", db));
-        // TODO: assertFalse(SessionManager.getInstance().isLoggedIn());
-        fail("Not yet implemented");
+        assertFalse(User.login("existinguser", "Wrong1234", db));
+        assertFalse(SessionManager.getInstance().isLoggedIn());
     }
 
     @Test
     @DisplayName("ITC-02 boundary: non-existing username rejected")
-    @Disabled("Remove @Disabled once login flow is implemented")
-    void itc02_nonExisting() {
-        // TODO: assertFalse(User.login("ghost", "Pass1234", db));
-        fail("Not yet implemented");
+    void itc02_nonExistent() {
+        assertFalse(User.login("ghost", "Pass1234", db));
+        assertFalse(SessionManager.getInstance().isLoggedIn());
     }
 
     @Test
     @DisplayName("ITC-02 boundary: empty fields rejected")
-    @Disabled("Remove @Disabled once login flow is implemented")
     void itc02_emptyFields() {
-        // TODO: assertFalse(User.login("", "Pass1234", db));
-        // TODO: assertFalse(User.login("existinguser", "", db));
-        fail("Not yet implemented");
+        assertFalse(User.login("", "Pass1234", db));
+        assertFalse(User.login("existinguser", "", db));
     }
 }

@@ -18,41 +18,35 @@ class InvalidLoginFlowTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: User.register("existinguser", "Pass1234", db);
-        // TODO: SessionManager.getInstance().logout();
+        db = new DatabaseManager(":memory:");
+        User.register("existinguser", "Pass1234", db);
+        SessionManager.getInstance().logout();
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: db.close();
+        db.close();
     }
 
     @Test
     @DisplayName("ITC-07: Wrong password → false, session unauthenticated")
-    @Disabled("Remove @Disabled once login error handling is implemented")
     void itc07_wrongPassword() {
-        // TODO: assertFalse(User.login("existinguser", "WrongPass1", db));
-        // TODO: assertFalse(SessionManager.getInstance().isLoggedIn());
-        // TODO: assertEquals(-1, SessionManager.getInstance().getCurrentUserID());
-        fail("Not yet implemented");
+        assertFalse(User.login("existinguser", "WrongPass1", db));
+        assertFalse(SessionManager.getInstance().isLoggedIn());
+        assertEquals(-1, SessionManager.getInstance().getCurrentUserID());
     }
 
     @Test
     @DisplayName("ITC-07 boundary: empty fields rejected")
-    @Disabled("Remove @Disabled once login error handling is implemented")
     void itc07_emptyFields() {
-        // TODO: assertFalse(User.login("", "", db));
-        // TODO: assertFalse(SessionManager.getInstance().isLoggedIn());
-        fail("Not yet implemented");
+        assertFalse(User.login("", "", db));
+        assertFalse(SessionManager.getInstance().isLoggedIn());
     }
 
     @Test
     @DisplayName("ITC-07 boundary: non-existent username rejected")
-    @Disabled("Remove @Disabled once login error handling is implemented")
     void itc07_nonExistent() {
-        // TODO: assertFalse(User.login("ghost", "Pass1234", db));
-        // TODO: assertFalse(SessionManager.getInstance().isLoggedIn());
-        fail("Not yet implemented");
+        assertFalse(User.login("ghost", "Pass1234", db));
+        assertFalse(SessionManager.getInstance().isLoggedIn());
     }
 }

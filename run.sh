@@ -1,3 +1,3 @@
 #!/bin/bash
 # Run SnakePlus
-java -jar SnakePlus.jar
+java --enable-native-access=ALL-UNNAMED -jar SnakePlus.jar

@@ -1,5 +1,6 @@
 package snakeplus.ui;
 
+import javax.swing.JButton;
 import javax.swing.JPanel;
 
 /**
@@ -22,5 +23,10 @@ public class GamePanel extends JPanel {
         //   Build HUD (EAST) — JLabels for each stat
         //   Attach KeyListener for arrows + P
         //   On game over: show score + "Play Again" / "Main Menu" buttons
+
+        // remove this when dialog is complete
+        JButton back = UiHelper.primaryBtn("Back to Menu");
+        back.addActionListener(e -> frame.showCard("menu"));
+        add(back);
     }
 }

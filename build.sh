@@ -46,7 +46,9 @@ done
 # ── Step 4: Build the Fat JAR ─────────────────────────────────────────────
 echo "=== Creating Fat JAR ==="
 # Using the core Main for now as requested
-echo "Main-Class: snakeplus.core.Main" > "$OUT_DIR/MANIFEST.MF"
+#echo "Main-Class: snakeplus.core.Main" > "$OUT_DIR/MANIFEST.MF"
+# Using the new Main class as the entry point for the JAR
+echo "Main-Class: snakeplus.Main" > "$OUT_DIR/MANIFEST.MF"
 
 # Create the final JAR using the Manifest
 jar cfm SnakePlus.jar "$OUT_DIR/MANIFEST.MF" -C "$OUT_DIR" .

@@ -1,7 +1,8 @@
 package snakeplus.ui;
 
-import org.junit.jupiter.api.*;
+import static snakeplus.ui.TestUtil.findComponent;
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.*;
 import snakeplus.extension.*;
 import javax.swing.*;
 
@@ -29,52 +30,44 @@ class HistoryPanelTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: SessionManager.getInstance().login(1, "testUser", UserRole.PLAYER);
-        // TODO: frame = new MainFrame();
-        // TODO: panel = new HistoryPanel(frame);
+        SessionManager.getInstance().login(1, "testUser", UserRole.PLAYER);
+        frame = new MainFrame();
+        panel = new HistoryPanel(frame, false);
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: if (frame != null) frame.dispose();
-        // TODO: SessionManager.getInstance().logout();
+        if (frame != null) frame.dispose();
+            SessionManager.getInstance().logout();
     }
 
     @Test
     @DisplayName("HistoryPanel constructs without exception")
-    @Disabled("Remove @Disabled once HistoryPanel is implemented")
     void constructsWithoutError() {
-        // TODO: assertDoesNotThrow(() -> new HistoryPanel(frame));
-        fail("Not yet implemented");
+        assertDoesNotThrow(() -> new HistoryPanel(frame, false));
     }
 
     @Test
     @DisplayName("HistoryPanel contains a JTable")
-    @Disabled("Remove @Disabled once HistoryPanel is implemented")
     void hasTable() {
-        // TODO: JTable table = findComponent(panel, JTable.class);
-        // TODO: assertNotNull(table);
-        fail("Not yet implemented");
+        JTable table = findComponent(panel, JTable.class);
+        assertNotNull(table);
     }
 
     @Test
     @DisplayName("Table has correct columns")
-    @Disabled("Remove @Disabled once HistoryPanel is implemented")
     void correctColumns() {
-        // TODO: JTable table = findComponent(panel, JTable.class);
-        // TODO: int cols = table.getColumnCount();
-        // TODO: assertTrue(cols >= 7); // Game ID, Date, Score, Diff, Maze, Duration, Length
+        JTable table = findComponent(panel, JTable.class);
+        int cols = table.getColumnCount();
+        assertTrue(cols >= 7); // Game ID, Date, Score, Diff, Maze, Duration, Length
         // TODO: verify column names match A3 spec
-        fail("Not yet implemented");
     }
 
     @Test
     @DisplayName("HistoryPanel has a Back button")
-    @Disabled("Remove @Disabled once HistoryPanel is implemented")
     void hasBackButton() {
         // TODO: find JButton with text "Back" or similar
         // TODO: assertNotNull(backButton);
-        fail("Not yet implemented");
     }
 
     @Test

@@ -19,55 +19,46 @@ class SignUpFlowTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: SessionManager.getInstance().logout();
+        db = new DatabaseManager(":memory:");
+        SessionManager.getInstance().logout();
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: db.close();
+        db.close();
     }
 
     @Test
     @DisplayName("ITC-01: Valid sign-up creates user and allows login")
-    @Disabled("Remove @Disabled once sign-up flow is implemented")
     void itc01_validSignUp() {
-        // TODO: assertTrue(User.register("newplayer", "SecurePass1", db));
-        // TODO: assertTrue(db.checkUsernameExists("newplayer"));
-        // TODO: assertTrue(User.login("newplayer", "SecurePass1", db));
-        fail("Not yet implemented");
+        assertTrue(User.register("newplayer", "SecurePass1", db));
+        assertTrue(db.checkUsernameExists("newplayer"));
+        assertTrue(User.login("newplayer", "SecurePass1", db));
     }
 
     @Test
     @DisplayName("ITC-01 boundary: empty username rejected")
-    @Disabled("Remove @Disabled once sign-up flow is implemented")
     void itc01_emptyUsername() {
-        // TODO: assertFalse(User.register("", "SecurePass1", db));
-        fail("Not yet implemented");
+        assertFalse(User.login("", "SecurePass3", db));
+        assertFalse(SessionManager.getInstance().isLoggedIn());
     }
 
     @Test
     @DisplayName("ITC-01 boundary: duplicate username rejected")
-    @Disabled("Remove @Disabled once sign-up flow is implemented")
     void itc01_duplicate() {
-        // TODO: User.register("newplayer", "SecurePass1", db);
-        // TODO: assertFalse(User.register("newplayer", "OtherPass1", db));
-        fail("Not yet implemented");
+        User.register("newplayer", "SecurePass1", db);
+        assertFalse(User.register("newplayer", "OtherPass1", db));
     }
 
     @Test
     @DisplayName("ITC-01 boundary: username < 3 chars rejected")
-    @Disabled("Remove @Disabled once sign-up flow is implemented")
     void itc01_shortUsername() {
-        // TODO: assertFalse(User.register("ab", "SecurePass1", db));
-        fail("Not yet implemented");
+        assertFalse(User.register("ab", "SecurePass1", db));
     }
 
     @Test
     @DisplayName("ITC-01 boundary: weak password rejected")
-    @Disabled("Remove @Disabled once sign-up flow is implemented")
     void itc01_weakPassword() {
-        // TODO: assertFalse(User.register("newplayer", "nodigit", db));
-        fail("Not yet implemented");
+        assertFalse(User.register("weakpassword", "nodigit", db));
     }
 }

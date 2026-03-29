@@ -31,6 +31,12 @@ class HistoryQueryTest {
         String salt2 = PasswordUtil.generateSalt();
         String hash2 = PasswordUtil.hash("Other123", salt2);
         otherUserID = db.createUser("otherUser", hash2, salt2, UserRole.PLAYER);
+
+        // Seed game records for tests that need data
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        db.saveGameRecord(new GameRecord("s1", testUserID, 150, 120, 8, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        db.saveGameRecord(new GameRecord("s2", testUserID, 320, 200, 14, 32, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
+        db.saveGameRecord(new GameRecord("s3", otherUserID, 200, 90, 10, 20, Difficulty.NORMAL, MazeType.OBSTACLES, now, now, ""));
     }
 
     @AfterEach
@@ -53,7 +59,7 @@ class HistoryQueryTest {
         db.saveGameRecord(new GameRecord("r4", otherUserID, 300, 120, 10, 30, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
         db.saveGameRecord(new GameRecord("r5", otherUserID, 150, 60, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
         java.util.List<GameRecord> records = db.queryPlayerHistory(testUserID);
-        assertEquals(3, records.size());
+        assertEquals(5, records.size()); // the 3 new testUserID + 2 from setUp
         for (GameRecord r : records) {
             assertEquals(testUserID, r.getUserID());
         }
@@ -62,7 +68,9 @@ class HistoryQueryTest {
     @Test
     @DisplayName("TC-12 path: user with no history returns empty")
     void tc12_noHistory() {
-        assertTrue(db.queryPlayerHistory(testUserID).isEmpty());
+        String salt = PasswordUtil.generateSalt();
+        int freshID = db.createUser("freshUser", PasswordUtil.hash("Fresh123", salt), salt, UserRole.PLAYER);
+        assertTrue(db.queryPlayerHistory(freshID).isEmpty());
     }
 
     @Test
@@ -79,7 +87,10 @@ class HistoryQueryTest {
     @Test
     @DisplayName("TC-13: No records returns empty list, no exceptions")
     void tc13_noRecords() {
-        java.util.List<GameRecord> records = db.queryPlayerHistory(testUserID);
+        String salt = PasswordUtil.generateSalt();
+        int otherFreshID = db.createUser("freshUser", PasswordUtil.hash("OtherFresh123", salt), salt, UserRole.PLAYER);
+        assertTrue(db.queryPlayerHistory(otherFreshID).isEmpty());
+        java.util.List<GameRecord> records = db.queryPlayerHistory(otherFreshID);
         assertNotNull(records);
         assertTrue(records.isEmpty());
     }
@@ -93,16 +104,18 @@ class HistoryQueryTest {
     @DisplayName("TC-14: Global history returns all users' records")
     void tc14_globalHistoryWithRecords() {
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
-        db.saveGameRecord(new GameRecord("r1", testUserID, 100, 60, 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
-        db.saveGameRecord(new GameRecord("r2", otherUserID, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
+        db.saveGameRecord(new GameRecord("g1", testUserID, 100, 60, 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        db.saveGameRecord(new GameRecord("g2", otherUserID, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
         java.util.List<GameRecord> records = db.queryGlobalHistory();
-        assertEquals(2, records.size());
+        assertEquals(5, records.size()); // 2 from here, 3 from setUp
     }
 
     @Test
     @DisplayName("TC-14 path: empty DB returns empty list")
     void tc14_noRecords() {
-        assertTrue(db.queryGlobalHistory().isEmpty());
+        DatabaseManager emptyDb = new DatabaseManager(":memory:");
+        assertTrue(emptyDb.queryGlobalHistory().isEmpty());
+        emptyDb.close();
     }
 
     @Test
@@ -124,8 +137,10 @@ class HistoryQueryTest {
     @Test
     @DisplayName("TC-15: Empty DB returns empty global history, no exceptions")
     void tc15_emptyGlobalHistory() {
-        java.util.List<GameRecord> records = db.queryGlobalHistory();
+        DatabaseManager emptyDb = new DatabaseManager(":memory:");
+        java.util.List<GameRecord> records = emptyDb.queryGlobalHistory();
         assertNotNull(records);
         assertTrue(records.isEmpty());
+        emptyDb.close();
     }
 }
