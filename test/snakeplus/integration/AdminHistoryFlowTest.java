@@ -21,34 +21,41 @@ class AdminHistoryFlowTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: seed admin + multiple players with game records
-        // TODO: login as admin
-        // TODO: admin = new Administrator(adminID, "adminUser", "hash");
+        db = new DatabaseManager(":memory:");
+        String salt = PasswordUtil.generateSalt();
+        int admin = db.createUser("admin", PasswordUtil.hash("AdminP1", salt), salt, UserRole.ADMIN);
+        SessionManager.getInstance().login(admin, "admin", UserRole.ADMIN);
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        String s2 = PasswordUtil.generateSalt();
+        int p1 = db.createUser("p1", PasswordUtil.hash("Player1x", s2), s2, UserRole.PLAYER);
+        String s3 = PasswordUtil.generateSalt();
+        int p2 = db.createUser("p2", PasswordUtil.hash("Player2x", s3), s3, UserRole.PLAYER);
+        db.saveGameRecord(new GameRecord("r1", p1, 100, 60, 5, 10, Difficulty.EASY, MazeType.EMPTY, now, now, ""));
+        db.saveGameRecord(new GameRecord("r2", p2, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
+        db.saveGameRecord(new GameRecord("r3", admin, 150, 70, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
     }
 
     @AfterEach
-    void tearDown() {
-        // TODO: db.close(); SessionManager.getInstance().logout();
+    void tearDown() { 
+        SessionManager.getInstance().logout(); 
+        db.close(); 
+
     }
 
     @Test
-    @DisplayName("ITC-06: Admin sees all users' records")
-    @Disabled("Remove @Disabled once admin history flow is implemented")
-    void itc06_allRecords() {
-        // TODO: List<GameRecord> records = admin.viewGlobalHistory(db);
-        // TODO: assertFalse(records.isEmpty());
-        // TODO: verify records from multiple users present
-        fail("Not yet implemented");
+    @DisplayName("ITC-06: Admin sees all players' records")
+    void itc06_adminSeesAll() {
+        List<GameRecord> records = db.queryGlobalHistory();
+        assertEquals(3, records.size());
     }
 
     @Test
-    @DisplayName("ITC-06 boundary: empty DB → empty list")
-    @Disabled("Remove @Disabled once admin history flow is implemented")
-    void itc06_empty() {
-        // TODO: fresh DB, no game records
-        // TODO: assertTrue(admin.viewGlobalHistory(db).isEmpty());
-        fail("Not yet implemented");
+    @DisplayName("ITC-06: Admin with role guard — non-admin denied")
+    void itc06_nonAdminDenied() {
+        SessionManager.getInstance().logout();
+        SessionManager.getInstance().login(99, "fake", UserRole.PLAYER);
+        Administrator fakeAdmin = new Administrator(99, "fake", "");
+        assertFalse(fakeAdmin.setRole(1, UserRole.ADMIN, db));
     }
 
     @Test

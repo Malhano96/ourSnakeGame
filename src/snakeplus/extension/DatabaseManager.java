@@ -214,6 +214,22 @@ public class DatabaseManager {
         return -1;
     }
 
+    // Had to add this method to get username by ID for the admin view. Not in A3 but seems necessary.
+    // Change documented in the project deliverable.
+    public String getUsernameByID(int userID) {
+        if (!isConnected()) return null;
+        String sql = "SELECT username FROM users WHERE user_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, userID);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getString("username");
+            }
+        } catch (SQLException e) {
+            System.err.println("[DB] Error getting username: " + e.getMessage());
+        }
+        return null;
+    }
+
     public String getSalt(String username) {
         if (!isConnected()) return null;
         String sql = "SELECT salt FROM users WHERE username = ?";

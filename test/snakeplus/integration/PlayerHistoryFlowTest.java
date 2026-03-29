@@ -25,35 +25,41 @@ class PlayerHistoryFlowTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: register "existinguser" and "otheruser", store IDs
-        // TODO: login as "existinguser"
-        // TODO: player = new Player(playerID, "existinguser", "hash");
+        db = new DatabaseManager(":memory:");
+        String salt = PasswordUtil.generateSalt();
+        String hash = PasswordUtil.hash("Pass1234", salt);
+        int uid = db.createUser("player1", hash, salt, UserRole.PLAYER);
+        SessionManager.getInstance().login(uid, "player1", UserRole.PLAYER);
+        // Seed 2 records for player1, 1 for someone else
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        db.saveGameRecord(new GameRecord("r1", uid, 100, 60, 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        db.saveGameRecord(new GameRecord("r2", uid, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
+        String salt2 = PasswordUtil.generateSalt();
+        int other = db.createUser("other", PasswordUtil.hash("Other123", salt2), salt2, UserRole.PLAYER);
+        db.saveGameRecord(new GameRecord("r3", other, 300, 120, 10, 30, Difficulty.EASY, MazeType.EMPTY, now, now, ""));
     }
 
     @AfterEach
-    void tearDown() {
-        // TODO: db.close(); SessionManager.getInstance().logout();
+    void tearDown() { 
+        SessionManager.getInstance().logout(); 
+        db.close(); 
     }
 
     @Test
     @DisplayName("ITC-05: Player sees only own records")
-    @Disabled("Remove @Disabled once history flow is implemented")
-    void itc05_ownRecordsOnly() {
-        // TODO: insert 2 records for playerID, 3 for otherID
-        // TODO: List<GameRecord> records = player.viewPersonalHistory(db);
-        // TODO: assertEquals(2, records.size());
-        // TODO: for each: assertEquals(playerID, record.getUserID());
-        fail("Not yet implemented");
+    void itc05_playerSeesOwn() {
+        int uid = SessionManager.getInstance().getCurrentUserID();
+        List<GameRecord> records = db.queryPlayerHistory(uid);
+        assertEquals(2, records.size());
+        for (GameRecord r : records) assertEquals(uid, r.getUserID());
     }
 
     @Test
-    @DisplayName("ITC-05 boundary: no history → empty list")
-    @Disabled("Remove @Disabled once history flow is implemented")
-    void itc05_noHistory() {
-        // TODO: List<GameRecord> records = player.viewPersonalHistory(db);
-        // TODO: assertTrue(records.isEmpty());
-        fail("Not yet implemented");
+    @DisplayName("ITC-05: Player with no games gets empty list")
+    void itc05_noGames() {
+        String salt = PasswordUtil.generateSalt();
+        int fresh = db.createUser("fresh", PasswordUtil.hash("Fresh123", salt), salt, UserRole.PLAYER);
+        assertTrue(db.queryPlayerHistory(fresh).isEmpty());
     }
 
     @Test

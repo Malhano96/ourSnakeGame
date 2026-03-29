@@ -395,4 +395,53 @@ public class UiHelper {
         }
         return t;
     }
+
+    /**
+     * Scrollable list selection dialog.
+     * Returns selected index, or -1 if cancelled.
+     */
+    public static int listDialog(JFrame parent, String title, String subtitle, String[] options, int currentIndex) {
+        JDialog dialog = new JDialog(parent, title, true);
+        dialog.setResizable(false);
+
+        JPanel panel = dialogPanel(title, subtitle);
+
+        JList<String> list = new JList<>(options);
+        list.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        list.setSelectedIndex(currentIndex >= 0 ? currentIndex : 0);
+        list.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+
+        JScrollPane scroll = new JScrollPane(list);
+        scroll.setPreferredSize(new Dimension(300, 180));
+        scroll.setBorder(new LineBorder(GRAY_BORDER, 1));
+        panel.add(scroll);
+
+        panel.add(Box.createVerticalStrut(12));
+        JButton ok = primaryBtn("Select");
+        ok.setAlignmentX(Component.CENTER_ALIGNMENT);
+        ok.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+
+        final int[] result = {-1};
+        ok.addActionListener(e -> {
+            result[0] = list.getSelectedIndex();
+            dialog.dispose();
+        });
+
+        // Double-click also selects
+        list.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    result[0] = list.getSelectedIndex();
+                    dialog.dispose();
+                }
+            }
+        });
+
+        panel.add(ok);
+        dialog.setContentPane(panel);
+        dialog.setSize(380, 340);
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
+        return result[0];
+    }
 }
