@@ -1,5 +1,6 @@
 package snakeplus.ui;
 
+import javax.swing.JButton;
 import javax.swing.JPanel;
 
 /**
@@ -19,6 +20,11 @@ public class AdminPanel extends JPanel {
         // TODO Part 7:
         //   JTable with same columns as HistoryPanel + Player Name column
         //   Filter by player, difficulty, maze type, date
-        //   "Back" button → frame.showCard("menu")
+        // TODO: consider reusing HistoryPanel and adding an "admin mode" that shows the extra column and filter options, to avoid code duplication.
+
+        // remove this when dialog is complete
+        JButton back = UiHelper.primaryBtn("Back to Menu");
+        back.addActionListener(e -> frame.showCard("menu"));
+        add(back);
     }
 }

@@ -32,7 +32,7 @@ echo ""
 # We exclude lines containing [S] SKIPPED, "reason:", "uniqueId:", "parent:", and "source:"
 # This leaves only SUCCESS, FAILURE, and the final Summary.
 
-JAVA_OPTS="-Djava.awt.headless=true"
+JAVA_OPTS="-Djava.awt.headless=true --enable-native-access=ALL-UNNAMED"
 
 run_junit() {
     java $JAVA_OPTS -jar "$JUNIT_JAR" execute \

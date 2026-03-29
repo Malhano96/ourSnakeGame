@@ -1,5 +1,6 @@
 package snakeplus.ui;
 
+import javax.swing.JButton;
 import javax.swing.JPanel;
 
 /**
@@ -22,5 +23,8 @@ public class HistoryPanel extends JPanel {
         //   Search field
         //   "Back" button → frame.showCard("menu")
         //   Load data on panel shown, not on construction
+        JButton back = UiHelper.primaryBtn("Back to Menu");
+        back.addActionListener(e -> frame.showCard("menu"));
+        add(back);
     }
 }

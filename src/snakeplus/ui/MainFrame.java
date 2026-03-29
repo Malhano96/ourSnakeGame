@@ -4,6 +4,8 @@ import java.awt.CardLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import snakeplus.extension.DatabaseManager;
+
 /**
  * Replaces core/Main.java + core/Window.java as the application entry point.
  * Uses CardLayout to switch between screens.
@@ -28,7 +30,17 @@ public class MainFrame extends JFrame {
     private final HistoryPanel  historyPanel;
     private final AdminPanel    adminPanel;
 
+    // Database reference
+    private DatabaseManager db;
+    public DatabaseManager getDb() { return db; }
+
     public MainFrame() {
+        // Ensure data directory exists before initializing database
+        new java.io.File("snakeplus_data").mkdirs();
+        
+        // Initialize database connection
+        this.db = new DatabaseManager("snakeplus_data/snakeplus.db");
+
         cardLayout    = new CardLayout();
         cardPanel     = new JPanel(cardLayout);
 
