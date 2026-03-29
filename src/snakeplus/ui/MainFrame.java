@@ -71,7 +71,8 @@ public class MainFrame extends JFrame {
             case "login"   -> loginPanel.reset();
             case "signup"  -> signUpPanel.reset();
             case "menu"    -> mainMenuPanel.refresh();
-            // history / admin panels refresh themselves on show (Part 7)
+            case "admin"   -> adminPanel.refresh();
+            case "history" -> historyPanel.refresh();
         }
         cardLayout.show(cardPanel, cardName);
     }

@@ -115,7 +115,7 @@ public class HistoryPanel extends JPanel {
         // Filter block
         searchField = new PlaceholderTextField("Search by date, score, difficulty, or maze type...");
 
-        diffCb = UiHelper.styledCb(new String[]{"All Difficulties","easy","medium","hard"});
+        diffCb = UiHelper.styledCb(new String[]{"All Difficulties","easy","normal","hard"});
         mazeCb = UiHelper.styledCb(new String[]{"All Mazes","empty","obstacles"});
         sortCb = UiHelper.styledCb(new String[]{"Sort by Date","Sort by Score","Sort by Time","Sort by Length"});
         orderBtn = new JButton("\u2193 Descending");
@@ -183,18 +183,37 @@ public class HistoryPanel extends JPanel {
         // 2. Start with full history, remove non-matches
         List<GameRecord> f = new ArrayList<>(history);
         if (!searchText.isEmpty()) f.removeIf(r -> !r.getTimestampStart().toString().toLowerCase().contains(searchText) && !String.valueOf(r.getScore()).contains(searchText) && !r.getDifficulty().name().toLowerCase().contains(searchText) && !r.getMazeType().name().toLowerCase().contains(searchText));
-        if (difficultyField != "All") f.removeIf(r -> r.getDifficulty().name() != difficultyField);
-        if (mazeField != "All") f.removeIf(r -> r.getMazeType().name() != mazeField);
+
+        if (difficultyField != null && !difficultyField.startsWith("All"))
+            f.removeIf(r -> !r.getDifficulty().name().equalsIgnoreCase(difficultyField));
+        if (mazeField != null && !mazeField.startsWith("All"))
+            f.removeIf(r -> !r.getMazeType().name().equalsIgnoreCase(mazeField));
+
+
 
         // 3. Sort
-        f.sort(...);  // by selected column, ascending or descending
+        int col = switch(sortField) {
+            case "Sort by Score" -> 1;
+            case "Sort by Time" -> 2;
+            case "Sort by Length" -> 3;
+            default -> 0; // Sort by Date
+        };
+        final int sortCol = col;
+        f.sort((a, b) -> {
+            int cmp = 0;
+            if (sortCol == 0) cmp = a.getTimestampStart().compareTo(b.getTimestampStart());
+            else if (sortCol == 1) cmp = Integer.compare(a.getScore(), b.getScore());
+            else if (sortCol == 2) cmp = Integer.compare(a.getDuration(), b.getDuration());
+            else if (sortCol == 3) cmp = Integer.compare(a.getSnakeLength(), b.getSnakeLength());
+            return sortAsc ? cmp : -cmp;
+        });
 
         // 4. Repopulate table
         model.setRowCount(0);
-        for (String[] r : f) model.addRow(...);
+        for (GameRecord r : f) model.addRow(new Object[]{r.getTimestampStart(), r.getScore(), r.getDuration(), r.getSnakeLength(), r.getDifficulty().name(), r.getMazeType().name()});
 
         // 5. Update count label and empty state
-        countLbl.setText("3 of 5 games");
+        countLbl.setText(f.size() + " of " + history.size() + " games");
         emptyLbl.setVisible(f.isEmpty());
         tableScroll.setVisible(!f.isEmpty());
     }
