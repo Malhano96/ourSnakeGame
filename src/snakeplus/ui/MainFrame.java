@@ -27,7 +27,8 @@ public class MainFrame extends JFrame {
     private final SignUpPanel   signUpPanel;
     private final MainMenuPanel mainMenuPanel;
     private final GamePanel     gamePanel;
-    private final HistoryPanel  historyPanel, adminPanel;
+    private final HistoryPanel  historyPanel;
+    private final AdminPanel    adminPanel;
 
     // Database reference
     private DatabaseManager db;
@@ -48,7 +49,7 @@ public class MainFrame extends JFrame {
         mainMenuPanel = new MainMenuPanel(this);
         gamePanel     = new GamePanel(this);
         historyPanel  = new HistoryPanel(this, false);
-        adminPanel    = new HistoryPanel(this, true);
+        adminPanel    = new AdminPanel(this);
 
         cardPanel.add(loginPanel,    "login");
         cardPanel.add(signUpPanel,   "signup");

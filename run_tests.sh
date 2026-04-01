@@ -44,12 +44,12 @@ run_junit() {
 }
 
 if [ $# -eq 0 ]; then
-    run_junit --scan-class-path "$OUT_TEST"
+    run_junit --scan-class-path "$OUT_TEST" | tee "$REPORTS_DIR/output.txt"
 else
     if [[ "$1" == *"."* ]]; then
-        run_junit --select-class "$1"
+        run_junit --select-class "$1" | tee "$REPORTS_DIR/output.txt"
     else
-        run_junit "$@"
+        run_junit "$@" | tee "$REPORTS_DIR/output.txt"
     fi
 fi
 
