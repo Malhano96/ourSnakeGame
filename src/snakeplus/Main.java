@@ -14,7 +14,7 @@ public class Main {
         SwingUtilities.invokeLater(() -> {
             MainFrame frame = new MainFrame();
             frame.setTitle("SnakePlus");
-            frame.setSize(700, 500);
+            frame.setSize(1024, 768);
             frame.setLocationRelativeTo(null);
             frame.setDefaultCloseOperation(MainFrame.EXIT_ON_CLOSE);
             frame.setVisible(true);

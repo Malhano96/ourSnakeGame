@@ -4,24 +4,27 @@ import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for DatabaseManager (PlayerDBLayer) + InputValidator + PasswordUtil.
+ * Unit tests for DatabaseManager (PlayerDBLayer) + InputValidator +
+ * PasswordUtil.
  * Covers: TC-09 (verify valid credentials), TC-10 (reject unknown username).
  * A3 Section 18, pages 94-95.
  *
  * Owner: Yiorgio (Part 1), Steven (Part 2)
  *
  * Actual signatures:
- *   db.verifyUser(String username, String passwordHash) → boolean
- *   db.verifyStatus(String username) → UserRole
- *   db.checkUsernameExists(String username) → boolean
- *   db.createUser(String username, String passwordHash, String salt, UserRole role) → int
- *   db.getUserID(String username) → int
- *   db.getSalt(String username) → String
- *   InputValidator.isValidUsername(String) → boolean
- *   InputValidator.isValidPassword(String) → boolean
- *   PasswordUtil.generateSalt() → String
- *   PasswordUtil.hash(String password, String salt) → String
- *   PasswordUtil.verify(String password, String salt, String storedHash) → boolean
+ * db.verifyUser(String username, String passwordHash) → boolean
+ * db.verifyStatus(String username) → UserRole
+ * db.checkUsernameExists(String username) → boolean
+ * db.createUser(String username, String passwordHash, String salt, UserRole
+ * role) → int
+ * db.getUserID(String username) → int
+ * db.getSalt(String username) → String
+ * InputValidator.isValidUsername(String) → boolean
+ * InputValidator.isValidPassword(String) → boolean
+ * PasswordUtil.generateSalt() → String
+ * PasswordUtil.hash(String password, String salt) → String
+ * PasswordUtil.verify(String password, String salt, String storedHash) →
+ * boolean
  */
 @DisplayName("DatabaseManager — PlayerDBLayer + Validation + Hashing")
 class DatabaseManagerPlayerDBTest {
@@ -31,7 +34,7 @@ class DatabaseManagerPlayerDBTest {
     @BeforeEach
     void setUp() {
         db = new DatabaseManager(":memory:");
-        
+
         // seed a test user
         String salt = PasswordUtil.generateSalt();
         String hash = PasswordUtil.hash("SecureP1", salt);
@@ -44,8 +47,8 @@ class DatabaseManagerPlayerDBTest {
     }
 
     // =========================================================================
-    //  TC-09 — Valid credentials verified successfully
-    //  A3 Section 18, page 94
+    // TC-09 — Valid credentials verified successfully
+    // A3 Section 18, page 94
     // =========================================================================
 
     @Test
@@ -73,8 +76,8 @@ class DatabaseManagerPlayerDBTest {
     }
 
     // =========================================================================
-    //  TC-10 — Verification fails for unknown username
-    //  A3 Section 18, page 95
+    // TC-10 — Verification fails for unknown username
+    // A3 Section 18, page 95
     // =========================================================================
 
     @Test
@@ -179,7 +182,7 @@ class DatabaseManagerPlayerDBTest {
         String salt1 = PasswordUtil.generateSalt();
         String salt2 = PasswordUtil.generateSalt();
         assertNotEquals(PasswordUtil.hash("password", salt1),
-                        PasswordUtil.hash("password", salt2));
+                PasswordUtil.hash("password", salt2));
     }
 
     @Test
@@ -204,5 +207,24 @@ class DatabaseManagerPlayerDBTest {
         String salt = PasswordUtil.generateSalt();
         assertNotNull(salt);
         assertFalse(salt.isEmpty());
+    }
+
+    @Test
+    @DisplayName("getUsernameByID: returns correct username")
+    void getUsernameByID_valid() {
+        int id = db.getUserID("validUser");
+        assertEquals("validUser", db.getUsernameByID(id));
+    }
+
+    @Test
+    @DisplayName("getUsernameByID: returns null for invalid ID")
+    void getUsernameByID_invalid() {
+        assertNull(db.getUsernameByID(-1));
+    }
+
+    @Test
+    @DisplayName("getUsernameByID: returns null for nonexistent ID")
+    void getUsernameByID_nonexistent() {
+        assertNull(db.getUsernameByID(9999));
     }
 }
