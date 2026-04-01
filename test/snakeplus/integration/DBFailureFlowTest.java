@@ -13,62 +13,97 @@ import snakeplus.extension.*;
  *   → db.saveGameRecord() → SQLException
  *   → app does NOT crash, game over screen still displays
  */
+
+
 @DisplayName("ITC-08: Database Connection Failure")
 class DBFailureFlowTest {
 
     private DatabaseManager db;
+    private Path tempDbPath;
 
     @BeforeEach
-    void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: register + login user
+    void setUp() throws Exception {
+        // Use a temp file DB so reconnect works against a real file
+        tempDbPath = Files.createTempFile("snakeplus-itc08-", ".db");
+        db = new DatabaseManager(tempDbPath.toString());
+
+        // Register a test user in the DB
+        int userId = db.createUser("existinguser", "hash", "salt", UserRole.PLAYER);
+        assertTrue(userId > 0, "Test user should be created successfully");
+
+        // Log the user into the singleton SessionManager
+        SessionManager.getInstance().login(userId, "existinguser", UserRole.PLAYER);
     }
 
     @AfterEach
-    void tearDown() {
-        // TODO: attempt db.close();
-        // TODO: SessionManager.getInstance().logout();
+    void tearDown() throws Exception {
+        if (db != null) {
+            try {
+                db.close();
+            } catch (Exception ignored) {
+            }
+        }
+
+        SessionManager.getInstance().logout();
+
+        if (tempDbPath != null) {
+            Files.deleteIfExists(tempDbPath);
+        }
     }
 
     @Test
     @DisplayName("ITC-08: DB failure during save → no crash")
-    @Disabled("Remove @Disabled once DB failure handling is implemented")
     void itc08_noCrash() {
-        // TODO: set up GameEngine + GameDataManager with db
-        // TODO: initSession
-        // TODO: db.close(); // simulate connection loss
-        // TODO: assertDoesNotThrow(() -> engine.processGameOver());
-        fail("Not yet implemented");
+        GameDataManager gdm = new GameDataManager(db);
+        GameEngine engine = new GameEngine(gdm);
+
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+
+        db.close();
+        assertFalse(db.checkConnection());
+
+        assertDoesNotThrow(engine::processGameOver);
     }
 
     @Test
     @DisplayName("ITC-08: saveGameRecord returns false on failure")
-    @Disabled("Remove @Disabled once DB failure handling is implemented")
     void itc08_saveReturnsFalse() {
-        // TODO: db.close();
-        // TODO: GameRecord record = ... build a test record ...
-        // TODO: assertFalse(db.saveGameRecord(record));
-        fail("Not yet implemented");
+        db.close();
+        assertFalse(db.checkConnection());
+
+        GameRecord record = new GameRecord(
+            "run-test-001",
+            SessionManager.getInstance().getCurrentUserID(),
+            100,
+            30,
+            5,
+            2,
+            Difficulty.NORMAL,
+            MazeType.EMPTY,
+            LocalDateTime.now().minusSeconds(30),
+            LocalDateTime.now(),
+            "RIGHT,RIGHT,DOWN"
+        );
+
+        assertFalse(db.saveGameRecord(record));
     }
 
     @Test
     @DisplayName("ITC-08: reconnect restores connection")
-    @Disabled("Remove @Disabled once reconnect is implemented")
     void itc08_reconnect() {
-        // TODO: db.close();
-        // TODO: assertFalse(db.checkConnection());
-        // TODO: assertTrue(db.reconnect());
-        // TODO: assertTrue(db.checkConnection());
-        fail("Not yet implemented");
+        db.close();
+        assertFalse(db.checkConnection());
+
+        assertTrue(db.reconnect());
+        assertTrue(db.checkConnection());
     }
 
     @Test
     @DisplayName("ITC-08 boundary: mid-write failure rolls back — no partial records")
-    @Disabled("Remove @Disabled once DB failure handling is implemented")
+    @Disabled("Current DatabaseManager does not implement explicit transaction/rollback testing yet")
     void itc08_rollback() {
-        // TODO: count records before
-        // TODO: simulate failure during save
-        // TODO: count records after — should be the same
         fail("Not yet implemented");
     }
 }
