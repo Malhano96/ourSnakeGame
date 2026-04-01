@@ -89,12 +89,12 @@ public class MainMenuPanel extends JPanel {
         // ── menu items: {label, emoji, action} ───────────────────────────────
         // All items declared upfront; admin item filtered below
         Object[][] items = {
-            { "New Game",        "\uD83C\uDFAE", "game"    },
-            { "Game Difficulty", "\u26A1",       "diff"    },
-            { "Maze Type",       "\uD83E\uDDE9", "maze"    },
-            { "History",         "\uD83D\uDCCA", "history" },
-            { "Admin Panel",     "\uD83D\uDC51", "admin"   },  // only shown if admin
-            { "Exit",            "\uD83D\uDEAA", null       },  // null = logout
+            { "New Game",        "\uD83C\uDFAE", "game"       },
+            { "Game Difficulty", "\u26A1",       "difficulty" },
+            { "Maze Type",       "\uD83E\uDDE9", "maze"       },
+            { "History",         "\uD83D\uDCCA", "history"    },
+            { "Admin Panel",     "\uD83D\uDC51", "admin"      },
+            { "Exit",            "\uD83D\uDEAA", null          },
         };
 
         for (Object[] item : items) {
@@ -115,53 +115,25 @@ public class MainMenuPanel extends JPanel {
     }
 
     // ── action routing ───────────────────────────────────────────────────────
-    /**
-     * Routes each menu button to the correct behaviour.
-     * "diff" and "maze" open inline selection dialogs so the player
-     * can pick a setting without leaving the menu (matches UC-05/UC-06 flow).
-     */
     private void handleAction(String action) {
         if (action == null) {
-            // Exit — logout + return to login
             User.logout();
             frame.showCard("login");
             return;
         }
         switch (action) {
-            case "game"    -> frame.showCard("game");
-            case "history" -> frame.showCard("history");
-            case "admin"   -> frame.showCard("admin");
-            case "diff"    -> showDifficultyDialog();
-            case "maze"    -> showMazeDialog();
+            case "game"       -> frame.showCard("game");
+            case "history"    -> frame.showCard("history");
+            case "admin"      -> frame.showCard("admin");
+            case "difficulty" -> frame.showCard("difficulty");
+            case "maze"       -> frame.showCard("maze");
         }
     }
 
-    // ── Difficulty selection dialog ───────────────────────────────────────────
-    /**
-     * Shows a simple option dialog for difficulty selection.
-     * Updates selectedDifficulty which is applied when "New Game" is clicked.
-     */
-    private void showDifficultyDialog() {
-        String[] options = {"Easy", "Normal", "Hard"};
-        int picked = UiHelper.radioDialog(frame, "⚡ Game Difficulty",
-            "Choose your challenge level:", options, selectedDifficulty.ordinal());
-        if (picked >= 0) selectedDifficulty = Difficulty.values()[picked];
-    }
-
-    // ── Maze Type selection dialog ────────────────────────────────────────────
-    /**
-     * Shows a simple option dialog for maze type selection.
-     * Updates selectedMaze which is applied when "New Game" is clicked.
-     */
-    private void showMazeDialog() {
-        String[] options = {"Empty — Classic open field", "Obstacles — Random blocks"};
-        int picked = UiHelper.radioDialog(frame, "🧩 Maze Type",
-            "Select your playing field:", options, selectedMaze.ordinal());
-        if (picked >= 0) selectedMaze = MazeType.values()[picked];
-    }
-
-    // ── public accessors used by GamePanel ────────────────────────────────────
-    public Difficulty getSelectedDifficulty() { return selectedDifficulty; }
-    public MazeType   getSelectedMaze()       { return selectedMaze; }
+    // ── public accessors + setters used by DifficultyPanel / MazePanel ───────
+    public Difficulty getSelectedDifficulty()            { return selectedDifficulty; }
+    public MazeType   getSelectedMaze()                  { return selectedMaze; }
+    public void       setSelectedDifficulty(Difficulty d){ selectedDifficulty = d; }
+    public void       setSelectedMaze(MazeType m)        { selectedMaze = m; }
 
 }
