@@ -63,7 +63,7 @@ class GameDataManagerTest {
     }
 
     @Test
-    @DisplayName("TC-25 error: no session → fails safely")
+    @DisplayName("TC-25 error: no session fails safely")
     void tc25_noSession() {
         SessionManager.getInstance().logout();
         assertDoesNotThrow(() -> gdm.startTracking());
@@ -109,12 +109,20 @@ class GameDataManagerTest {
         assertEquals(7, records.get(0).getSnakeLength());
     }
 
+   
+
     @Test
-    @DisplayName("TC-27 path: finalize without startTracking — no crash")
-    @Disabled("Remove @Disabled once finalizeGameData is implemented")
+    @DisplayName("TC-27 path: finalize without startTracking no crash")
     void tc27_finalizeWithoutStart() {
-        // TODO: gdm.finalizeGameData(0, 1); // should not crash
-        fail("Not yet implemented");
+
+        assertDoesNotThrow(() -> 
+        gdm.finalizeGameData(0, 1, 0, Difficulty.NORMAL, MazeType.EMPTY)
+        );
+
+        // check if unnecessary data was created (extra records):
+        List<GameRecord> records = db.queryPlayerHistory(testUserID);
+        assertTrue(records.size() <= 1);
+
     }
 
     @Test
@@ -128,7 +136,7 @@ class GameDataManagerTest {
     }
 
     @Test
-    @DisplayName("TC-27 error: DB failure — no crash")
+    @DisplayName("TC-27 error: DB failure no crash")
     void tc27_dbFailure() {
         gdm.startTracking();
         db.close();

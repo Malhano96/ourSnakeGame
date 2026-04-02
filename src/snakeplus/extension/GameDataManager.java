@@ -65,6 +65,20 @@ public class GameDataManager {
      * Called by GameEngine.processGameOver().
      */
     public void finalizeGameData(int finalScore, int snakeLength, int foodConsumed, Difficulty difficulty, MazeType mazeType) {
+    
+    // Enforce safe save if tracking was never started
+    if (moveList == null) {
+        moveList = new ArrayList<>();
+    }
+
+    if (timestampStart == null) {
+        timestampStart = LocalDateTime.now();
+    }
+
+    if (startTimeMillis == 0) {
+        startTimeMillis = System.currentTimeMillis();
+    }
+    
     // compute duration
     long endTimeMillis = System.currentTimeMillis();
     int duration = (int) ((endTimeMillis - startTimeMillis) / 1000);
