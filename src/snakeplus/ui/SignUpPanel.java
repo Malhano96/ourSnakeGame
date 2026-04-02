@@ -3,7 +3,6 @@ package snakeplus.ui;
 import java.awt.*;
 import java.awt.event.ActionListener;
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import snakeplus.extension.DatabaseManager;
 import snakeplus.extension.InputValidator;
 import snakeplus.extension.User;
@@ -84,40 +83,39 @@ private void buildUI() {
         userField = UiHelper.inputField();
         passField = UiHelper.passwordField();
 
-        // ── Password requirements hint (simple text) ─────────────────────────────
-        JPanel hintPanel = new JPanel();
-        hintPanel.setLayout(new BoxLayout(hintPanel, BoxLayout.X_AXIS));
-        hintPanel.setBackground(Color.WHITE);
-        hintPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        hintPanel.setBorder(new EmptyBorder(4, 0, 4, 0));
+    // ── Password requirements hint (centered, like other elements) ─────────────
+    JPanel hintPanel = new JPanel();
+    hintPanel.setLayout(new BoxLayout(hintPanel, BoxLayout.Y_AXIS));
+    hintPanel.setBackground(Color.WHITE);
+    hintPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JPanel hintTextPanel = new JPanel();
-        hintTextPanel.setLayout(new BoxLayout(hintTextPanel, BoxLayout.Y_AXIS));
-        hintTextPanel.setBackground(Color.WHITE);
+    JLabel hintTitle = new JLabel("Password must contain:");
+    hintTitle.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+    hintTitle.setForeground(UiHelper.TEXT_GRAY);
+    hintTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel hintTitle = new JLabel("Password must contain:");
-        hintTitle.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        hintTitle.setForeground(UiHelper.TEXT_GRAY);
+    JLabel lengthReq = new JLabel("• At least 8 characters");
+    JLabel upperReq  = new JLabel("• At least 1 uppercase letter (A-Z)");
+    JLabel lowerReq  = new JLabel("• At least 1 lowercase letter (a-z)");
+    JLabel digitReq  = new JLabel("• At least 1 number (0-9)");
 
-        JLabel lengthReq = new JLabel("• At least 8 characters");
-        JLabel upperReq  = new JLabel("• At least 1 uppercase letter (A-Z)");
-        JLabel lowerReq  = new JLabel("• At least 1 lowercase letter (a-z)");
-        JLabel digitReq  = new JLabel("• At least 1 number (0-9)");
+    Font hintFont = new Font("Segoe UI", Font.PLAIN, 10);
+    Color hintColor = new Color(107, 114, 128);
 
-        Font hintFont = new Font("Segoe UI", Font.PLAIN, 10);
-        Color hintColor = new Color(107, 114, 128);
+    for (JLabel lbl : new JLabel[]{lengthReq, upperReq, lowerReq, digitReq}) {
+        lbl.setFont(hintFont);
+        lbl.setForeground(hintColor);
+        lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+    }
 
-        for (JLabel lbl : new JLabel[]{hintTitle, lengthReq, upperReq, lowerReq, digitReq}) {
-            lbl.setFont(hintFont);
-            lbl.setForeground(hintColor);
-            lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
-            hintTextPanel.add(lbl);
-        }
-
-        hintPanel.add(hintTextPanel);
-        hintPanel.add(Box.createHorizontalGlue());  // This pushes everything to the left
-
-        card.add(hintPanel);
+    hintPanel.add(hintTitle);
+    hintPanel.add(Box.createVerticalStrut(2));
+    hintPanel.add(lengthReq);
+    hintPanel.add(upperReq);
+    hintPanel.add(lowerReq);
+    hintPanel.add(digitReq);
+    card.add(hintPanel);
+    card.add(Box.createVerticalStrut(8));
         // Message area
         msgArea = new JTextArea(" ");
         msgArea.setFont(new Font("Segoe UI", Font.PLAIN, 12));
