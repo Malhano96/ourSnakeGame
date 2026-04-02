@@ -115,6 +115,7 @@ private void buildUI() {
     hintPanel.add(upperReq);
     hintPanel.add(lowerReq);
     hintPanel.add(digitReq);
+    hintPanel.add(noSymbolReq);
     card.add(hintPanel);
     card.add(Box.createVerticalStrut(8));
         // Message area
