@@ -98,11 +98,12 @@ private void buildUI() {
     JLabel upperReq  = new JLabel("• At least 1 uppercase letter (A-Z)");
     JLabel lowerReq  = new JLabel("• At least 1 lowercase letter (a-z)");
     JLabel digitReq  = new JLabel("• At least 1 number (0-9)");
+    JLabel noSymbolReq = new JLabel("• Letters and numbers only (no symbols: !@#$% etc.)");
 
     Font hintFont = new Font("Segoe UI", Font.PLAIN, 10);
     Color hintColor = new Color(107, 114, 128);
 
-    for (JLabel lbl : new JLabel[]{lengthReq, upperReq, lowerReq, digitReq}) {
+    for (JLabel lbl : new JLabel[]{lengthReq, upperReq, lowerReq, digitReq, noSymbolReq}) {
         lbl.setFont(hintFont);
         lbl.setForeground(hintColor);
         lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
