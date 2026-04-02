@@ -14,15 +14,16 @@ import snakeplus.extension.DatabaseManager;
  * Cards: "login", "signup", "menu", "game", "history", "admin"
  *
  * Updated by Part 4 (Majed): stores screen references so showCard() can
- * call lifecycle hooks (reset / refresh) on each navigation, keeping the
- * UI in sync with session state.
+ * call lifecycle hooks (reset / refresh) on each navigation.
+ *
+ * Updated by Part 5 (Youcef): showCard("game") now calls gamePanel.startGame()
+ * which wires the GameEngine and begins the session.
  */
 public class MainFrame extends JFrame {
 
     private final CardLayout    cardLayout;
     private final JPanel        cardPanel;
 
-    // Screen references — held so showCard() can call lifecycle methods
     private final LoginPanel    loginPanel;
     private final SignUpPanel   signUpPanel;
     private final MainMenuPanel mainMenuPanel;
@@ -30,15 +31,11 @@ public class MainFrame extends JFrame {
     private final HistoryPanel  historyPanel;
     private final AdminPanel    adminPanel;
 
-    // Database reference
     private DatabaseManager db;
     public DatabaseManager getDb() { return db; }
 
     public MainFrame() {
-        // Ensure data directory exists before initializing database
         new java.io.File("snakeplus_data").mkdirs();
-        
-        // Initialize database connection
         this.db = new DatabaseManager("snakeplus_data/snakeplus.db");
 
         cardLayout    = new CardLayout();
@@ -63,9 +60,9 @@ public class MainFrame extends JFrame {
     }
 
     /**
-     * Switch to a named card.
-     * Calls the appropriate lifecycle method on the target panel so it
-     * always reflects the current session state.
+     * Switch to a named card, calling the appropriate lifecycle hook.
+     * "game" now triggers gamePanel.startGame() which wires and starts
+     * the GameEngine with settings from MainMenuPanel.
      */
     public void showCard(String cardName) {
         switch (cardName) {
@@ -74,10 +71,10 @@ public class MainFrame extends JFrame {
             case "menu"    -> mainMenuPanel.refresh();
             case "admin"   -> adminPanel.refresh();
             case "history" -> historyPanel.refresh();
+            case "game"    -> gamePanel.startGame();   // Part 5 wiring
         }
         cardLayout.show(cardPanel, cardName);
     }
 
-    /** Expose the main menu panel so GamePanel can read difficulty/maze. */
     public MainMenuPanel getMainMenuPanel() { return mainMenuPanel; }
 }
