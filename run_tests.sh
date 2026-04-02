@@ -55,3 +55,7 @@ fi
 
 echo ""
 echo "=== Done ==="
+
+
+echo "Press ENTER to exit..."
+read -r
