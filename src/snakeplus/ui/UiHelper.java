@@ -356,7 +356,7 @@ public class UiHelper {
                             bg = new Color(220, 252, 231);  // light green
                             fg = new Color(21, 128, 61);    // dark green
                             break;
-                        case "medium":
+                        case "normal":
                             bg = new Color(254, 243, 199);  // light amber/yellow
                             fg = new Color(180, 83, 9);     // dark amber
                             break;
@@ -376,7 +376,7 @@ public class UiHelper {
                             bg = Color.WHITE;
                             fg = new Color(55, 65, 81);
                     }
-                    
+
                     JLabel lbl = new JLabel(txt.substring(0,1).toUpperCase()+txt.substring(txt.isEmpty()?0:1), SwingConstants.CENTER);
                     lbl.setFont(new Font("Segoe UI",Font.BOLD,11)); lbl.setForeground(fg);
                     lbl.setOpaque(true); lbl.setBackground(bg); lbl.setBorder(new EmptyBorder(3,8,3,8));
