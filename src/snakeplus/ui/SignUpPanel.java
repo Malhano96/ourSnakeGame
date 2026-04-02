@@ -3,6 +3,8 @@ package snakeplus.ui;
 import java.awt.*;
 import java.awt.event.ActionListener;
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
 import snakeplus.extension.DatabaseManager;
 import snakeplus.extension.InputValidator;
 import snakeplus.extension.User;
@@ -68,11 +70,11 @@ public class SignUpPanel extends JPanel {
      * Builds (or rebuilds) the card UI from scratch.
      * Called on construction and by reset() so fields are always fresh.
      */
-    private void buildUI() {
+private void buildUI() {
         removeAll();
 
         JPanel card = UiHelper.makeCard();
-        card.setPreferredSize(new Dimension(360, 460));
+        card.setPreferredSize(new Dimension(360, 520));  // Slightly increased height
 
         // Logo row
         JLabel icon  = UiHelper.centred("\uD83D\uDC0D", 30, Font.PLAIN,  UiHelper.BTN_GREEN);
@@ -83,7 +85,33 @@ public class SignUpPanel extends JPanel {
         userField = UiHelper.inputField();
         passField = UiHelper.passwordField();
 
-        // Message area — used for both errors (red) and success (green)
+        // ── Password requirements hint (simple text) ─────────────────────────────
+        JPanel hintPanel = new JPanel();
+        hintPanel.setLayout(new BoxLayout(hintPanel, BoxLayout.Y_AXIS));
+        hintPanel.setBackground(Color.WHITE);
+        hintPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        hintPanel.setBorder(new EmptyBorder(4, 4, 4, 4));
+        
+        JLabel hintTitle = new JLabel("Password must contain:");
+        hintTitle.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        hintTitle.setForeground(UiHelper.TEXT_GRAY);
+        
+        JLabel lengthReq = new JLabel("• At least 8 characters");
+        JLabel upperReq  = new JLabel("• At least 1 uppercase letter (A-Z)");
+        JLabel lowerReq  = new JLabel("• At least 1 lowercase letter (a-z)");
+        JLabel digitReq  = new JLabel("• At least 1 number (0-9)");
+        
+        Font hintFont = new Font("Segoe UI", Font.PLAIN, 10);
+        Color hintColor = new Color(107, 114, 128);  // gray
+        
+        for (JLabel lbl : new JLabel[]{hintTitle, lengthReq, upperReq, lowerReq, digitReq}) {
+            lbl.setFont(hintFont);
+            lbl.setForeground(hintColor);
+            lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+            hintPanel.add(lbl);
+        }
+
+        // Message area
         msgArea = new JTextArea(" ");
         msgArea.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         msgArea.setForeground(UiHelper.ERROR_RED);
@@ -113,7 +141,8 @@ public class SignUpPanel extends JPanel {
         card.add(title);                             card.add(Box.createVerticalStrut(4));
         card.add(sub);                               card.add(Box.createVerticalStrut(24));
         card.add(UiHelper.fieldBlock("Username", userField)); card.add(Box.createVerticalStrut(14));
-        card.add(UiHelper.fieldBlock("Password", passField)); card.add(Box.createVerticalStrut(10));
+        card.add(UiHelper.fieldBlock("Password", passField)); card.add(Box.createVerticalStrut(6));
+        card.add(hintPanel);                         card.add(Box.createVerticalStrut(8));
         card.add(msgArea);                           card.add(Box.createVerticalStrut(4));
         card.add(signupBtn);                         card.add(Box.createVerticalStrut(14));
         card.add(loginLnk);
