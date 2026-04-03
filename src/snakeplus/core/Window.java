@@ -1,7 +1,8 @@
 package snakeplus.core;
 
 import java.awt.GridLayout;
-import java.awt.event.KeyListener;
+//import java.awt.event.KeyListener;
+import snakeplus.core.KeyboardListenerNew;
 import java.util.ArrayList;
 
 import javax.swing.JFrame;
@@ -52,7 +53,7 @@ class Window extends JFrame{
 		c.start();
 
 		// Links the window to the keyboardlistenner.
-		this.addKeyListener((KeyListener) new KeyboardListener());
+		//this.addKeyListener((KeyboardListenerNew) new KeyboardListenerNew());
 
 		//To do : handle multiplayers .. The above works, test it and see what happens
 		
