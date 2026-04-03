@@ -57,6 +57,9 @@ public class GamePanel extends JPanel {
     private boolean                  waitingForFirstKey = true;  // NEW: game starts paused until first key
     private int                      currentScore, elapsedTime, foodEaten;
     private String                   username, activeDifficulty, activeMaze;
+    
+    private long gameStartTime;  // Timestamp when game actually starts (first key press)
+    private long gameEndTime;    // Timestamp when game ends
 
     // Swing timers
     private javax.swing.Timer gameTimer, clockTimer;
@@ -281,6 +284,10 @@ public class GamePanel extends JPanel {
         dirQueue.clear();
         gameOver = false; isPaused = false;
         waitingForFirstKey = true;  // NEW: waiting for first arrow key
+
+
+        gameStartTime = 0;  // Reset start time
+
         currentScore = 0; elapsedTime = 0; foodEaten = 0;
 
         // Obstacles
@@ -305,16 +312,7 @@ public class GamePanel extends JPanel {
             default     -> 150;
         };
 
-        /*gameTimer = new javax.swing.Timer(speed, e -> updateMovement());
-        gameTimer.start();
 
-        clockTimer = new javax.swing.Timer(1000, e -> {
-            if (!gameOver && !isPaused) {
-                elapsedTime++;
-                timeLabel.setText(formatTime(elapsedTime));
-            }
-        });
-        clockTimer.start();*/
 
         SwingUtilities.invokeLater(() -> {
     requestFocusInWindow();
@@ -399,6 +397,9 @@ public class GamePanel extends JPanel {
                     
                     waitingForFirstKey = false;
                     
+                    gameStartTime = System.currentTimeMillis();  // Record actual start time
+
+
                     // Start the game timer
                     int speed = switch (activeDifficulty) {
                         case "easy" -> 200;
@@ -470,7 +471,15 @@ public class GamePanel extends JPanel {
 
     private void processGameOver() {
         gameOver = true;
-        finalizeGameData();
+
+        gameEndTime = System.currentTimeMillis();  // Record end time
+        // Calculate actual duration in seconds
+        long actualDurationSeconds = 0;
+        if (gameStartTime > 0) {
+            actualDurationSeconds = (gameEndTime - gameStartTime) / 1000;
+        }
+
+        finalizeGameData(actualDurationSeconds);
         stopTimers();
         board.repaint();
     }
@@ -479,7 +488,9 @@ public class GamePanel extends JPanel {
      * Delegates persistence to GameDataManager.
      * Uses the actual repo API: startTracking() + finalizeGameData(score, length, food, diff, maze).
      */
-    private void finalizeGameData() {
+
+
+    /*private void finalizeGameData() {
         try {
             Difficulty diff = Difficulty.valueOf(activeDifficulty.toUpperCase());
             MazeType   maze = MazeType.valueOf(activeMaze.toUpperCase());
@@ -492,7 +503,24 @@ public class GamePanel extends JPanel {
                 "ERROR: game was unable to be saved.\n" + ex.getMessage(),
                 "Save Error", JOptionPane.ERROR_MESSAGE);
         }
+    }*/
+private void finalizeGameData(long actualDurationSeconds) {
+    try {
+        Difficulty diff = Difficulty.valueOf(activeDifficulty.toUpperCase());
+        MazeType   maze = MazeType.valueOf(activeMaze.toUpperCase());
+
+        GameDataManager gdm = new GameDataManager(frame.getDb());
+        gdm.startTracking();
+        // Pass the actual duration instead of elapsedTime
+        gdm.finalizeGameData(currentScore, snake.size(), foodEaten, diff, maze, (int)actualDurationSeconds);
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(this,
+            "ERROR: game was unable to be saved.\n" + ex.getMessage(),
+            "Save Error", JOptionPane.ERROR_MESSAGE);
     }
+}
+
+
 
 
 
