@@ -378,14 +378,28 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         if (checkCollisions(nh)) { processGameOver(); return; }
 
         snake.add(0, nh);
-        if (nh[0] == food[0] && nh[1] == food[1]) {
+        /*if (nh[0] == food[0] && nh[1] == food[1]) {
             foodEaten++;
             // Score = food * 10 * difficulty multiplier (Issue 8)
             currentScore = (int) Math.round(foodEaten * 10 * difficultyMultiplier());
             scoreLabel.setText("Score: " + currentScore);
             lengthLabel.setText(String.valueOf(snake.size()));
             food = spawnFood();
-        } else {
+        } */
+       if (nh[0] == food[0] && nh[1] == food[1]) {
+    foodEaten++;
+    // Score = food * 10 * difficulty multiplier * maze multiplier
+    double difficultyMult = difficultyMultiplier();
+    double mazeMult = getMazeMultiplier();  // NEW
+    currentScore = (int) Math.round(foodEaten * 10 * difficultyMult * mazeMult);
+    scoreLabel.setText("Score: " + currentScore);
+    lengthLabel.setText(String.valueOf(snake.size()));
+    food = spawnFood();
+}
+        
+        
+        
+        else {
             snake.remove(snake.size() - 1);
         }
         board.repaint();
@@ -415,6 +429,16 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
             default     -> 1.5;
         };
     }
+
+
+    // NEW: Maze multiplier for scoring (Phase 0 addition)
+    private double getMazeMultiplier() {
+    if ("obstacles".equals(activeMaze)) {
+        return 1.5;  // 50% bonus for obstacle maze
+    }
+    return 1.0;  // Empty maze = normal score
+}
+
 
     // ── key handling ──────────────────────────────────────────────────────────
 
