@@ -10,13 +10,13 @@ import javax.swing.*;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
+import snakeplus.core.KeyboardListenerNew;
+import snakeplus.core.SquarePanel;
 import snakeplus.extension.Difficulty;
 import snakeplus.extension.GameDataManager;
+import snakeplus.extension.GameEngine;
 import snakeplus.extension.MazeType;
 import snakeplus.extension.SessionManager;
-import snakeplus.extension.GameEngine;
-import snakeplus.core.SquarePanel;
-import snakeplus.core.KeyboardListenerNew;
 
 
 /**
@@ -283,7 +283,8 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         ctrlTitle.setFont(new Font("Segoe UI", Font.BOLD, 11));
         ctrlTitle.setForeground(new Color(107, 114, 128));
 
-        JLabel ctrlText = new JLabel("<html>\u2191\u2193\u2190\u2192 \u2014 Move<br>Space Pause</html>");
+        //JLabel ctrlText = new JLabel("<html>\u2191\u2193\u2190\u2192 \u2014 Move<br>Space Pause</html>");
+        JLabel ctrlText = new JLabel("<html>↑ ↓ ← → &nbsp;&nbsp;Move<br>Space &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Pause</html>");
         ctrlText.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         ctrlText.setForeground(new Color(107, 114, 128));
 
