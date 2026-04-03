@@ -227,7 +227,7 @@ public class HistoryPanel extends JPanel {
         JPanel centerPanel = new JPanel(new BorderLayout());
         centerPanel.setBackground(Color.WHITE);
         centerPanel.add(tableScroll, BorderLayout.CENTER);
-        centerPanel.add(emptyLbl,    BorderLayout.SOUTH);
+        centerPanel.add(emptyLbl,    BorderLayout.CENTER);
 
         // ── Back button ───────────────────────────────────────────────────────
         JButton back = UiHelper.primaryBtn(
