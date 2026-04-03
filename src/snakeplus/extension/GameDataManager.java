@@ -28,8 +28,6 @@ public class GameDataManager {
 
     /** Initialize tracking when game starts. TC-25. */
     public void startTracking() {
-        // TODO Part 6: generate runID via getTimeStamp(),
-        //  get userID from SessionManager, init counters
         
         this.timestampStart = LocalDateTime.now();
         this.runID = getTimeStamp();
@@ -47,13 +45,11 @@ public class GameDataManager {
 
     /** Generate unique run identifier. TC-26. */
     public String getTimeStamp() {
-        // TODO Part 6
         return LocalDateTime.now().toString().replace(":", "-") + "_" + System.currentTimeMillis(); // LocalDateTime.now() returns an LocalDateTime object (not an int), therefore, need toString(). Low chance a game is started/ended at the same time as another, but math.random added to mitigate any duplicate
     }
 
     /** Record a move during gameplay. */
     public void recordMove(Direction direction) {
-        // TODO Part 6
         if (direction != null && moveList != null) { // Ensure a valid move is selected
         moveList.add(direction); // append to a list based on the direction input identified from GameEngine
         }

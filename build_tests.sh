@@ -64,6 +64,7 @@ fi
 
 # Link the compiled main classes (OUT_MAIN) using the correct OS separator
 javac -encoding UTF-8 -d "$OUT_TEST" -cp "${CP}${SEP}${OUT_MAIN}" $TEST_FILES
+cp -f "$TEST_DIR"/junit-platform.properties "$OUT_TEST"/ 2>/dev/null || true
 echo "Tests compiled to $OUT_TEST/"
 
 echo ""

@@ -48,9 +48,8 @@ test/snakeplus/
 
 ## Current state
 
-All test methods are stubs marked `@Disabled`. As you implement your Part,
-remove `@Disabled` from the test methods that cover your code and fill in
-the test body.
+All test methods are now enabled. If you modify your Part, adapt the test 
+body for the test methods that cover your code.
 
 Each test method has:
 - The A3 test case ID in its `@DisplayName`
