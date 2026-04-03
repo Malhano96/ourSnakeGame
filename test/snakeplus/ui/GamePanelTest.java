@@ -53,17 +53,28 @@ class GamePanelTest {
     }
 
     @Test
-    @DisplayName("GamePanel contains a grid area (CENTER)")
-    void hasGridArea() {
+    @DisplayName("GamePanel contains a HUD side panel (EAST)")
+    void hasHUDPanel() {
         panel.initSession();
         assertTrue(panel.getComponentCount() > 0);
     }
 
     @Test
-    @DisplayName("GamePanel contains a HUD side panel (EAST)")
-    void hasHUDPanel() {
+    @DisplayName("GamePanel contains a grid area (CENTER)")
+    void hasGridArea() {
         panel.initSession();
-        assertTrue(panel.getComponentCount() > 0);
+        // The board/grid should be a JPanel in BorderLayout.CENTER
+        assertNotNull(TestUtil.findComponent(panel, javax.swing.JPanel.class),
+            "GamePanel should contain a grid panel");
+    }
+
+    @Test
+    @DisplayName("GamePanel contains HUD labels after initSession")
+    void hasHUDLabels() {
+        panel.initSession();
+        // HUD should have at least one JLabel showing score/time/etc.
+        assertNotNull(TestUtil.findComponent(panel, javax.swing.JLabel.class),
+            "GamePanel should contain HUD labels");
     }
 
     @Test

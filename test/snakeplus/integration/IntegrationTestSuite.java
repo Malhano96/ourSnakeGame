@@ -9,8 +9,6 @@ import org.junit.platform.suite.api.Suite;
  * This suite explicitly lists all ITC test classes and serves as a
  * single entry point for CI and grading tools.
  *
- * Disabled tests are still included in their class with @Disabled annotation,
- * but can be enabled by removing that annotation in the respective class.
  */
 @Suite
 @SelectClasses({

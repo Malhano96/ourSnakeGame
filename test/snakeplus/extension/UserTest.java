@@ -47,6 +47,18 @@ class UserTest {
     // =========================================================================
 
     @Test
+    @DisplayName("TC-01 error: DB closed during login — no crash, returns false")
+    void tc01_dbFailure() {
+        db.close();
+        assertDoesNotThrow(() -> {
+            boolean result = User.login("testUser", "Pass1234", db);
+            assertFalse(result, "Login must return false when DB is closed");
+        });
+        assertFalse(SessionManager.getInstance().isLoggedIn(),
+            "Session must stay unauthenticated on DB failure");
+    }
+
+    @Test
     @DisplayName("TC-01: Valid login returns true and sets session")
     void tc01_validLogin() {
         boolean result = User.login("testUser", "Pass1234", db);

@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import snakeplus.extension.*;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Integration test: Database Connection Failure (ITC-08)
@@ -97,6 +99,34 @@ class DBFailureFlowTest {
     }
 
     @Test
+    @DisplayName("ITC-08 boundary: reconnect then save succeeds")
+    void itc08_reconnectThenSave() {
+        db.close();
+        assertFalse(db.checkConnection());
+
+        assertTrue(db.reconnect(), "Reconnect must succeed against temp file DB");
+        assertTrue(db.checkConnection());
+
+        GameRecord record = new GameRecord(
+            "run-retry-001",
+            SessionManager.getInstance().getCurrentUserID(),
+            200, 60, 5, 3,
+            Difficulty.NORMAL, MazeType.EMPTY,
+            java.time.LocalDateTime.now().minusSeconds(60),
+            java.time.LocalDateTime.now(),
+            "UP,RIGHT,DOWN"
+        );
+
+        assertTrue(db.saveGameRecord(record),
+            "Save must succeed after reconnect");
+
+        List<GameRecord> records = db.queryPlayerHistory(
+            SessionManager.getInstance().getCurrentUserID());
+        assertEquals(1, records.size(),
+            "Record must be persisted after reconnect + save");
+    }
+
+    @Test
     @DisplayName("ITC-08: reconnect restores connection")
     void itc08_reconnect() {
         db.close();
@@ -107,9 +137,33 @@ class DBFailureFlowTest {
     }
 
     @Test
-    @DisplayName("ITC-08 boundary: mid-write failure rolls back — no partial records")
-    @Disabled("Current DatabaseManager does not implement explicit transaction/rollback testing yet")
-    void itc08_rollback() {
-        fail("Not yet implemented");
+    @DisplayName("ITC-08 boundary: failed save leaves no partial records")
+    void itc08_noPartialRecords() {
+        // Insert one good record first
+        GameRecord good = new GameRecord(
+            "run-good", SessionManager.getInstance().getCurrentUserID(),
+            100, 30, 5, 2, Difficulty.NORMAL, MazeType.EMPTY,
+            LocalDateTime.now().minusSeconds(30), LocalDateTime.now(), "UP,RIGHT");
+        assertTrue(db.saveGameRecord(good));
+
+        int countBefore = db.queryPlayerHistory(
+            SessionManager.getInstance().getCurrentUserID()).size();
+        assertEquals(1, countBefore);
+
+        // Kill connection, attempt save
+        db.close();
+
+        GameRecord bad = new GameRecord(
+            "run-bad", SessionManager.getInstance().getCurrentUserID(),
+            200, 60, 8, 4, Difficulty.HARD, MazeType.OBSTACLES,
+            LocalDateTime.now().minusSeconds(60), LocalDateTime.now(), "DOWN,LEFT");
+        assertFalse(db.saveGameRecord(bad));
+
+        // Reconnect and verify count unchanged
+        assertTrue(db.reconnect());
+        int countAfter = db.queryPlayerHistory(
+            SessionManager.getInstance().getCurrentUserID()).size();
+        assertEquals(countBefore, countAfter,
+            "Failed save must not leave partial records in DB");
     }
 }

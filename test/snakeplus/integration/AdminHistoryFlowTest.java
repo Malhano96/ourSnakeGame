@@ -23,8 +23,9 @@ class AdminHistoryFlowTest {
     void setUp() {
         db = new DatabaseManager(":memory:");
         String salt = PasswordUtil.generateSalt();
-        int admin = db.createUser("admin", PasswordUtil.hash("AdminP1", salt), salt, UserRole.ADMIN);
-        SessionManager.getInstance().login(admin, "admin", UserRole.ADMIN);
+        int adminId = db.createUser("admin", PasswordUtil.hash("AdminP1", salt), salt, UserRole.ADMIN);
+        this.admin = new Administrator(adminId, "admin", PasswordUtil.hash("AdminP1", salt));
+        SessionManager.getInstance().login(adminId, "admin", UserRole.ADMIN);
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         String s2 = PasswordUtil.generateSalt();
         int p1 = db.createUser("p1", PasswordUtil.hash("Player1x", s2), s2, UserRole.PLAYER);
@@ -32,7 +33,7 @@ class AdminHistoryFlowTest {
         int p2 = db.createUser("p2", PasswordUtil.hash("Player2x", s3), s3, UserRole.PLAYER);
         db.saveGameRecord(new GameRecord("r1", p1, 100, 60, 5, 10, Difficulty.EASY, MazeType.EMPTY, now, now, ""));
         db.saveGameRecord(new GameRecord("r2", p2, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
-        db.saveGameRecord(new GameRecord("r3", admin, 150, 70, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        db.saveGameRecord(new GameRecord("r3", adminId, 150, 70, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
     }
 
     @AfterEach
@@ -40,6 +41,13 @@ class AdminHistoryFlowTest {
         SessionManager.getInstance().logout(); 
         db.close(); 
 
+    }
+
+    @Test
+    @DisplayName("ITC-06: Admin retrieves all records via viewGlobalHistory()")
+    void itc06_adminViewGlobalHistory() {
+        List<GameRecord> records = admin.viewGlobalHistory(db);
+        assertEquals(3, records.size(), "viewGlobalHistory must return all users' records");
     }
 
     @Test
