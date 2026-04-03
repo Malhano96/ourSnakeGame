@@ -58,4 +58,4 @@ echo "=== Done ==="
 
 
 echo "Press ENTER to exit..."
-read -r
+#read -r

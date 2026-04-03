@@ -3,6 +3,7 @@ package snakeplus.ui;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 import javax.swing.*;
+import java.awt.*;
 
 /**
  * Display logic tests for SignUpPanel.
@@ -19,55 +20,75 @@ class SignUpPanelTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: frame = new MainFrame(); panel = new SignUpPanel(frame);
+        Assumptions.assumeFalse(GraphicsEnvironment.isHeadless(), "UI tests are skipped in headless environments");
+        frame = new MainFrame();
+        frame.setVisible(false);
+        panel = new SignUpPanel(frame);
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: if (frame != null) frame.dispose();
+        if (frame != null) {
+            frame.dispose();
+            frame = null;
+        }
     }
 
     @Test
     @DisplayName("SignUpPanel constructs without exception")
-    @Disabled("Remove @Disabled once SignUpPanel is implemented")
     void constructsWithoutError() {
-        // TODO: assertDoesNotThrow(() -> new SignUpPanel(frame));
-        fail("Not yet implemented");
+        assertNotNull(panel);
+        assertDoesNotThrow(() -> new SignUpPanel(frame));
     }
 
     @Test
     @DisplayName("SignUpPanel contains username and password fields")
-    @Disabled("Remove @Disabled once SignUpPanel is implemented")
     void hasInputFields() {
-        // TODO: find JTextField and JPasswordField
-        // TODO: assertNotNull for both
-        fail("Not yet implemented");
+        JTextField userField = TestUtil.findComponent(panel, JTextField.class);
+        JPasswordField passField = TestUtil.findComponent(panel, JPasswordField.class);
+
+        assertNotNull(userField, "Username field should be present");
+        assertNotNull(passField, "Password field should be present");
     }
 
     @Test
     @DisplayName("SignUpPanel contains a Sign Up button")
-    @Disabled("Remove @Disabled once SignUpPanel is implemented")
     void hasSignUpButton() {
-        // TODO: find JButton with text "Sign Up"
-        // TODO: assertNotNull(signUpButton);
-        fail("Not yet implemented");
+        JButton signupButton = null;
+        for (Component c : panel.getComponents()) {
+            if (c instanceof JPanel) {
+                for (Component inner : ((JPanel) c).getComponents()) {
+                    if (inner instanceof JButton && "Sign Up".equals(((JButton) inner).getText())) {
+                        signupButton = (JButton) inner;
+                        break;
+                    }
+                }
+            }
+        }
+        assertNotNull(signupButton, "Sign Up button should be present");
     }
 
     @Test
     @DisplayName("SignUpPanel contains a back/login link")
-    @Disabled("Remove @Disabled once SignUpPanel is implemented")
     void hasBackLink() {
-        // TODO: find component that navigates back to login
-        // TODO: assertNotNull(backLink);
-        fail("Not yet implemented");
+        boolean hasBack = false;
+        for (Component c : panel.getComponents()) {
+            if (c instanceof JPanel) {
+                for (Component inner : ((JPanel) c).getComponents()) {
+                    if (inner instanceof JButton && ((JButton) inner).getText().toLowerCase().contains("login")) {
+                        hasBack = true;
+                    }
+                }
+            }
+        }
+        assertTrue(hasBack, "Back/Login link should be present");
     }
 
     @Test
     @DisplayName("SignUpPanel: error area initially empty")
-    @Disabled("Remove @Disabled once SignUpPanel is implemented")
     void errorInitiallyEmpty() {
-        // TODO: find error display component
-        // TODO: assertTrue(errorLabel.getText().isBlank() || !errorLabel.isVisible());
-        fail("Not yet implemented");
+        JTextArea msgArea = TestUtil.findComponent(panel, JTextArea.class);
+        assertNotNull(msgArea);
+        assertTrue(msgArea.getText().isBlank() || msgArea.getText().equals(" "));
     }
 }

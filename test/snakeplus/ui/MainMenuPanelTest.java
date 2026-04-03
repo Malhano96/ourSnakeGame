@@ -26,44 +26,63 @@ class MainMenuPanelTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: frame = new MainFrame();
+        Assumptions.assumeFalse(GraphicsEnvironment.isHeadless(), "UI tests are skipped in headless environments");
+        frame = new MainFrame();
+        frame.setVisible(false);
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: if (frame != null) frame.dispose();
-        // TODO: SessionManager.getInstance().logout();
+        if (frame != null) {
+            frame.dispose();
+            frame = null;
+        }
+        snakeplus.extension.SessionManager.getInstance().logout();
     }
 
     @Test
     @DisplayName("MainMenuPanel constructs without exception")
-    @Disabled("Remove @Disabled once MainMenuPanel is implemented")
     void constructsWithoutError() {
-        // TODO: assertDoesNotThrow(() -> new MainMenuPanel(frame));
-        fail("Not yet implemented");
+        MainMenuPanel panel = new MainMenuPanel(frame);
+        assertNotNull(panel);
     }
 
     @Test
     @DisplayName("Player menu shows 5 buttons (no Admin Panel)")
-    @Disabled("Remove @Disabled once MainMenuPanel is implemented")
     void playerMenuButtons() {
-        // TODO: SessionManager.getInstance().login(1, "player", UserRole.PLAYER);
-        // TODO: MainMenuPanel panel = new MainMenuPanel(frame);
-        // TODO: List<JButton> buttons = findAllButtons(panel);
-        // TODO: verify buttons for: New Game, Difficulty, Maze Type, History, Exit
-        // TODO: verify NO "Admin Panel" button present
-        fail("Not yet implemented");
+        snakeplus.extension.SessionManager.getInstance().login(1, "player", snakeplus.extension.UserRole.PLAYER);
+        MainMenuPanel panel = new MainMenuPanel(frame);
+        panel.refresh();
+
+        int count = 0;
+        for (Component c : panel.getComponents()) {
+            if (c instanceof JPanel) {
+                for (Component inner : ((JPanel) c).getComponents()) {
+                    if (inner instanceof JButton) count++;
+                }
+            }
+        }
+
+        assertEquals(5, count, "Player menu has 5 buttons");
     }
 
     @Test
     @DisplayName("Admin menu shows 6 buttons (includes Admin Panel)")
-    @Disabled("Remove @Disabled once MainMenuPanel is implemented")
     void adminMenuButtons() {
-        // TODO: SessionManager.getInstance().login(1, "admin", UserRole.ADMIN);
-        // TODO: MainMenuPanel panel = new MainMenuPanel(frame);
-        // TODO: List<JButton> buttons = findAllButtons(panel);
-        // TODO: verify "Admin Panel" button IS present
-        fail("Not yet implemented");
+        snakeplus.extension.SessionManager.getInstance().login(1, "admin", snakeplus.extension.UserRole.ADMIN);
+        MainMenuPanel panel = new MainMenuPanel(frame);
+        panel.refresh();
+
+        int count = 0;
+        for (Component c : panel.getComponents()) {
+            if (c instanceof JPanel) {
+                for (Component inner : ((JPanel) c).getComponents()) {
+                    if (inner instanceof JButton) count++;
+                }
+            }
+        }
+
+        assertEquals(6, count, "Admin menu has 6 buttons");
     }
 
     // ── Utility ──────────────────────────────────────────────────────────────

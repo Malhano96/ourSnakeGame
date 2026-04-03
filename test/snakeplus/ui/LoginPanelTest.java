@@ -2,6 +2,7 @@ package snakeplus.ui;
 
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import javax.swing.*;
 import java.awt.*;
 
@@ -24,78 +25,84 @@ class LoginPanelTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: System.setProperty("java.awt.headless", "true");
-        // TODO: frame = new MainFrame();
-        // TODO: panel = new LoginPanel(frame);
+        frame = new MainFrame();
+        frame.setVisible(false);
+        panel = new LoginPanel(frame);
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: if (frame != null) frame.dispose();
+        if (frame != null) {
+            frame.dispose();
+            frame = null;
+        }
     }
 
     @Test
     @DisplayName("LoginPanel constructs without exception")
-    @Disabled("Remove @Disabled once LoginPanel is implemented")
     void constructsWithoutError() {
-        // TODO: assertNotNull(panel);
-        // TODO: assertDoesNotThrow(() -> new LoginPanel(frame));
-        fail("Not yet implemented");
+        assertNotNull(panel);
+        assertDoesNotThrow(() -> new LoginPanel(frame));
     }
 
     @Test
     @DisplayName("LoginPanel contains username and password fields")
-    @Disabled("Remove @Disabled once LoginPanel is implemented")
     void hasInputFields() {
-        // TODO: find JTextField and JPasswordField in panel's component tree
-        // TODO: Helper: recursively search panel.getComponents()
-        //   JTextField userField = findComponent(panel, JTextField.class);
-        //   JPasswordField passField = findComponent(panel, JPasswordField.class);
-        // TODO: assertNotNull(userField);
-        // TODO: assertNotNull(passField);
-        fail("Not yet implemented");
+        JTextField userField = findComponent(panel, JTextField.class);
+        JPasswordField passField = findComponent(panel, JPasswordField.class);
+
+        assertNotNull(userField, "Username field should be present");
+        assertNotNull(passField, "Password field should be present");
     }
 
     @Test
     @DisplayName("LoginPanel contains a Login button")
-    @Disabled("Remove @Disabled once LoginPanel is implemented")
     void hasLoginButton() {
-        // TODO: find a JButton with text "Login" (or similar)
-        // TODO: assertNotNull(loginButton);
-        fail("Not yet implemented");
+        JButton loginButton = findComponent(panel, JButton.class);
+        assertNotNull(loginButton);
+        assertEquals("Login", loginButton.getText());
     }
 
     @Test
     @DisplayName("LoginPanel contains a Sign Up link/button")
-    @Disabled("Remove @Disabled once LoginPanel is implemented")
     void hasSignUpLink() {
-        // TODO: find a JButton or JLabel that navigates to sign-up
-        // TODO: assertNotNull(signUpLink);
-        fail("Not yet implemented");
+        JButton signUpButton = findButtonByText(panel, "sign up");
+        assertNotNull(signUpButton);
     }
 
     @Test
     @DisplayName("LoginPanel: error label is initially empty or hidden")
-    @Disabled("Remove @Disabled once LoginPanel is implemented")
     void errorLabelInitiallyEmpty() {
-        // TODO: find the error display component (JLabel or JTextArea)
-        // TODO: assertTrue(errorLabel.getText().isBlank()
-        //          || !errorLabel.isVisible());
-        fail("Not yet implemented");
+        JTextArea errorArea = findComponent(panel, JTextArea.class);
+        assertNotNull(errorArea);
+        assertTrue(errorArea.getText().isBlank() || errorArea.getText().equals(" "));
     }
 
     // ── Utility: recursive component finder ──────────────────────────────────
-    // Paste this into your test class when you implement:
-    //
-    // @SuppressWarnings("unchecked")
-    // static <T extends Component> T findComponent(Container parent, Class<T> type) {
-    //     for (Component c : parent.getComponents()) {
-    //         if (type.isInstance(c)) return (T) c;
-    //         if (c instanceof Container) {
-    //             T found = findComponent((Container) c, type);
-    //             if (found != null) return found;
-    //         }
-    //     }
-    //     return null;
-    // }
+    @SuppressWarnings("unchecked")
+    static <T extends Component> T findComponent(Container parent, Class<T> type) {
+        for (Component c : parent.getComponents()) {
+            if (type.isInstance(c)) return (T) c;
+            if (c instanceof Container) {
+                T found = findComponent((Container) c, type);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private JButton findButtonByText(Container parent, String text) {
+        for (Component c : parent.getComponents()) {
+            if (c instanceof JButton btn) {
+                if (btn.getText() != null && btn.getText().toLowerCase().contains(text.toLowerCase())) {
+                    return btn;
+                }
+            }
+            if (c instanceof Container container) {
+                JButton found = findButtonByText(container, text);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
 }
