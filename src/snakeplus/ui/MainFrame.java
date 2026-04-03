@@ -15,6 +15,13 @@ import snakeplus.extension.MazeType;
  * Application entry point / CardLayout host.
  * Cards: "login", "signup", "menu", "difficulty", "maze", "game", "history", "admin"
  *
+ * Cards: "login", "signup", "menu", "game", "history", "admin"
+ *
+ * Updated by Part 4 (Majed): stores screen references so showCard() can
+ * call lifecycle hooks (reset / refresh) on each navigation.
+ *
+ * Updated by Part 5 (Youcef): showCard("game") now calls gamePanel.startGame()
+ * which wires the GameEngine and begins the session.
  * DifficultyPanel and MazePanel are private inner classes so no extra
  * source files are needed.
  */
