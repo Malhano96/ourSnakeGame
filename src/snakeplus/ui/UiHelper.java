@@ -345,16 +345,38 @@ public class UiHelper {
             if (model.getColumnCount()>ci) {
                 table.getColumnModel().getColumn(ci).setCellRenderer((tbl,val,sel,foc,row,col2)->{
                     String txt = val!=null?val.toString():"";
-                    Color bg = switch(txt.toLowerCase()){
-                        case "easy","medium","hard" -> new Color(220,252,231);
-                        case "empty","obstacles"   -> new Color(219,234,254);
-                        default -> Color.WHITE;
-                    };
-                    Color fg = switch(txt.toLowerCase()){
-                        case "easy","medium","hard" -> new Color(21,128,61);
-                        case "empty","obstacles"   -> new Color(29,78,216);
-                        default -> new Color(55,65,81);
-                    };
+
+                    // Updated code with Hard in red
+                    Color bg;
+                    Color fg;
+                    String txtLower = txt.toLowerCase();
+
+                    switch (txtLower) {
+                        case "easy":
+                            bg = new Color(220, 252, 231);  // light green
+                            fg = new Color(21, 128, 61);    // dark green
+                            break;
+                        case "normal":
+                            bg = new Color(254, 243, 199);  // light amber/yellow
+                            fg = new Color(180, 83, 9);     // dark amber
+                            break;
+                        case "hard":
+                            bg = new Color(254, 226, 226);  // light red
+                            fg = new Color(185, 28, 28);    // dark red
+                            break;
+                        case "empty":
+                            bg = new Color(219, 234, 254);  // light blue
+                            fg = new Color(29, 78, 216);    // dark blue
+                            break;
+                        case "obstacles":
+                            bg = new Color(243, 232, 255);  // light purple
+                            fg = new Color(126, 34, 206);   // dark purple
+                            break;
+                        default:
+                            bg = Color.WHITE;
+                            fg = new Color(55, 65, 81);
+                    }
+
                     JLabel lbl = new JLabel(txt.substring(0,1).toUpperCase()+txt.substring(txt.isEmpty()?0:1), SwingConstants.CENTER);
                     lbl.setFont(new Font("Segoe UI",Font.BOLD,11)); lbl.setForeground(fg);
                     lbl.setOpaque(true); lbl.setBackground(bg); lbl.setBorder(new EmptyBorder(3,8,3,8));
@@ -374,16 +396,38 @@ public class UiHelper {
             if (model.getColumnCount()>ci) {
                 t.getColumnModel().getColumn(ci).setCellRenderer((tbl,val,sel,foc,row,col2)->{
                     String txt = val!=null?val.toString():"";
-                    Color bg = switch(txt.toLowerCase()){
-                        case "easy","medium","hard" -> new Color(220,252,231);
-                        case "empty","obstacles"   -> new Color(219,234,254);
-                        default -> Color.WHITE;
-                    };
-                    Color fg = switch(txt.toLowerCase()){
-                        case "easy","medium","hard" -> new Color(21,128,61);
-                        case "empty","obstacles"   -> new Color(29,78,216);
-                        default -> new Color(55,65,81);
-                    };
+
+                    // Updated code with Hard in red
+                    Color bg;
+                    Color fg;
+                    String txtLower = txt.toLowerCase();
+
+                    switch (txtLower) {
+                        case "easy":
+                            bg = new Color(220, 252, 231);  // light green
+                            fg = new Color(21, 128, 61);    // dark green
+                            break;
+                        case "normal":
+                            bg = new Color(254, 243, 199);  // light amber/yellow
+                            fg = new Color(180, 83, 9);     // dark amber
+                            break;
+                        case "hard":
+                            bg = new Color(254, 226, 226);  // light red
+                            fg = new Color(185, 28, 28);    // dark red
+                            break;
+                        case "empty":
+                            bg = new Color(219, 234, 254);  // light blue
+                            fg = new Color(29, 78, 216);    // dark blue
+                            break;
+                        case "obstacles":
+                            bg = new Color(243, 232, 255);  // light purple
+                            fg = new Color(126, 34, 206);   // dark purple
+                            break;
+                        default:
+                            bg = Color.WHITE;
+                            fg = new Color(55, 65, 81);
+                    }
+
                     JLabel lbl = new JLabel(txt.isEmpty()?txt:txt.substring(0,1).toUpperCase()+txt.substring(1), SwingConstants.CENTER);
                     lbl.setFont(new Font("Segoe UI",Font.BOLD,11)); lbl.setForeground(fg); lbl.setOpaque(true); lbl.setBackground(bg);
                     lbl.setBorder(new EmptyBorder(3,8,3,8));

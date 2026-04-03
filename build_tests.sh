@@ -49,7 +49,7 @@ if [ -z "$MAIN_FILES" ]; then
     echo "WARNING: No .java files found in $SRC_DIR/"
 else
     # Compile main logic into out/main
-    javac -d "$OUT_MAIN" -cp "$CP" $MAIN_FILES
+    javac -encoding UTF-8 -d "$OUT_MAIN" -cp "$CP" $MAIN_FILES
     echo "Main source compiled to $OUT_MAIN/"
 fi
 
@@ -63,7 +63,7 @@ if [ -z "$TEST_FILES" ]; then
 fi
 
 # Link the compiled main classes (OUT_MAIN) using the correct OS separator
-javac -d "$OUT_TEST" -cp "${CP}${SEP}${OUT_MAIN}" $TEST_FILES
+javac -encoding UTF-8 -d "$OUT_TEST" -cp "${CP}${SEP}${OUT_MAIN}" $TEST_FILES
 echo "Tests compiled to $OUT_TEST/"
 
 echo ""
