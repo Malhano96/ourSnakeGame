@@ -434,7 +434,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     // NEW: Maze multiplier for scoring (Phase 0 addition)
     private double getMazeMultiplier() {
     if ("obstacles".equals(activeMaze)) {
-        return 1.5;  // 50% bonus for obstacle maze
+        return 2.0;  // 2x bonus for obstacle maze
     }
     return 1.0;  // Empty maze = normal score
 }
