@@ -33,12 +33,13 @@ public class Player extends User {
     }
 
     /** Launch a game session with current settings. TC-06. */
-    public void startGame(DatabaseManager db) {
+    public GameEngine startGame(DatabaseManager db) {
         GameDataManager gdm = new GameDataManager(db);
         GameEngine engine = new GameEngine(gdm);
         engine.setDifficulty(activeDifficulty);
         engine.setMap(activeMaze);
         engine.initSession();
+        return engine;
     }
 
     public Difficulty getActiveDifficulty() { return activeDifficulty; }

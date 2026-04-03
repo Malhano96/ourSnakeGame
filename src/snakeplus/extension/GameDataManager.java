@@ -61,10 +61,24 @@ public class GameDataManager {
 
 
     /**
+     * Backwards-compatible finalization for methods that don't pass duration.
+     * Uses tracking start time if available.
+     */ //TODO remove this method after updating GamePanel to pass duration
+    public boolean finalizeGameData(int finalScore, int snakeLength, int foodConsumed,
+                                 Difficulty difficulty, MazeType mazeType) {
+        int durationSeconds = 0;
+        if (this.startTimeMillis > 0) {
+            durationSeconds = (int) ((System.currentTimeMillis() - this.startTimeMillis) / 1000L);
+            if (durationSeconds < 0) durationSeconds = 0;
+        }
+        return finalizeGameData(finalScore, snakeLength, foodConsumed, difficulty, mazeType, durationSeconds);
+    }
+
+    /**
      * Stop tracking, assemble GameRecord, call db.saveGameRecord(). TC-27.
      * Called by GameEngine.processGameOver().
      */
-    public void finalizeGameData(int finalScore, int snakeLength, int foodConsumed, 
+    public boolean finalizeGameData(int finalScore, int snakeLength, int foodConsumed, 
                               Difficulty difficulty, MazeType mazeType, int durationSeconds) {
     
     // Enforce safe save if tracking was never started
@@ -108,7 +122,7 @@ public class GameDataManager {
     );
 
     // save to DB
-    db.saveGameRecord(record);
+    return db.saveGameRecord(record);
 }
 }
 

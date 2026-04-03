@@ -16,7 +16,7 @@ import java.util.List;
  *   startTracking() → void
  *   getTimeStamp() → String
  *   recordMove(Direction) → void
- *   finalizeGameData(int finalScore, int snakeLength, int foodConsumed, Difficulty difficulty, MazeType mazeType) → void
+ *   finalizeGameData(int finalScore, int snakeLength, int foodConsumed, Difficulty difficulty, MazeType mazeType, int durationSeconds) → void
  */
 @DisplayName("GameDataManager — Tracking, Timestamp, Finalize")
 class GameDataManagerTest {
@@ -102,7 +102,7 @@ class GameDataManagerTest {
         gdm.startTracking();
         gdm.recordMove(Direction.UP);
         gdm.recordMove(Direction.RIGHT);
-        gdm.finalizeGameData(120, 7, 5, Difficulty.HARD, MazeType.OBSTACLES);
+        assertTrue(gdm.finalizeGameData(120, 7, 5, Difficulty.HARD, MazeType.OBSTACLES, 60));
         List<GameRecord> records = db.queryPlayerHistory(testUserID);
         assertEquals(1, records.size());
         assertEquals(120, records.get(0).getScore());
@@ -115,9 +115,7 @@ class GameDataManagerTest {
     @DisplayName("TC-27 path: finalize without startTracking no crash")
     void tc27_finalizeWithoutStart() {
 
-        assertDoesNotThrow(() -> 
-        gdm.finalizeGameData(0, 1, 0, Difficulty.NORMAL, MazeType.EMPTY)
-        );
+        assertTrue(gdm.finalizeGameData(0, 1, 0, Difficulty.NORMAL, MazeType.EMPTY, 0));
 
         // check if unnecessary data was created (extra records):
         List<GameRecord> records = db.queryPlayerHistory(testUserID);
@@ -129,7 +127,7 @@ class GameDataManagerTest {
     @DisplayName("TC-27 boundary: zero score still persists")
     void tc27_zeroScore() {
         gdm.startTracking();
-        gdm.finalizeGameData(0, 1, 0, Difficulty.NORMAL, MazeType.EMPTY);
+        assertTrue(gdm.finalizeGameData(0, 1, 0, Difficulty.NORMAL, MazeType.EMPTY, 0));
         List<GameRecord> records = db.queryPlayerHistory(testUserID);
         assertEquals(1, records.size());
         assertEquals(0, records.get(0).getScore());
@@ -140,6 +138,6 @@ class GameDataManagerTest {
     void tc27_dbFailure() {
         gdm.startTracking();
         db.close();
-        assertDoesNotThrow(() -> gdm.finalizeGameData(50, 5, 3, Difficulty.EASY, MazeType.EMPTY));
+        assertFalse(gdm.finalizeGameData(50, 5, 3, Difficulty.EASY, MazeType.EMPTY, 30));
     }
 }

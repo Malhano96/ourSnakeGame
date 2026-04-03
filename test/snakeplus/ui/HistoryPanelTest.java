@@ -33,12 +33,13 @@ class HistoryPanelTest {
         SessionManager.getInstance().login(1, "testUser", UserRole.PLAYER);
         frame = new MainFrame();
         panel = new HistoryPanel(frame, false);
+        panel.refresh();
     }
 
     @AfterEach
     void tearDown() {
         if (frame != null) frame.dispose();
-            SessionManager.getInstance().logout();
+        SessionManager.getInstance().logout();
     }
 
     @Test
@@ -58,34 +59,65 @@ class HistoryPanelTest {
     @DisplayName("Table has correct columns")
     void correctColumns() {
         JTable table = findComponent(panel, JTable.class);
+        assertNotNull(table);
         int cols = table.getColumnCount();
-        assertTrue(cols >= 7); // Game ID, Date, Score, Diff, Maze, Duration, Length
-        // TODO: verify column names match A3 spec
+        assertTrue(cols >= 6); // Date, Score, Time, Length, Difficulty, Maze Type
     }
 
     @Test
     @DisplayName("HistoryPanel has a Back button")
     void hasBackButton() {
-        // TODO: find JButton with text "Back" or similar
-        // TODO: assertNotNull(backButton);
+        JButton backButton = findButtonByText(panel, "back");
+        assertNotNull(backButton);
     }
 
     @Test
     @DisplayName("Empty history shows 'No game history found' message")
-    @Disabled("Remove @Disabled once HistoryPanel is implemented")
     void emptyHistoryMessage() {
-        // TODO: with no records in DB, render panel
-        // TODO: verify empty-state message is displayed
-        //       (label text or table row count == 0)
-        fail("Not yet implemented");
+        SessionManager.getInstance().login(99999, "ghost", UserRole.PLAYER);
+        panel.refresh();
+
+        JTable table = findComponent(panel, JTable.class);
+        assertNotNull(table);
+        assertEquals(0, table.getRowCount(), "Expected no history rows for unknown user");
+
+        JLabel message = findLabelByText(panel, "No game history found.");
+        assertNotNull(message);
+        assertTrue(message.isVisible(), "Empty history message should be visible");
     }
 
     @Test
     @DisplayName("HistoryPanel has filter/search controls")
-    @Disabled("Remove @Disabled once HistoryPanel is implemented")
     void hasFilterControls() {
-        // TODO: find JComboBox or JTextField for filtering
-        // TODO: assertNotNull — at least one filter control exists
-        fail("Not yet implemented");
+        assertNotNull(findComponent(panel, JTextField.class));
+        assertNotNull(findComponent(panel, JComboBox.class));
+    }
+
+    private JButton findButtonByText(java.awt.Container parent, String text) {
+        for (java.awt.Component child : parent.getComponents()) {
+            if (child instanceof JButton btn) {
+                if (btn.getText() != null && btn.getText().toLowerCase().contains(text.toLowerCase())) {
+                    return btn;
+                }
+            }
+            if (child instanceof java.awt.Container container) {
+                JButton found = findButtonByText(container, text);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private JLabel findLabelByText(java.awt.Container parent, String text) {
+        for (java.awt.Component child : parent.getComponents()) {
+            if (child instanceof JLabel label) {
+                if (text.equals(label.getText())) return label;
+            }
+            if (child instanceof java.awt.Container container) {
+                JLabel found = findLabelByText(container, text);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 }

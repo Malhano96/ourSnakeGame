@@ -17,7 +17,7 @@ import java.util.List;
  * Score formula: (foodConsumed * 10) * difficulty.getMultiplier()
  */
 @DisplayName("ITC-04: Gameplay to Game Over Data Persistence")
-class GameOverDataTest {
+class GameOverDataFlowTest {
 
     private DatabaseManager db;
     private int testUserID;
