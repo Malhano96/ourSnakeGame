@@ -65,7 +65,7 @@ public class MainMenuPanel extends JPanel {
 
         // Dynamic card height based on number of menu items
         int itemCount = isAdmin ? 6 : 5;
-        int cardH     = 140 + itemCount * 58;
+        int cardH     = 160 + itemCount * 58;
 
         JPanel card = UiHelper.makeCard();
         card.setPreferredSize(new Dimension(340, cardH));
@@ -77,6 +77,7 @@ public class MainMenuPanel extends JPanel {
                                   14, Font.PLAIN, UiHelper.TEXT_GRAY);
 
         card.add(icon);    card.add(Box.createVerticalStrut(2));
+        
         card.add(title);   card.add(Box.createVerticalStrut(4));
         card.add(welcome);
 
@@ -108,6 +109,7 @@ public class MainMenuPanel extends JPanel {
             card.add(btn);
             card.add(Box.createVerticalStrut(10));
         }
+
 
         add(card);
         revalidate();

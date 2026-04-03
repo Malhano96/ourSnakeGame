@@ -119,8 +119,9 @@ public class MainFrame extends JFrame {
 
         private void build() {
             removeAll(); btns.clear();
-            JPanel card = makeCard(360, 420);
+            JPanel card = makeCard(360, 450);
 
+            card.add(Box.createVerticalStrut(2));//--------------------
             card.add(centredLbl("\u26A1",              28, Font.PLAIN, new Color(234, 179, 8)));
             card.add(Box.createVerticalStrut(2));
             card.add(centredLbl("Game Difficulty",     24, Font.BOLD,  new Color(30, 41, 59)));
@@ -183,7 +184,7 @@ public class MainFrame extends JFrame {
 
         private void build() {
             removeAll(); btns.clear();
-            JPanel card = makeCard(360, 340);
+            JPanel card = makeCard(360, 370);
 
             card.add(centredLbl("\uD83E\uDDE9",        28, Font.PLAIN, new Color(99, 102, 241)));
             card.add(Box.createVerticalStrut(2));
@@ -236,7 +237,17 @@ public class MainFrame extends JFrame {
 
     /** Centred label with Segoe UI Emoji font */
     private static JLabel centredLbl(String text, int size, int style, Color color) {
-        JLabel lbl = new JLabel(text, SwingConstants.CENTER);
+
+        JLabel lbl = new JLabel(text, SwingConstants.CENTER) {
+        @Override                                             
+        public Dimension getPreferredSize() {                 
+            Dimension d = super.getPreferredSize();           
+            d.height += 30; // prevents large emoji from clipping above title   
+            return d;                                         
+            }                                                 
+        };                                                    
+
+
         lbl.setFont(new Font("Segoe UI Emoji", style, size));
         lbl.setForeground(color);
         lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -258,6 +269,7 @@ public class MainFrame extends JFrame {
                 // Bold label
                 g2.setColor(getForeground());
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 15));
+
                 g2.drawString(label, 16, getHeight() / 2 - 1);
                 // Small description — lighter when on coloured bg
                 g2.setFont(new Font("Segoe UI", Font.PLAIN, 12));
@@ -269,16 +281,19 @@ public class MainFrame extends JFrame {
                 g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 22));
                 FontMetrics efm = g2.getFontMetrics();
                 g2.setColor(getForeground());
-                g2.drawString(emoji, getWidth() - efm.stringWidth(emoji) - 14,
-                    getHeight() / 2 + 8);
+                g2.drawString(emoji, getWidth() - efm.stringWidth(emoji) - 16, (getHeight() + efm.getAscent() - efm.getDescent()) / 2 + 2);
+
+
+
             }
-            @Override public Dimension getPreferredSize() { return new Dimension(280, 62); }
+            @Override public Dimension getPreferredSize() { return new Dimension(280, UiHelper.BTN_HEIGHT); }
         };
+
         applyOptionStyle(btn, sel, selC, unselC);
         btn.setContentAreaFilled(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, iHelper.BTN_HEIGHT));
         return btn;
     }
 
