@@ -54,6 +54,9 @@ public class UiHelper {
     public static final Color ERROR_RED   = new Color(239, 68,  68);
     public static final Color SUCCESS_GRN = new Color(22,  163, 74);
 
+    //DImensions
+    public static final int BTN_HEIGHT = 64;
+
     /********* UI factory helpers ****************/
 
     // Solid rounded primary button (custom color with hover effect)
@@ -150,13 +153,13 @@ public class UiHelper {
                 FontMetrics fm = g2.getFontMetrics();
                 g2.drawString(label, 16, getHeight() / 2 + fm.getAscent() / 2 - 2);
             }
-            @Override public Dimension getPreferredSize() { return new Dimension(280, 58); }
+            @Override public Dimension getPreferredSize() { return new Dimension(280, BTN_HEIGHT); }
         };
         btn.setBorderPainted(false);
         btn.setContentAreaFilled(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, BTN_HEIGHT));
         return btn;
     }
 

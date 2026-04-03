@@ -120,7 +120,6 @@ public class MainFrame extends JFrame {
         private void build() {
             removeAll(); btns.clear();
             JPanel card = makeCard(360, 450);
-            //JPanel card = makeCard(360, 420);
 
             card.add(Box.createVerticalStrut(2));//--------------------
             card.add(centredLbl("\u26A1",              28, Font.PLAIN, new Color(234, 179, 8)));
@@ -282,19 +281,19 @@ public class MainFrame extends JFrame {
                 g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 22));
                 FontMetrics efm = g2.getFontMetrics();
                 g2.setColor(getForeground());
-                //g2.drawString(emoji, getWidth() - efm.stringWidth(emoji) - 14, getHeight() / 2 + 8);
                 g2.drawString(emoji, getWidth() - efm.stringWidth(emoji) - 16, (getHeight() + efm.getAscent() - efm.getDescent()) / 2 + 2);
 
 
 
             }
-            @Override public Dimension getPreferredSize() { return new Dimension(280, 72); }
+            @Override public Dimension getPreferredSize() { return new Dimension(280, UiHelper.BTN_HEIGHT); }
         };
+
         applyOptionStyle(btn, sel, selC, unselC);
         btn.setContentAreaFilled(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, iHelper.BTN_HEIGHT));
         return btn;
     }
 
