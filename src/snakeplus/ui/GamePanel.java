@@ -14,6 +14,7 @@ import snakeplus.extension.Difficulty;
 import snakeplus.extension.GameDataManager;
 import snakeplus.extension.MazeType;
 import snakeplus.extension.SessionManager;
+import snakeplus.extension.GameEngine;
 import snakeplus.core.SquarePanel;
 import snakeplus.core.KeyboardListenerNew;
 
@@ -95,8 +96,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     // Swing timers
     private javax.swing.Timer gameTimer, clockTimer;
 
-    // References
-    private final MainFrame frame;
 
     // UI widgets updated during play
     private JLabel  scoreLabel, timeLabel, lengthLabel, diffLabel, mazeLabel, playerLabel;
