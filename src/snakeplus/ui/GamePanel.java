@@ -90,8 +90,12 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     private int[]                    food;
     private List<int[]>              obstacles = new ArrayList<>();
     private boolean                  gameOver, isPaused;
+    private boolean                  waitingForFirstKey = true;  // NEW: game starts paused until first key
     private int                      currentScore, elapsedTime, foodEaten;
     private String                   username, activeDifficulty, activeMaze;
+    
+    private long gameStartTime;  // Timestamp when game actually starts (first key press)
+    private long gameEndTime;    // Timestamp when game ends
 
     // Swing timers
     private javax.swing.Timer gameTimer, clockTimer;
@@ -108,6 +112,20 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
         buildLayout();
+
+
+
+        // Ensure this panel is focusable and request focus when shown
+    setFocusable(true);
+    addHierarchyListener(e -> {
+        if (e.getID() == HierarchyEvent.SHOWING_CHANGED && isShowing()) {
+            requestFocusInWindow();
+        }
+    });
+
+
+
+
     }
 
     // ── layout construction ───────────────────────────────────────────────────
@@ -144,12 +162,32 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         topBar.add(hintLbl,  BorderLayout.SOUTH);
 
         // ── Control bar (Score + Restart + Menu) ──────────────────────────────
+
+        
         JPanel ctrlBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         ctrlBar.setBackground(Color.WHITE);
         ctrlBar.setBorder(new EmptyBorder(0, 20, 0, 0));
 
+
+
+
+       // Create a styled panel for the score
+        JPanel scorePanel = new JPanel();
+        scorePanel.setBackground(new Color(34, 197, 94));  // Green background
+        scorePanel.setBorder(new CompoundBorder(
+            new LineBorder(new Color(21, 128, 61), 1, true),  // Dark green border
+            new EmptyBorder(4, 12, 4, 12)
+        ));
+        scorePanel.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+
+        
         scoreLabel = new JLabel("Score: 0");
-        scoreLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+                scoreLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        scoreLabel.setForeground(Color.WHITE);  // White text
+        scorePanel.add(scoreLabel);
+
+
+
 
         JButton restartBtn = smallBtn("Restart", new Color(59, 130, 246));
         restartBtn.addActionListener(e -> initSession());
@@ -157,7 +195,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         JButton menuBtn = smallBtn("Menu", new Color(107, 114, 128));
         menuBtn.addActionListener(e -> { stopTimers(); frame.showCard("menu"); });
 
-        ctrlBar.add(scoreLabel); ctrlBar.add(restartBtn); ctrlBar.add(menuBtn);
+        ctrlBar.add(scorePanel); ctrlBar.add(restartBtn); ctrlBar.add(menuBtn);
 
         // ── Board ─────────────────────────────────────────────────────────────
         board = new Board();
@@ -168,10 +206,23 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         // ── Side panel ────────────────────────────────────────────────────────
         JPanel sidePanel = buildSidePanel();
 
+
+        // ── Main area with vertical centering for the board ─────────────────────
         JPanel mainArea = new JPanel(new BorderLayout());
         mainArea.setBackground(new Color(240, 245, 238));
-        mainArea.add(boardWrap, BorderLayout.CENTER);
+
+        // Create a vertical centering wrapper for the board only
+        JPanel boardCenterWrapper = new JPanel(new GridBagLayout());
+        boardCenterWrapper.setBackground(new Color(240, 245, 238));
+        boardCenterWrapper.add(boardWrap);
+
+        mainArea.add(boardCenterWrapper, BorderLayout.CENTER);
         mainArea.add(sidePanel, BorderLayout.EAST);
+
+        
+
+
+
 
         // ── Assemble ──────────────────────────────────────────────────────────
         JPanel north = new JPanel();
@@ -266,6 +317,11 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         direction = new int[]{1, 0};
         dirQueue.clear();
         gameOver = false; isPaused = false;
+        waitingForFirstKey = true;  // NEW: waiting for first arrow key
+
+
+        gameStartTime = 0;  // Reset start time
+
         currentScore = 0; elapsedTime = 0; foodEaten = 0;
 
         // Obstacles
@@ -290,23 +346,22 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
             default     -> 150;
         };
 
-        gameTimer = new javax.swing.Timer(speed, e -> updateMovement());
-        gameTimer.start();
 
-        clockTimer = new javax.swing.Timer(1000, e -> {
-            if (!gameOver && !isPaused) {
-                elapsedTime++;
-                timeLabel.setText(formatTime(elapsedTime));
-            }
-        });
-        clockTimer.start();
 
-        requestFocusInWindow();
+        SwingUtilities.invokeLater(() -> {
+    requestFocusInWindow();
+});
     }
 
     // ── game loop ─────────────────────────────────────────────────────────────
 
     private void updateMovement() {
+
+        if (gameOver || isPaused || waitingForFirstKey) return;
+        
+        
+        
+        
         if (gameOver || isPaused) return;
 
         // Apply next queued direction (if not a 180° reversal)
@@ -368,6 +423,64 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
             if (code == KeyEvent.VK_M) { stopTimers(); frame.showCard("menu"); }
             return;
         }
+
+            // NEW: If waiting for first key, start the game on any arrow key press
+        if (waitingForFirstKey) {
+                if (code == KeyEvent.VK_UP || code == KeyEvent.VK_DOWN || 
+                    code == KeyEvent.VK_LEFT || code == KeyEvent.VK_RIGHT) {
+                    
+                    waitingForFirstKey = false;
+                    
+                    gameStartTime = System.currentTimeMillis();  // Record actual start time
+
+
+                    // Start the game timer
+                    int speed = switch (activeDifficulty) {
+                        case "easy" -> 200;
+                        case "hard" -> 100;
+                        default     -> 150;
+                    };
+                    gameTimer = new javax.swing.Timer(speed, e -> updateMovement());
+                    gameTimer.start();
+                    
+                    // Start the clock timer
+                    clockTimer = new javax.swing.Timer(1000, e -> {
+                        if (!gameOver && !isPaused) {
+                            elapsedTime++;
+                            timeLabel.setText(formatTime(elapsedTime));
+                        }
+                    });
+                    clockTimer.start();
+                    
+
+
+                                    
+            // FIX: Set direction directly based on the key pressed (no queue, no reversal check)
+            switch (code) {
+                case KeyEvent.VK_UP    -> direction = new int[]{ 0, -1};
+                case KeyEvent.VK_DOWN  -> direction = new int[]{ 0,  1};
+                case KeyEvent.VK_LEFT  -> direction = new int[]{-1,  0};
+                case KeyEvent.VK_RIGHT -> direction = new int[]{ 1,  0};
+            }
+            dirQueue.clear();  // Clear any pending queued directions
+            return;  // Don't fall through to normal handling
+
+
+
+
+
+                    // Now process the arrow key for actual movement
+                    // Fall through to normal key handling
+                } else if (code == KeyEvent.VK_SPACE) {
+                    // Space does nothing while waiting (or could show a message)
+                    return;
+                } else {
+                    // Any other key does nothing while waiting
+                    return;
+                }
+        }
+
+
         int[] last = dirQueue.isEmpty() ? direction : dirQueue.peekLast();
         switch (code) {
             case KeyEvent.VK_UP    -> { if (last[1] == 0)  enqueue(new int[]{ 0, -1}); }
@@ -383,6 +496,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     }
 
     private void togglePause() {
+        if (waitingForFirstKey) return;  // Can't pause before game starts
         isPaused = !isPaused;
         board.repaint();
     }
@@ -391,7 +505,15 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
     private void processGameOver() {
         gameOver = true;
-        finalizeGameData();
+
+        gameEndTime = System.currentTimeMillis();  // Record end time
+        // Calculate actual duration in seconds
+        long actualDurationSeconds = 0;
+        if (gameStartTime > 0) {
+            actualDurationSeconds = (gameEndTime - gameStartTime) / 1000;
+        }
+
+        finalizeGameData(actualDurationSeconds);
         stopTimers();
         board.repaint();
     }
@@ -400,7 +522,9 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
      * Delegates persistence to GameDataManager.
      * Uses the actual repo API: startTracking() + finalizeGameData(score, length, food, diff, maze).
      */
-    private void finalizeGameData() {
+
+
+    /*private void finalizeGameData() {
         try {
             Difficulty diff = Difficulty.valueOf(activeDifficulty.toUpperCase());
             MazeType   maze = MazeType.valueOf(activeMaze.toUpperCase());
@@ -413,7 +537,40 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
                 "ERROR: game was unable to be saved.\n" + ex.getMessage(),
                 "Save Error", JOptionPane.ERROR_MESSAGE);
         }
+    }*/
+private void finalizeGameData(long actualDurationSeconds) {
+    try {
+        Difficulty diff = Difficulty.valueOf(activeDifficulty.toUpperCase());
+        MazeType   maze = MazeType.valueOf(activeMaze.toUpperCase());
+
+        GameDataManager gdm = new GameDataManager(frame.getDb());
+        gdm.startTracking();
+        // Pass the actual duration instead of elapsedTime
+        gdm.finalizeGameData(currentScore, snake.size(), foodEaten, diff, maze, (int)actualDurationSeconds);
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(this,
+            "ERROR: game was unable to be saved.\n" + ex.getMessage(),
+            "Save Error", JOptionPane.ERROR_MESSAGE);
     }
+}
+
+
+
+
+
+    /**
+ * Called when the game panel is shown - ensures keyboard focus is on the game board
+ */
+public void requestGameFocus() {
+    requestFocusInWindow();
+    // Also make sure the board panel itself doesn't steal focus
+    if (board != null) {
+        board.setFocusable(false);
+    }
+}
+
+
+
 
     private void stopTimers() {
         if (gameTimer  != null) { gameTimer.stop();  gameTimer  = null; }
@@ -561,8 +718,25 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
                 g2.setFont(new Font("Segoe UI", Font.PLAIN, 12));
                 drawCentred(g2, "R = Restart   M = Menu", OFF + BOARD_PX / 2 + 28);
 
+            }
+                
+
+                // NEW: Waiting for first key message (before pause overlay)
+    else if (waitingForFirstKey && !gameOver && !isPaused) {
+        g2.setColor(new Color(0, 0, 0, 60));  // Slightly darker for better readability
+        g2.fillRect(OFF, OFF, BOARD_PX, BOARD_PX);
+        g2.setColor(Color.WHITE);
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        drawCentred(g2, "Press any arrow key", OFF + BOARD_PX / 2 - 15);
+        g2.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        drawCentred(g2, "to start moving", OFF + BOARD_PX / 2 + 18);
+    }
+
+
+
+
             // Pause overlay
-            } else if (isPaused) {
+             else if (isPaused) {
                 g2.setColor(new Color(0, 0, 0, 120));
                 g2.fillRect(OFF, OFF, BOARD_PX, BOARD_PX);
                 g2.setColor(Color.WHITE);

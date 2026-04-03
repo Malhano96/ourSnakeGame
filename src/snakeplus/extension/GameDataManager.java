@@ -64,7 +64,8 @@ public class GameDataManager {
      * Stop tracking, assemble GameRecord, call db.saveGameRecord(). TC-27.
      * Called by GameEngine.processGameOver().
      */
-    public void finalizeGameData(int finalScore, int snakeLength, int foodConsumed, Difficulty difficulty, MazeType mazeType) {
+    public void finalizeGameData(int finalScore, int snakeLength, int foodConsumed, 
+                              Difficulty difficulty, MazeType mazeType, int durationSeconds) {
     
     // Enforce safe save if tracking was never started
     if (moveList == null) {
@@ -75,14 +76,9 @@ public class GameDataManager {
         timestampStart = LocalDateTime.now();
     }
 
-    if (startTimeMillis == 0) {
-        startTimeMillis = System.currentTimeMillis();
-    }
+    // USE the durationSeconds passed from GamePanel instead of calculating
+    int duration = durationSeconds;  // ← CHANGE THIS
     
-    // compute duration
-    long endTimeMillis = System.currentTimeMillis();
-    int duration = (int) ((endTimeMillis - startTimeMillis) / 1000);
-
     // create end timestamp
     LocalDateTime timestampEnd = LocalDateTime.now();
 
@@ -98,17 +94,17 @@ public class GameDataManager {
 
     // construct GameRecord
     GameRecord record = new GameRecord(
-    runID,
-    userID,
-    finalScore,
-    duration,
-    snakeLength,
-    foodConsumed,
-    difficulty,
-    mazeType,
-    timestampStart,
-    timestampEnd,
-    moveListString
+        runID,
+        userID,
+        finalScore,
+        duration,  // Now using the passed durationSeconds
+        snakeLength,
+        foodConsumed,
+        difficulty,
+        mazeType,
+        timestampStart,
+        timestampEnd,
+        moveListString
     );
 
     // save to DB

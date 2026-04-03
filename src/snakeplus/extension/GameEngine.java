@@ -271,7 +271,8 @@ public class GameEngine {
         if (gameDataManager != null)
             gameDataManager.finalizeGameData(finalScore, snakeLength, foodConsumed,
                     activeDifficulty != null ? activeDifficulty : Difficulty.NORMAL,
-                    activeMaze       != null ? activeMaze       : MazeType.EMPTY);
+                    activeMaze       != null ? activeMaze       : MazeType.EMPTY,
+                    elapsedTime);
 
         if (panelCallback != null) panelCallback.onGameOver(finalScore);
     }
