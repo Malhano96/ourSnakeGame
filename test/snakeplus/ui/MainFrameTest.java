@@ -2,6 +2,7 @@ package snakeplus.ui;
 
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+import java.awt.*;
 
 /**
  * Tests for MainFrame CardLayout navigation.
@@ -19,76 +20,79 @@ class MainFrameTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: frame = new MainFrame();
+        frame = new MainFrame();
+        frame.setVisible(false); // headless-friendly
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: if (frame != null) frame.dispose();
+        if (frame != null) {
+            frame.dispose();
+            frame = null;
+        }
     }
 
     @Test
     @DisplayName("MainFrame constructs with all cards registered")
-    @Disabled("Remove @Disabled once MainFrame is implemented")
     void constructsWithAllCards() {
-        // TODO: assertDoesNotThrow(() -> new MainFrame());
-        // TODO: verify 6 cards: login, signup, menu, game, history, admin
-        //       (component count on the card panel)
-        fail("Not yet implemented");
+        assertDoesNotThrow(() -> new MainFrame());
+
+        int count = frame.getContentPane().getComponentCount();
+        assertTrue(count >= 8, "Expected at least 8 cards in main frame");
+
+        assertNotNull(getVisibleCard());
     }
 
     @Test
     @DisplayName("Initial card is login")
-    @Disabled("Remove @Disabled once MainFrame is implemented")
     void initialCardIsLogin() {
-        // TODO: the visible card after construction should be LoginPanel
-        // TODO: Component visible = getVisibleCard(frame);
-        // TODO: assertTrue(visible instanceof LoginPanel);
-        fail("Not yet implemented");
+        Component visible = getVisibleCard();
+        assertNotNull(visible);
+        assertTrue(visible instanceof LoginPanel, "Initial card should be LoginPanel");
     }
 
     @Test
     @DisplayName("showCard(menu) switches to MainMenuPanel")
-    @Disabled("Remove @Disabled once MainFrame is implemented")
     void showCardMenu() {
-        // TODO: frame.showCard("menu");
-        // TODO: Component visible = getVisibleCard(frame);
-        // TODO: assertTrue(visible instanceof MainMenuPanel);
-        fail("Not yet implemented");
+        frame.showCard("menu");
+        Component visible = getVisibleCard();
+        assertNotNull(visible);
+        assertTrue(visible instanceof MainMenuPanel);
     }
 
     @Test
     @DisplayName("showCard(game) switches to GamePanel")
-    @Disabled("Remove @Disabled once MainFrame is implemented")
     void showCardGame() {
-        // TODO: frame.showCard("game");
-        // TODO: assertTrue(getVisibleCard(frame) instanceof GamePanel);
-        fail("Not yet implemented");
+        frame.showCard("game");
+        Component visible = getVisibleCard();
+        assertNotNull(visible);
+        assertTrue(visible instanceof GamePanel);
     }
 
     @Test
     @DisplayName("showCard(history) switches to HistoryPanel")
-    @Disabled("Remove @Disabled once MainFrame is implemented")
     void showCardHistory() {
-        // TODO: frame.showCard("history");
-        // TODO: assertTrue(getVisibleCard(frame) instanceof HistoryPanel);
-        fail("Not yet implemented");
+        frame.showCard("history");
+        Component visible = getVisibleCard();
+        assertNotNull(visible);
+        assertTrue(visible instanceof HistoryPanel);
     }
 
     @Test
     @DisplayName("showCard(admin) switches to AdminPanel")
-    @Disabled("Remove @Disabled once MainFrame is implemented")
     void showCardAdmin() {
-        // TODO: frame.showCard("admin");
-        // TODO: assertTrue(getVisibleCard(frame) instanceof AdminPanel);
-        fail("Not yet implemented");
+        frame.showCard("admin");
+        Component visible = getVisibleCard();
+        assertNotNull(visible);
+        assertTrue(visible instanceof AdminPanel);
     }
 
     // ── Utility ──────────────────────────────────────────────────────────────
-    // static Component getVisibleCard(MainFrame frame) {
-    //     for (Component c : frame.getContentPane().getComponents()) {
-    //         if (c.isVisible()) return c;
-    //     }
-    //     return null;
-    // }
+    private Component getVisibleCard() {
+        for (Component c : frame.getContentPane().getComponents()) {
+            if (c.isVisible()) return c;
+        }
+        return null;
+    }
 }
+

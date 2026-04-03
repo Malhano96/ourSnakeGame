@@ -21,32 +21,63 @@ class GameSetupFlowTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: register + login user, create Player instance
+        // initialize with a clean state before each test.
+        SessionManager.getInstance().logout();
+        db = null;
+        player = null;
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: db.close(); SessionManager.getInstance().logout();
+        if (SessionManager.getInstance() != null) {
+            SessionManager.getInstance().logout();
+        }
+        if (db != null) {
+            db.close();
+        }
     }
 
     @Test
     @DisplayName("ITC-03: HARD + OBSTACLES propagates to GameEngine")
-    @Disabled("Remove @Disabled once game setup flow is implemented")
     void itc03_configPropagates() {
-        // TODO: player.selectDifficulty(Difficulty.HARD);
-        // TODO: player.selectMazeType(MazeType.OBSTACLES);
-        // TODO: player.startGame();
-        // TODO: verify GameEngine received HARD and OBSTACLES via its getters
-        fail("Not yet implemented");
+        // Arrange
+        db = new DatabaseManager(":memory:");
+        String salt = PasswordUtil.generateSalt();
+        int uid = db.createUser("player1", PasswordUtil.hash("Pass1234", salt), salt, UserRole.PLAYER);
+        SessionManager.getInstance().login(uid, "player1", UserRole.PLAYER);
+
+        player = new Player(uid, "player1", "hash");
+        player.selectDifficulty(Difficulty.HARD);
+        player.selectMazeType(MazeType.OBSTACLES);
+
+        // Act
+        GameEngine engine = player.startGame(db);
+
+        // Assert
+        assertNotNull(engine);
+        assertEquals(Difficulty.HARD, player.getActiveDifficulty());
+        assertEquals(MazeType.OBSTACLES, player.getActiveMaze());
+        assertEquals(Difficulty.HARD, engine.getActiveDifficulty());
+        assertEquals(MazeType.OBSTACLES, engine.getActiveMaze());
+        assertFalse(engine.isGameOver(), "Game should not be over after initSession");
     }
 
     @Test
     @DisplayName("ITC-03 boundary: no selection → defaults NORMAL, EMPTY")
-    @Disabled("Remove @Disabled once game setup flow is implemented")
     void itc03_defaults() {
-        // TODO: assertEquals(Difficulty.NORMAL, player.getActiveDifficulty());
-        // TODO: assertEquals(MazeType.EMPTY, player.getActiveMaze());
-        fail("Not yet implemented");
+        db = new DatabaseManager(":memory:");
+        String salt = PasswordUtil.generateSalt();
+        int uid = db.createUser("player2", PasswordUtil.hash("Pass1234", salt), salt, UserRole.PLAYER);
+        SessionManager.getInstance().login(uid, "player2", UserRole.PLAYER);
+
+        player = new Player(uid, "player2", "hash");
+
+        GameEngine engine = player.startGame(db);
+
+        assertEquals(Difficulty.NORMAL, player.getActiveDifficulty());
+        assertEquals(MazeType.EMPTY, player.getActiveMaze());
+        assertEquals(Difficulty.NORMAL, engine.getActiveDifficulty());
+        assertEquals(MazeType.EMPTY, engine.getActiveMaze());
+        assertFalse(engine.isGameOver(), "Game should not be over after defaults start");
     }
 }

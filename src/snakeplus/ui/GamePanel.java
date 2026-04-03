@@ -571,7 +571,12 @@ private void finalizeGameData(long actualDurationSeconds) {
         GameDataManager gdm = new GameDataManager(frame.getDb());
         gdm.startTracking();
         // Pass the actual duration instead of elapsedTime
-        gdm.finalizeGameData(currentScore, snake.size(), foodEaten, diff, maze, (int)actualDurationSeconds);
+        boolean saved = gdm.finalizeGameData(currentScore, snake.size(), foodEaten, diff, maze, (int)actualDurationSeconds);
+        if (!saved) {
+            JOptionPane.showMessageDialog(this,
+                "ERROR: game was unable to be saved.",
+                "Save Error", JOptionPane.ERROR_MESSAGE);
+        }
     } catch (Exception ex) {
         JOptionPane.showMessageDialog(this,
             "ERROR: game was unable to be saved.\n" + ex.getMessage(),

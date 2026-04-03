@@ -60,12 +60,20 @@ class AdminHistoryFlowTest {
 
     @Test
     @DisplayName("ITC-06 boundary: 1000+ records under 3 seconds")
-    @Disabled("Remove @Disabled once admin history flow is implemented")
     void itc06_performance() {
-        // TODO: insert 1000+ records
-        // TODO: long start = System.currentTimeMillis();
-        // TODO: admin.viewGlobalHistory(db);
-        // TODO: assertTrue(System.currentTimeMillis() - start < 3000);
-        fail("Not yet implemented");
+        // Insert 1000+ records across multiple users
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        for (int i = 0; i < 1000; i++) {
+            int userId = (i % 3) + 1; // Distribute across 3 users
+            db.saveGameRecord(new GameRecord("perf-r" + i, userId, 100 + i, 60 + (i % 60), 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        }
+
+        // Measure query performance
+        long start = System.currentTimeMillis();
+        List<GameRecord> records = db.queryGlobalHistory();
+        long duration = System.currentTimeMillis() - start;
+
+        assertTrue(records.size() >= 1000, "Should have at least 1000 records");
+        assertTrue(duration < 3000, "Query should complete in under 3 seconds, took " + duration + "ms");
     }
 }
