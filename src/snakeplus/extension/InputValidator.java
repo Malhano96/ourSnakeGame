@@ -103,6 +103,9 @@ public class InputValidator {
             return "Password must contain at least one lowercase letter.";
         if (!password.matches(".*[0-9].*"))
             return "Password must contain at least one digit.";
+        if (!password.matches("^[a-zA-Z0-9]+$")) {
+            return "Password can only contain letters and numbers (no symbols like !@#$%^&*)";
+        }
         return null; // valid
     }
 }
