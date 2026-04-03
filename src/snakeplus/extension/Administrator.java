@@ -39,7 +39,6 @@ public class Administrator extends User {
             if (v <= 0.0) return false;
         }
  
-        // TODO: Config accepted (no persistent storage for now)
         return true;
     }
  

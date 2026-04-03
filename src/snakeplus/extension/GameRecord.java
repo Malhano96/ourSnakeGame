@@ -1,7 +1,6 @@
 package snakeplus.extension;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * Data object representing a completed game session.

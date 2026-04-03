@@ -19,9 +19,6 @@ package snakeplus.extension;
     }
 }*/
 
-
-
-
 public enum MazeType {
     EMPTY(0, 1.0),       // No multiplier for empty maze
     OBSTACLES(1, 2.0);   // 2x multiplier for obstacle maze (harder)
