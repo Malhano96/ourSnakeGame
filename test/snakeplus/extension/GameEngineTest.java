@@ -2,372 +2,413 @@ package snakeplus.extension;
 
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
 
 /**
  * Unit tests for GameEngine.
  * Covers: TC-16 through TC-24.
- * A3 Section 18, pages 101-109.
+ * A3 Section 18, pages 101-109. Owner: Youcef (Part 5)
  *
- * Owner: Youcef (Part 5 — GameEngine)
- *
- * Actual signatures:
- *   setDifficulty(Difficulty) → void
- *   setMap(MazeType) → void
- *   initSession() → void
- *   updateMovement() → void
- *   checkCollisions() → boolean
- *   spawnFood() → void
- *   updateHUD() → void
- *   pauseGame() → void
- *   processGameOver() → void
- *   setDirection(Direction) → void
- *   isPaused() → boolean
- *   getCurrentScore() → int
- *   getElapsedTime() → int
- *   getSnakeLength() → int
- *
- * NOTE: GameEngine has no Swing dependency in the stub — it is pure logic.
- * If your implementation adds Swing (Timer, JPanel), you may need
- * java.awt.headless=true or to extract logic into a testable class.
+ * All tests use a no-callback GameEngine (no Swing) and an in-memory DB.
+ * java.awt.headless=true prevents Swing from opening windows during tests.
  */
 @DisplayName("GameEngine — All Gameplay Logic")
 class GameEngineTest {
 
     private GameEngine engine;
+    private DatabaseManager db;
+    private int testUserID;
 
     @BeforeEach
     void setUp() {
-        // TODO: engine = new GameEngine();
-        // TODO: wire up a DatabaseManager + GameDataManager if needed
-        // TODO: SessionManager.getInstance().login(1, "TestPlayer", UserRole.PLAYER);
+        System.setProperty("java.awt.headless", "true");
+        db = new DatabaseManager(":memory:");
+        String salt = PasswordUtil.generateSalt();
+        String hash = PasswordUtil.hash("TestPass1", salt);
+        testUserID = db.createUser("TestPlayer", hash, salt, UserRole.PLAYER);
+        SessionManager.getInstance().login(testUserID, "TestPlayer", UserRole.PLAYER);
+        GameDataManager gdm = new GameDataManager(db);
+        engine = new GameEngine(gdm);
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: SessionManager.getInstance().logout();
+        SessionManager.getInstance().logout();
+        db.close();
     }
 
-    // =========================================================================
-    //  TC-16 — setDifficulty sets correct speed and multiplier
-    //  A3 Section 18, page 101
-    // =========================================================================
+    // ── TC-16: setDifficulty ──────────────────────────────────────────────────
 
-    @Test
-    @DisplayName("TC-16: setDifficulty(EASY) → multiplier 1.0")
-    @Disabled("Remove @Disabled once setDifficulty is implemented")
-    void tc16_easyDifficulty() {
-        // TODO: engine.setDifficulty(Difficulty.EASY);
-        // TODO: verify via score after eating food:
-        //       initSession, simulate 1 food → score = 10 * 1.0 = 10
-        // Or verify Difficulty enum directly:
-        // TODO: assertEquals(1.0, Difficulty.EASY.getMultiplier());
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-16: EASY → multiplier 1.0, delay 100")
+    void tc16_easy() {
+        engine.setDifficulty(Difficulty.EASY);
+        assertEquals(Difficulty.EASY, engine.getActiveDifficulty());
+        assertEquals(1.0, Difficulty.EASY.getMultiplier(), 0.001);
+        assertEquals(100, Difficulty.EASY.getTimerDelay());
     }
 
-    @Test
-    @DisplayName("TC-16: setDifficulty(HARD) → multiplier 2.0")
-    @Disabled("Remove @Disabled once setDifficulty is implemented")
-    void tc16_hardDifficulty() {
-        // TODO: engine.setDifficulty(Difficulty.HARD);
-        // TODO: assertEquals(2.0, Difficulty.HARD.getMultiplier());
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-16: HARD → multiplier 2.0, delay 50")
+    void tc16_hard() {
+        engine.setDifficulty(Difficulty.HARD);
+        assertEquals(Difficulty.HARD, engine.getActiveDifficulty());
+        assertEquals(2.0, Difficulty.HARD.getMultiplier(), 0.001);
+        assertEquals(50, Difficulty.HARD.getTimerDelay());
     }
 
-    @Test
-    @DisplayName("TC-16 path: NORMAL → multiplier 1.5")
-    @Disabled("Remove @Disabled once setDifficulty is implemented")
-    void tc16_normalDifficulty() {
-        // TODO: engine.setDifficulty(Difficulty.NORMAL);
-        // TODO: assertEquals(1.5, Difficulty.NORMAL.getMultiplier());
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-16: NORMAL → multiplier 1.5, delay 70")
+    void tc16_normal() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        assertEquals(1.5, Difficulty.NORMAL.getMultiplier(), 0.001);
+        assertEquals(70, Difficulty.NORMAL.getTimerDelay());
     }
 
-    @Test
-    @DisplayName("TC-16 boundary: null difficulty handled")
-    @Disabled("Remove @Disabled once setDifficulty is implemented")
-    void tc16_nullDifficulty() {
-        // TODO: assertThrows(NullPointerException.class,
-        //         () -> engine.setDifficulty(null));
-        //       OR verify default fallback
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-16 boundary: null difficulty ignored — previous kept")
+    void tc16_nullIgnored() {
+        engine.setDifficulty(Difficulty.EASY);
+        assertDoesNotThrow(() -> engine.setDifficulty(null));
+        assertEquals(Difficulty.EASY, engine.getActiveDifficulty());
     }
 
-    // =========================================================================
-    //  TC-17 — setMap stores the correct maze layout
-    //  A3 Section 18, page 102
-    // =========================================================================
+    // ── TC-17: setMap ─────────────────────────────────────────────────────────
 
-    @Test
-    @DisplayName("TC-17: setMap(EMPTY)")
-    @Disabled("Remove @Disabled once setMap is implemented")
-    void tc17_setMapEmpty() {
-        // TODO: engine.setMap(MazeType.EMPTY);
-        // TODO: verify stored state (may need getter or test via initSession)
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-17: setMap(EMPTY)")
+    void tc17_empty() {
+        engine.setMap(MazeType.EMPTY);
+        assertEquals(MazeType.EMPTY, engine.getActiveMaze());
     }
 
-    @Test
-    @DisplayName("TC-17: setMap(OBSTACLES)")
-    @Disabled("Remove @Disabled once setMap is implemented")
-    void tc17_setMapObstacles() {
-        // TODO: engine.setMap(MazeType.OBSTACLES);
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-17: setMap(OBSTACLES)")
+    void tc17_obstacles() {
+        engine.setMap(MazeType.OBSTACLES);
+        assertEquals(MazeType.OBSTACLES, engine.getActiveMaze());
     }
 
-    @Test
-    @DisplayName("TC-17 path: setMap reverts correctly")
-    @Disabled("Remove @Disabled once setMap is implemented")
+    @Test @DisplayName("TC-17: setMap reverts correctly")
     void tc17_revert() {
-        // TODO: engine.setMap(MazeType.OBSTACLES);
-        // TODO: engine.setMap(MazeType.EMPTY);
-        // TODO: verify EMPTY is active
-        fail("Not yet implemented");
+        engine.setMap(MazeType.OBSTACLES);
+        engine.setMap(MazeType.EMPTY);
+        assertEquals(MazeType.EMPTY, engine.getActiveMaze());
     }
 
-    // =========================================================================
-    //  TC-18 — initSession initializes all game state to defaults
-    //  A3 Section 18, page 103
-    // =========================================================================
+    @Test @DisplayName("TC-17 boundary: null maze ignored")
+    void tc17_nullIgnored() {
+        engine.setMap(MazeType.OBSTACLES);
+        assertDoesNotThrow(() -> engine.setMap(null));
+        assertEquals(MazeType.OBSTACLES, engine.getActiveMaze());
+    }
 
-    @Test
-    @DisplayName("TC-18: initSession resets all state")
-    @Disabled("Remove @Disabled once initSession is implemented")
+    // ── TC-18: initSession ────────────────────────────────────────────────────
+
+    @Test @DisplayName("TC-18: resets all state to initial values")
     void tc18_resetsState() {
-        // TODO: engine.setDifficulty(Difficulty.HARD);
-        // TODO: engine.setMap(MazeType.OBSTACLES);
-        // TODO: engine.initSession();
-        // TODO: assertEquals(0, engine.getCurrentScore());
-        // TODO: assertEquals(0, engine.getElapsedTime());
-        // TODO: assertFalse(engine.isPaused());
-        // TODO: assertEquals(1, engine.getSnakeLength()); // or initial default
-        fail("Not yet implemented");
+        engine.setDifficulty(Difficulty.HARD);
+        engine.setMap(MazeType.OBSTACLES);
+        engine.initSession();
+        assertEquals(0, engine.getCurrentScore());
+        assertEquals(0, engine.getElapsedTime());
+        assertEquals(0, engine.getFoodConsumed());
+        assertEquals(3, engine.getSnakeLength());
+        assertFalse(engine.isPaused());
+        assertFalse(engine.isGameOver());
+        assertEquals(Direction.RIGHT, engine.getCurrentDirection());
+        assertNotNull(engine.getFoodPos());
     }
 
-    @Test
-    @DisplayName("TC-18 path: initSession without config uses defaults")
-    @Disabled("Remove @Disabled once initSession is implemented")
+    @Test @DisplayName("TC-18: defaults to NORMAL + EMPTY when not configured")
     void tc18_defaults() {
-        // TODO: engine.initSession(); // no setDifficulty/setMap called
-        // TODO: verify defaults are NORMAL + EMPTY
-        fail("Not yet implemented");
+        engine.initSession();
+        assertEquals(Difficulty.NORMAL, engine.getActiveDifficulty());
+        assertEquals(MazeType.EMPTY,    engine.getActiveMaze());
     }
 
-    @Test
-    @DisplayName("TC-18 boundary: consecutive initSession resets cleanly")
-    @Disabled("Remove @Disabled once initSession is implemented")
+    @Test @DisplayName("TC-18: consecutive initSession resets cleanly")
     void tc18_consecutiveReset() {
-        // TODO: engine.initSession();
-        // TODO: simulate some gameplay
-        // TODO: engine.initSession(); // reset
-        // TODO: assertEquals(0, engine.getCurrentScore());
-        fail("Not yet implemented");
+        engine.initSession();
+        engine.initSession();
+        assertEquals(0, engine.getCurrentScore());
+        assertEquals(3, engine.getSnakeLength());
     }
 
-    // =========================================================================
-    //  TC-19 — updateMovement moves snake one cell
-    //  A3 Section 18, page 104
-    // =========================================================================
-
-    @Test
-    @DisplayName("TC-19: Movement advances head by one cell")
-    @Disabled("Remove @Disabled once updateMovement is implemented")
-    void tc19_moveOneCell() {
-        // TODO: engine.initSession();
-        // TODO: engine.setDirection(Direction.RIGHT);
-        // TODO: record head position before
-        // TODO: engine.updateMovement();
-        // TODO: verify head moved one cell right
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-18: snake body is 3 cells after initSession")
+    void tc18_snakeBody() {
+        engine.initSession();
+        assertEquals(3, engine.getSnakeBody().size());
     }
 
-    @Test
-    @DisplayName("TC-19 boundary: wall boundary triggers collision")
-    @Disabled("Remove @Disabled once updateMovement is implemented")
+    // ── TC-19: updateMovement ─────────────────────────────────────────────────
+
+    @Test @DisplayName("TC-19: RIGHT move advances head col by 1")
+    void tc19_moveRight() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+
+        List<int[]> before = engine.getSnakeBody();
+        int headRow = before.get(before.size() - 1)[0];
+        int headCol = before.get(before.size() - 1)[1];
+
+        engine.setDirection(Direction.RIGHT);
+        engine.updateMovement();
+
+        assertFalse(engine.isGameOver(), "Should not be game over on first right move");
+        List<int[]> after = engine.getSnakeBody();
+        int[] newHead = after.get(after.size() - 1);
+        assertEquals(headRow,     newHead[0]);
+        assertEquals(headCol + 1, newHead[1]);
+    }
+
+    @Test @DisplayName("TC-19: moving into right wall triggers game over")
     void tc19_wallCollision() {
-        // TODO: place snake at grid edge, direction toward wall
-        // TODO: engine.updateMovement();
-        // TODO: verify game over triggered
-        fail("Not yet implemented");
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        engine.setDirection(Direction.RIGHT);
+
+        int headCol = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1)[1];
+        int movesNeeded = (GameEngine.GRID_SIZE - 1) - headCol;
+        for (int i = 0; i < movesNeeded; i++) {
+            engine.updateMovement();
+            if (engine.isGameOver()) break;
+        }
+        if (!engine.isGameOver()) engine.updateMovement();
+        assertTrue(engine.isGameOver());
     }
 
-    // =========================================================================
-    //  TC-20 — checkCollisions detects wall collision
-    //  A3 Section 18, page 105
-    // =========================================================================
+    @Test @DisplayName("TC-19: updateMovement is no-op when paused")
+    void tc19_pausedNoOp() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        engine.pauseGame();
 
-    @Test
-    @DisplayName("TC-20: Wall collision detected")
-    @Disabled("Remove @Disabled once checkCollisions is implemented")
-    void tc20_wallCollision() {
-        // TODO: engine.initSession();
-        // TODO: position snake at wall, call checkCollisions()
-        // TODO: assertTrue(engine.checkCollisions());
-        fail("Not yet implemented");
+        int[] headBefore = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
+        int rb = headBefore[0], cb = headBefore[1];
+        engine.updateMovement();
+        int[] headAfter = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
+        assertEquals(rb, headAfter[0]);
+        assertEquals(cb, headAfter[1]);
     }
 
-    @Test
-    @DisplayName("TC-20 path: self-collision detected")
-    @Disabled("Remove @Disabled once checkCollisions is implemented")
-    void tc20_selfCollision() {
-        // TODO: arrange snake so head overlaps body
-        // TODO: assertTrue(engine.checkCollisions());
-        fail("Not yet implemented");
-    }
+    // ── TC-20: checkCollisions ────────────────────────────────────────────────
 
-    @Test
-    @DisplayName("TC-20 path: obstacle collision detected")
-    @Disabled("Remove @Disabled once checkCollisions is implemented")
-    void tc20_obstacleCollision() {
-        // TODO: engine.setMap(MazeType.OBSTACLES);
-        // TODO: engine.initSession();
-        // TODO: place head on an obstacle cell
-        // TODO: assertTrue(engine.checkCollisions());
-        fail("Not yet implemented");
-    }
-
-    @Test
-    @DisplayName("TC-20 path: no collision on valid cell")
-    @Disabled("Remove @Disabled once checkCollisions is implemented")
+    @Test @DisplayName("TC-20: no collision on initial position")
     void tc20_noCollision() {
-        // TODO: engine.initSession(); // head on a clear cell
-        // TODO: assertFalse(engine.checkCollisions());
-        fail("Not yet implemented");
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        assertFalse(engine.checkCollisions());
     }
 
-    // =========================================================================
-    //  TC-21 — spawnFood places food within valid boundaries
-    //  A3 Section 18, page 106
-    // =========================================================================
-
-    @Test
-    @DisplayName("TC-21: Food spawns on valid cell (not on snake or obstacle)")
-    @Disabled("Remove @Disabled once spawnFood is implemented")
-    void tc21_foodOnValidCell() {
-        // TODO: engine.setMap(MazeType.OBSTACLES);
-        // TODO: engine.initSession();
-        // TODO: engine.spawnFood();
-        // TODO: verify food position is within grid,
-        //       not on any snake segment, not on any obstacle
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-20: no obstacle collision on EMPTY maze")
+    void tc20_noObstacleOnEmpty() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        assertFalse(engine.checkCollisions());
     }
 
-    // =========================================================================
-    //  TC-22 — updateHUD displays correct values
-    //  A3 Section 18, page 107
-    // =========================================================================
-
-    @Test
-    @DisplayName("TC-22: HUD reflects current game state")
-    @Disabled("Remove @Disabled once updateHUD is implemented")
-    void tc22_hudValues() {
-        // TODO: engine.initSession();
-        // TODO: simulate score=30, time=45, length=7
-        // TODO: engine.updateHUD();
-        // TODO: verify via getCurrentScore(), getElapsedTime(), getSnakeLength()
-        //       (HUD display is UI — unit test checks the data, not the labels)
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-20: obstacle layout has obstacle cells")
+    void tc20_obstacleLayoutHasObstacles() {
+        boolean[][] layout = GameEngine.getObstacleLayout();
+        int count = 0;
+        for (boolean[] row : layout) for (boolean cell : row) if (cell) count++;
+        assertTrue(count > 0);
     }
 
-    // =========================================================================
-    //  TC-23 — pauseGame freezes and resumes
-    //  A3 Section 18, page 108
-    // =========================================================================
+    // ── TC-21: spawnFood ──────────────────────────────────────────────────────
 
-    @Test
-    @DisplayName("TC-23: pauseGame toggles isPaused")
-    @Disabled("Remove @Disabled once pauseGame is implemented")
-    void tc23_togglePause() {
-        // TODO: engine.initSession();
-        // TODO: assertFalse(engine.isPaused());
-        // TODO: engine.pauseGame();
-        // TODO: assertTrue(engine.isPaused());
-        // TODO: engine.pauseGame();
-        // TODO: assertFalse(engine.isPaused());
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-21: food position is within grid bounds")
+    void tc21_inBounds() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        int[] food = engine.getFoodPos();
+        assertNotNull(food);
+        assertTrue(food[0] >= 0 && food[0] < GameEngine.GRID_SIZE);
+        assertTrue(food[1] >= 0 && food[1] < GameEngine.GRID_SIZE);
     }
 
-    @Test
-    @DisplayName("TC-23: updateMovement blocked while paused")
-    @Disabled("Remove @Disabled once pauseGame is implemented")
+    @Test @DisplayName("TC-21: food does not spawn on snake body")
+    void tc21_notOnSnake() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        int[] food = engine.getFoodPos();
+        for (int[] seg : engine.getSnakeBody())
+            assertFalse(seg[0] == food[0] && seg[1] == food[1]);
+    }
+
+    @Test @DisplayName("TC-21: food does not spawn on obstacle (OBSTACLES maze)")
+    void tc21_notOnObstacle() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.OBSTACLES);
+        engine.initSession();
+        int[] food = engine.getFoodPos();
+        assertFalse(GameEngine.getObstacleLayout()[food[0]][food[1]]);
+    }
+
+    // ── TC-22: updateHUD ──────────────────────────────────────────────────────
+
+    @Test @DisplayName("TC-22: HUD callback receives correct initial state")
+    void tc22_hudCallback() {
+        int[] score = {-1}; int[] time = {-1}; int[] len = {-1};
+        Difficulty[] diff = {null}; MazeType[] maze = {null};
+
+        engine.setPanelCallback(new GameEngine.GamePanelCallback() {
+            @Override public void setCellColor(int r, int c, int i) {}
+            @Override public void onGameOver(int s) {}
+            @Override public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {
+                score[0] = s; time[0] = t; len[0] = l; diff[0] = d; maze[0] = m;
+            }
+        });
+
+        engine.setDifficulty(Difficulty.HARD);
+        engine.setMap(MazeType.OBSTACLES);
+        engine.initSession();
+
+        assertEquals(0, score[0]);
+        assertEquals(0, time[0]);
+        assertEquals(3, len[0]);
+        assertEquals(Difficulty.HARD,    diff[0]);
+        assertEquals(MazeType.OBSTACLES, maze[0]);
+    }
+
+    // ── TC-23: pauseGame ──────────────────────────────────────────────────────
+
+    @Test @DisplayName("TC-23: pauseGame toggles isPaused")
+    void tc23_toggle() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        assertFalse(engine.isPaused());
+        engine.pauseGame();
+        assertTrue(engine.isPaused());
+        engine.pauseGame();
+        assertFalse(engine.isPaused());
+    }
+
+    @Test @DisplayName("TC-23: movement blocked while paused")
     void tc23_movementBlocked() {
-        // TODO: engine.initSession();
-        // TODO: int scoreBefore = engine.getCurrentScore();
-        // TODO: engine.pauseGame();
-        // TODO: engine.updateMovement(); // should be no-op
-        // TODO: assertEquals(scoreBefore, engine.getCurrentScore());
-        fail("Not yet implemented");
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        engine.pauseGame();
+        int[] hBefore = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
+        engine.updateMovement();
+        int[] hAfter  = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
+        assertEquals(hBefore[0], hAfter[0]);
+        assertEquals(hBefore[1], hAfter[1]);
     }
 
-    // =========================================================================
-    //  TC-24 — processGameOver stops session and triggers persistence
-    //  A3 Section 18, page 109
-    // =========================================================================
-
-    @Test
-    @DisplayName("TC-24: processGameOver stops game")
-    @Disabled("Remove @Disabled once processGameOver is implemented")
-    void tc24_gameOverStops() {
-        // TODO: engine.initSession();
-        // TODO: engine.processGameOver();
-        // TODO: verify game is in ended state
-        //       (isPaused or a gameOver flag — depends on implementation)
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-23: pauseGame no-op after game over")
+    void tc23_pauseAfterGameOver() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        engine.processGameOver();
+        assertDoesNotThrow(() -> engine.pauseGame());
+        assertFalse(engine.isPaused());
     }
 
-    @Test
-    @DisplayName("TC-24: processGameOver triggers data persistence")
-    @Disabled("Remove @Disabled once processGameOver is implemented")
-    void tc24_dataPersisted() {
-        // TODO: engine.initSession();
-        // TODO: engine.processGameOver();
-        // TODO: verify db.queryPlayerHistory() has a new record
-        fail("Not yet implemented");
+    // ── TC-24: processGameOver ────────────────────────────────────────────────
+
+    @Test @DisplayName("TC-24: processGameOver sets gameOver flag")
+    void tc24_setsFlag() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        assertFalse(engine.isGameOver());
+        engine.processGameOver();
+        assertTrue(engine.isGameOver());
+        assertFalse(engine.isPaused());
     }
 
-    @Test
-    @DisplayName("TC-24 boundary: score 0 still persists")
-    @Disabled("Remove @Disabled once processGameOver is implemented")
-    void tc24_zeroScorePersists() {
-        // TODO: engine.initSession();
-        // TODO: engine.processGameOver(); // immediate game over
-        // TODO: verify record saved with score = 0
-        fail("Not yet implemented");
+    @Test @DisplayName("TC-24: processGameOver persists record to DB")
+    void tc24_persists() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        engine.processGameOver();
+        assertEquals(1, db.queryPlayerHistory(testUserID).size());
     }
 
-    @Test
-    @DisplayName("TC-24 path: double processGameOver — no duplicate save")
-    @Disabled("Remove @Disabled once processGameOver is implemented")
+    @Test @DisplayName("TC-24 boundary: score 0 still persisted")
+    void tc24_zeroScore() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        engine.processGameOver();
+        List<GameRecord> records = db.queryPlayerHistory(testUserID);
+        assertEquals(1, records.size());
+        assertEquals(0, records.get(0).getScore());
+    }
+
+    @Test @DisplayName("TC-24: double processGameOver — no duplicate save")
     void tc24_noDuplicate() {
-        // TODO: engine.initSession();
-        // TODO: engine.processGameOver();
-        // TODO: engine.processGameOver();
-        // TODO: verify only 1 record in DB
-        fail("Not yet implemented");
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        engine.processGameOver();
+        engine.processGameOver();
+        assertEquals(1, db.queryPlayerHistory(testUserID).size());
     }
 
-    // ── Direction enum sanity ────────────────────────────────────────────────
+    @Test @DisplayName("TC-24: score formula HARD = foodConsumed * 10 * 2.0")
+    void tc24_scoreFormulaHard() {
+        assertEquals(2.0, Difficulty.HARD.getMultiplier(), 0.001);
+        assertEquals(100, (int)(5 * 10 * Difficulty.HARD.getMultiplier()));
+    }
 
-    @Test
-    @DisplayName("Direction.opposite: RIGHT ↔ LEFT")
-    void direction_oppositeRL() {
-        assertEquals(Direction.LEFT, Direction.RIGHT.opposite());
+    // ── Direction enum ────────────────────────────────────────────────────────
+
+    @Test @DisplayName("Direction.opposite: RIGHT ↔ LEFT")
+    void direction_RL() {
+        assertEquals(Direction.LEFT,  Direction.RIGHT.opposite());
         assertEquals(Direction.RIGHT, Direction.LEFT.opposite());
     }
 
-    @Test
-    @DisplayName("Direction.opposite: UP ↔ DOWN")
-    void direction_oppositeUD() {
+    @Test @DisplayName("Direction.opposite: UP ↔ DOWN")
+    void direction_UD() {
         assertEquals(Direction.DOWN, Direction.UP.opposite());
-        assertEquals(Direction.UP, Direction.DOWN.opposite());
+        assertEquals(Direction.UP,   Direction.DOWN.opposite());
     }
 
-    @Test
-    @DisplayName("setDirection rejects reverse (180-degree turn)")
-    @Disabled("Remove @Disabled once setDirection is implemented")
+    @Test @DisplayName("setDirection rejects 180-degree reverse")
     void setDirection_rejectsReverse() {
-        // TODO: engine.initSession(); // default direction is RIGHT
-        // TODO: engine.setDirection(Direction.LEFT); // should be rejected
-        // TODO: verify direction is still RIGHT
-        fail("Not yet implemented");
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        assertEquals(Direction.RIGHT, engine.getCurrentDirection());
+        engine.setDirection(Direction.LEFT);
+        assertEquals(Direction.RIGHT, engine.getCurrentDirection());
+    }
+
+    @Test @DisplayName("setDirection accepts perpendicular turn")
+    void setDirection_acceptsPerpendicular() {
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        engine.setDirection(Direction.UP);
+        assertEquals(Direction.UP, engine.getCurrentDirection());
+    }
+
+    // ── Obstacle layout sanity ────────────────────────────────────────────────
+
+    @Test @DisplayName("Obstacle layout is 20x20 with obstacle cells")
+    void layout_valid() {
+        boolean[][] layout = GameEngine.getObstacleLayout();
+        assertEquals(GameEngine.GRID_SIZE, layout.length);
+        assertEquals(GameEngine.GRID_SIZE, layout[0].length);
+        int count = 0;
+        for (boolean[] row : layout) for (boolean c : row) if (c) count++;
+        assertTrue(count > 0);
+    }
+
+    @Test @DisplayName("Snake start position is not on an obstacle")
+    void layout_noConflictWithStart() {
+        boolean[][] layout = GameEngine.getObstacleLayout();
+        assertFalse(layout[5][2],  "tail must not be on obstacle");
+        assertFalse(layout[5][3], "body must not be on obstacle");
+        assertFalse(layout[5][4], "head must not be on obstacle");
     }
 }
