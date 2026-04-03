@@ -64,12 +64,20 @@ class PlayerHistoryFlowTest {
 
     @Test
     @DisplayName("ITC-05 boundary: 100+ records loads under 3 seconds")
-    @Disabled("Remove @Disabled once history flow is implemented")
     void itc05_performance() {
-        // TODO: insert 100+ records for playerID
-        // TODO: long start = System.currentTimeMillis();
-        // TODO: player.viewPersonalHistory(db);
-        // TODO: assertTrue(System.currentTimeMillis() - start < 3000);
-        fail("Not yet implemented");
+        int testPlayerID = SessionManager.getInstance().getCurrentUserID();
+        // Insert 100+ records for the test player
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        for (int i = 0; i < 150; i++) {
+            db.saveGameRecord(new GameRecord("perf-p" + i, testPlayerID, 100 + i, 60 + (i % 60), 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        }
+
+        // Measure query performance
+        long start = System.currentTimeMillis();
+        List<GameRecord> records = db.queryPlayerHistory(testPlayerID);
+        long duration = System.currentTimeMillis() - start;
+
+        assertTrue(records.size() >= 150, "Should have at least 150 records for player");
+        assertTrue(duration < 3000, "Query should complete in under 3 seconds, took " + duration + "ms");
     }
 }
