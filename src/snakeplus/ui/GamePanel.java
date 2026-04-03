@@ -49,15 +49,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
     private static final int GRID_SIZE = GameEngine.GRID_SIZE;
 
-    private static final Color[] CELL_COLORS = {
-            Color.DARK_GRAY, // 0 = snake
-            Color.BLUE, // 1 = food
-            Color.WHITE, // 2 = empty
-            Color.GRAY // 3 = obstacle (Phase 0 addition)
-    };
-
     // ── Grid ──────────────────────────────────────────────────────────────────
-    // grid[row][col] — row-major, matches GameEngine coordinate convention
     private final SquarePanel[][] grid = new SquarePanel[GRID_SIZE][GRID_SIZE];
 
     // ── HUD labels ────────────────────────────────────────────────────────────
@@ -70,7 +62,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
     // ── Overlays ──────────────────────────────────────────────────────────────
     private JPanel gameOverOverlay;
-    private JLabel lblGameOverScore;
     private JPanel pauseOverlay;
 
     // ── Engine ────────────────────────────────────────────────────────────────
@@ -177,7 +168,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         scorePanel.add(scoreLabel);
 
         JButton restartBtn = smallBtn("Restart", new Color(59, 130, 246));
-        restartBtn.addActionListener(e -> restartGame());
+        restartBtn.addActionListener(e -> initSession());
         JButton menuBtn = smallBtn("Menu", new Color(107, 114, 128));
         menuBtn.addActionListener(e -> {
             stopTimers();
@@ -221,6 +212,12 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
         // Key listener on this panel
         setFocusable(true);
+        addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                handleKey(e.getKeyCode());
+            }
+        });
     }
 
     /**
@@ -326,13 +323,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         updateHUD();
         board.repaint();
 
-        // Game speed — matches DIFFICULTY_SPEEDS in the reference
-        int speed = switch (activeDifficulty) {
-            case "easy" -> 200;
-            case "hard" -> 100;
-            default -> 150;
-        };
-
         SwingUtilities.invokeLater(() -> {
             requestFocusInWindow();
         });
@@ -364,19 +354,9 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         }
 
         snake.add(0, nh);
-        /*
-         * if (nh[0] == food[0] && nh[1] == food[1]) {
-         * foodEaten++;
-         * // Score = food * 10 * difficulty multiplier (Issue 8)
-         * currentScore = (int) Math.round(foodEaten * 10 * difficultyMultiplier());
-         * scoreLabel.setText("Score: " + currentScore);
-         * lengthLabel.setText(String.valueOf(snake.size()));
-         * food = spawnFood();
-         * }
-         */
+
         if (nh[0] == food[0] && nh[1] == food[1]) {
             foodEaten++;
-            // Score = food * 10 * difficulty multiplier * maze multiplier
             double difficultyMult = difficultyMultiplier();
             double mazeMult = getMazeMultiplier(); // NEW
             currentScore = (int) Math.round(foodEaten * 10 * difficultyMult * mazeMult);
@@ -551,23 +531,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
      * Uses the actual repo API: startTracking() + finalizeGameData(score, length,
      * food, diff, maze).
      */
-
-    /*
-     * private void finalizeGameData() {
-     * try {
-     * Difficulty diff = Difficulty.valueOf(activeDifficulty.toUpperCase());
-     * MazeType maze = MazeType.valueOf(activeMaze.toUpperCase());
-     * 
-     * GameDataManager gdm = new GameDataManager(frame.getDb());
-     * gdm.startTracking();
-     * gdm.finalizeGameData(currentScore, snake.size(), foodEaten, diff, maze);
-     * } catch (Exception ex) {
-     * JOptionPane.showMessageDialog(this,
-     * "ERROR: game was unable to be saved.\n" + ex.getMessage(),
-     * "Save Error", JOptionPane.ERROR_MESSAGE);
-     * }
-     * }
-     */
     private void finalizeGameData(long actualDurationSeconds) {
         try {
             Difficulty diff = Difficulty.valueOf(activeDifficulty.toUpperCase());
@@ -687,18 +650,18 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
     /**
      * Inner canvas that draws the 20×20 grid.
-     * Matches GameEngine.GameBoard in the perfect reference exactly:
-     *   - Soft warm-white background (245, 248, 243)
-     *   - Subtle sage grid lines (210, 222, 207)
-     *   - Dark green border (160, 185, 155)
-     *   - Snake: green rounded rects (34, 197, 94)
-     *   - Food: red circle (239, 68, 68)
-     *   - Obstacles: dark slate squares (71, 85, 105)
-     *   - Game-over overlay: black 70%  with text
-     *   - Pause overlay: black 47% with "PAUSED"
+     * Matches GameEngine.GameBoard in the reference exactly:
+     * - Off-white background (245, 248, 243)
+     * - Sage grid lines (210, 222, 207)
+     * - Dark green border (160, 185, 155)
+     * - Snake: green rounded rects (34, 197, 94)
+     * - Food: red circle (239, 68, 68)
+     * - Obstacles: dark slate squares (71, 85, 105)
+     * - Game-over overlay: black 70% with text
+     * - Pause overlay: black 47% with "PAUSED"
      */
     private class Board extends JPanel {
-        private static final int OFF = 1;   // inner pixel offset
+        private static final int OFF = 1; // inner pixel offset
 
         Board() {
             int sz = BOARD_PX + OFF * 2;
@@ -709,11 +672,11 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            if (engine == null) return;
+            if (snake == null)
+                return;
 
             Graphics2D g2 = (Graphics2D) g;
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                                RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
             // Board background
             g2.setColor(new Color(245, 248, 243));
@@ -733,46 +696,47 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
             g2.setStroke(new java.awt.BasicStroke(1));
 
             // Obstacles — read from GameEngine static layout
-            // *** COORDINATE SWAP: engine returns {row, col}, Board draws {x=col, y=row} ***
-            if (engine.getActiveMaze() == MazeType.OBSTACLES) {
-                boolean[][] layout = GameEngine.getObstacleLayout();
-                g2.setColor(new Color(71, 85, 105));
-                for (int r = 0; r < GRID; r++)
-                    for (int c = 0; c < GRID; c++)
-                        if (layout[r][c])
-                            g2.fillRect(OFF + c * CELL + 1, OFF + r * CELL + 1,
-                                        CELL - 2, CELL - 2);
-            }
+            g2.setColor(new Color(71, 85, 105));
+            for (int[] o : obstacles)
+                g2.fillRect(OFF + o[0] * CELL + 1, OFF + o[1] * CELL + 1, CELL - 2, CELL - 2);
 
-            // Snake — SWAP: seg[0]=row→y, seg[1]=col→x
+            // Snake (green rounded rects)
             g2.setColor(new Color(34, 197, 94));
-            for (int[] seg : engine.getSnakeBody())
-                g2.fillRoundRect(OFF + seg[1] * CELL + 1, OFF + seg[0] * CELL + 1,
-                                CELL - 2, CELL - 2, 4, 4);
+            for (int[] s : snake)
+                g2.fillRoundRect(OFF + s[0] * CELL + 1, OFF + s[1] * CELL + 1,
+                        CELL - 2, CELL - 2, 4, 4);
 
-            // Food — SWAP: food[0]=row→y, food[1]=col→x
-            int[] fp = engine.getFoodPos();
-            if (fp != null) {
+            // Food (red circle)
+            if (food != null) {
                 g2.setColor(new Color(239, 68, 68));
-                g2.fillOval(OFF + fp[1] * CELL + 3, OFF + fp[0] * CELL + 3,
-                            CELL - 6, CELL - 6);
+                g2.fillOval(OFF + food[0] * CELL + 3, OFF + food[1] * CELL + 3,
+                        CELL - 6, CELL - 6);
             }
 
             // Game-over overlay
-            if (engine.isGameOver()) {
+            if (gameOver) {
                 g2.setColor(new Color(0, 0, 0, 180));
                 g2.fillRect(OFF, OFF, BOARD_PX, BOARD_PX);
                 g2.setColor(Color.WHITE);
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 26));
                 drawCentred(g2, "Game Over!", OFF + BOARD_PX / 2 - 30);
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 16));
-                drawCentred(g2, "Final Score: " + engine.getCurrentScore(),
-                            OFF + BOARD_PX / 2 + 4);
+                drawCentred(g2, "Final Score: " + currentScore, OFF + BOARD_PX / 2 + 4);
                 g2.setFont(new Font("Segoe UI", Font.PLAIN, 12));
                 drawCentred(g2, "R = Restart   M = Menu", OFF + BOARD_PX / 2 + 28);
             }
+            // Waiting for first key
+            else if (waitingForFirstKey && !gameOver && !isPaused) {
+                g2.setColor(new Color(0, 0, 0, 60));
+                g2.fillRect(OFF, OFF, BOARD_PX, BOARD_PX);
+                g2.setColor(Color.WHITE);
+                g2.setFont(new Font("Segoe UI", Font.BOLD, 22));
+                drawCentred(g2, "Press any arrow key", OFF + BOARD_PX / 2 - 15);
+                g2.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+                drawCentred(g2, "to start moving", OFF + BOARD_PX / 2 + 18);
+            }
             // Pause overlay
-            else if (engine.isPaused()) {
+            else if (isPaused) {
                 g2.setColor(new Color(0, 0, 0, 120));
                 g2.fillRect(OFF, OFF, BOARD_PX, BOARD_PX);
                 g2.setColor(Color.WHITE);
@@ -788,137 +752,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         }
     }
 
-    // ── Build helpers ─────────────────────────────────────────────────────────
-
-    private void buildGrid() {
-        JPanel gridPanel = new JPanel(new GridLayout(GRID_SIZE, GRID_SIZE, 0, 0));
-        gridPanel.setBackground(Color.BLACK);
-        gridPanel.setPreferredSize(new Dimension(500, 500));
-
-        for (int row = 0; row < GRID_SIZE; row++) {
-            for (int col = 0; col < GRID_SIZE; col++) {
-                SquarePanel cell = new SquarePanel(Color.WHITE);
-                grid[row][col] = cell;
-                gridPanel.add(cell);   // GridLayout fills left-to-right, top-to-bottom
-            }
-        }
-        add(gridPanel, BorderLayout.CENTER);
-    }
-
-    private void buildHUD() {
-        JPanel hud = new JPanel();
-        hud.setLayout(new BoxLayout(hud, BoxLayout.Y_AXIS));
-        hud.setBackground(new Color(30, 30, 30));
-        hud.setBorder(BorderFactory.createEmptyBorder(16, 12, 16, 12));
-        hud.setPreferredSize(new Dimension(190, 500));
-
-        lblPlayerName = hudLabel("Player: —");
-        lblDifficulty = hudLabel("Difficulty: —");
-        lblMazeType   = hudLabel("Maze: —");
-        lblScore      = hudLabel("Score: 0");
-        lblTime       = hudLabel("Time: 0:00");
-        lblLength     = hudLabel("Length: 3");
-
-        hud.add(Box.createVerticalStrut(8));
-        hud.add(boldHudLabel("SnakePlus"));
-        hud.add(Box.createVerticalStrut(18));
-        hud.add(lblPlayerName);
-        hud.add(Box.createVerticalStrut(6));
-        hud.add(lblDifficulty);
-        hud.add(Box.createVerticalStrut(6));
-        hud.add(lblMazeType);
-        hud.add(Box.createVerticalStrut(18));
-        hud.add(boldHudLabel("Score"));
-        hud.add(lblScore);
-        hud.add(Box.createVerticalStrut(6));
-        hud.add(boldHudLabel("Time"));
-        hud.add(lblTime);
-        hud.add(Box.createVerticalStrut(6));
-        hud.add(boldHudLabel("Length"));
-        hud.add(lblLength);
-        hud.add(Box.createVerticalGlue());
-        hud.add(hintLabel("P = Pause"));
-
-        add(hud, BorderLayout.EAST);
-    }
-
-    private void buildOverlays() {
-        // Game-over overlay — shown via glass pane on game over
-        gameOverOverlay = new JPanel();
-        gameOverOverlay.setLayout(new BoxLayout(gameOverOverlay, BoxLayout.Y_AXIS));
-        gameOverOverlay.setOpaque(false);
-        gameOverOverlay.setVisible(false);
-
-        JLabel goLabel = centredLabel("GAME OVER", 28, Font.BOLD, Color.RED);
-        lblGameOverScore = centredLabel("Score: 0", 22, Font.BOLD, Color.WHITE);
-
-        JButton btnPlayAgain = UiHelper.primaryBtn("Play Again", UiHelper.BTN_GREEN);
-        btnPlayAgain.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnPlayAgain.setMaximumSize(new Dimension(200, 40));
-        btnPlayAgain.addActionListener(e -> restartGame());
-
-        JButton btnMenu = UiHelper.primaryBtn("Main Menu", UiHelper.BTN_BLUE);
-        btnMenu.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnMenu.setMaximumSize(new Dimension(200, 40));
-        btnMenu.addActionListener(e -> {
-            hideGameOver();
-            frame.showCard("menu");
-        });
-
-        gameOverOverlay.add(Box.createVerticalGlue());
-        gameOverOverlay.add(goLabel);
-        gameOverOverlay.add(Box.createVerticalStrut(10));
-        gameOverOverlay.add(lblGameOverScore);
-        gameOverOverlay.add(Box.createVerticalStrut(20));
-        gameOverOverlay.add(btnPlayAgain);
-        gameOverOverlay.add(Box.createVerticalStrut(8));
-        gameOverOverlay.add(btnMenu);
-        gameOverOverlay.add(Box.createVerticalGlue());
-
-        // Pause overlay
-        pauseOverlay = new JPanel(new GridBagLayout());
-        pauseOverlay.setOpaque(false);
-        pauseOverlay.setVisible(false);
-        JLabel pauseLabel = new JLabel("PAUSED — Press P to resume");
-        pauseLabel.setFont(new Font("Arial", Font.BOLD, 16));
-        pauseLabel.setForeground(Color.WHITE);
-        pauseOverlay.add(pauseLabel);
-    }
-
-    // ── Label factories ───────────────────────────────────────────────────────
-
-    private JLabel hudLabel(String text) {
-        JLabel l = new JLabel(text);
-        l.setForeground(Color.LIGHT_GRAY);
-        l.setFont(new Font("Arial", Font.PLAIN, 13));
-        l.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return l;
-    }
-
-    private JLabel boldHudLabel(String text) {
-        JLabel l = new JLabel(text);
-        l.setForeground(Color.WHITE);
-        l.setFont(new Font("Arial", Font.BOLD, 13));
-        l.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return l;
-    }
-
-    private JLabel hintLabel(String text) {
-        JLabel l = new JLabel(text);
-        l.setForeground(new Color(100, 100, 100));
-        l.setFont(new Font("Arial", Font.ITALIC, 11));
-        l.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return l;
-    }
-
-    private JLabel centredLabel(String text, int size, int style, Color color) {
-        JLabel l = new JLabel(text, SwingConstants.CENTER);
-        l.setFont(new Font("Arial", style, size));
-        l.setForeground(color);
-        l.setAlignmentX(Component.CENTER_ALIGNMENT);
-        return l;
-    }
-
     // ── Entry point ───────────────────────────────────────────────────────────
 
     /**
@@ -926,6 +759,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
      * Reads difficulty + maze from MainMenuPanel, creates a fresh engine,
      * wires it up, and starts the session.
      */
+
     public void startGame() {
         // Stop any previous session
         if (this.engine != null && !this.engine.isGameOver()) {
@@ -942,7 +776,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         // Read settings from MainMenuPanel
         MainMenuPanel menu = frame.getMainMenuPanel();
         Difficulty diff = (menu != null) ? menu.getSelectedDifficulty() : Difficulty.NORMAL;
-        MazeType   maze = (menu != null) ? menu.getSelectedMaze()       : MazeType.EMPTY;
+        MazeType maze = (menu != null) ? menu.getSelectedMaze() : MazeType.EMPTY;
 
         // Build engine
         GameDataManager gdm = new GameDataManager(frame.getDb());
@@ -964,30 +798,25 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         engine.initSession();
     }
 
-    private void restartGame() {
-        hideGameOver();
-        requestFocusInWindow();
-        if (engine != null) engine.initSession();
-    }
-
     // ── GameEngine.GamePanelCallback ──────────────────────────────────────────
 
     @Override
     public void setCellColor(int row, int col, int colorIndex) {
         // Board reads from engine directly; just request repaint
-        if (board != null) board.repaint();
+        if (board != null)
+            board.repaint();
     }
 
     @Override
     public void updateHUD(int score, int elapsedSeconds, int snakeLen,
-                        Difficulty difficulty, MazeType mazeType) {
+            Difficulty difficulty, MazeType mazeType) {
         scoreLabel.setText("Score: " + score);
         lengthLabel.setText(String.valueOf(snakeLen));
         int m = elapsedSeconds / 60, s = elapsedSeconds % 60;
         timeLabel.setText(String.format("%d:%02d", m, s));
         if (difficulty != null)
             diffLabel.setText(difficulty.name().charAt(0)
-                + difficulty.name().substring(1).toLowerCase());
+                    + difficulty.name().substring(1).toLowerCase());
         if (mazeType != null)
             mazeLabel.setText(mazeType == MazeType.EMPTY ? "Empty" : "Obstacles");
         playerLabel.setText(SessionManager.getInstance().getCurrentUserName());
@@ -997,41 +826,52 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     public void onGameOver(int finalScore) {
         scoreLabel.setText("Score: " + finalScore);
         board.repaint();
-        // If you want the glass-pane overlay, call showGameOver() here too
     }
 
     // ── Overlay management ────────────────────────────────────────────────────
-
-    private void showGameOver() {
-        // Use the frame's glass pane for the semi-transparent overlay
-        JPanel glass = new JPanel(new GridBagLayout()) {
-            @Override protected void paintComponent(Graphics g) {
-                g.setColor(new Color(0, 0, 0, 160));
-                g.fillRect(0, 0, getWidth(), getHeight());
-            }
-        };
-        glass.setOpaque(false);
-        gameOverOverlay.setVisible(true);
-        glass.add(gameOverOverlay);
-        frame.setGlassPane(glass);
-        glass.setVisible(true);
-    }
-
     private void hideGameOver() {
         Component gp = frame.getGlassPane();
-        if (gp != null) gp.setVisible(false);
-        gameOverOverlay.setVisible(false);
+        if (gp != null)
+            gp.setVisible(false);
+        if (gameOverOverlay != null)
+            gameOverOverlay.setVisible(false);
     }
 
     // ── Getters for tests ─────────────────────────────────────────────────────
 
-    public SquarePanel[][] getGrid()          { return grid; }
-    public JLabel getLblScore()               { return lblScore; }
-    public JLabel getLblTime()                { return lblTime; }
-    public JLabel getLblLength()              { return lblLength; }
-    public JLabel getLblPlayerName()          { return lblPlayerName; }
-    public JLabel getLblDifficulty()          { return lblDifficulty; }
-    public JLabel getLblMazeType()            { return lblMazeType; }
-    public JPanel getGameOverOverlay()        { return gameOverOverlay; }
-    public JPanel getPauseOverlay()           { return pauseOverlay; }
+    public SquarePanel[][] getGrid() {
+        return grid;
+    }
+
+    public JLabel getLblScore() {
+        return lblScore;
+    }
+
+    public JLabel getLblTime() {
+        return lblTime;
+    }
+
+    public JLabel getLblLength() {
+        return lblLength;
+    }
+
+    public JLabel getLblPlayerName() {
+        return lblPlayerName;
+    }
+
+    public JLabel getLblDifficulty() {
+        return lblDifficulty;
+    }
+
+    public JLabel getLblMazeType() {
+        return lblMazeType;
+    }
+
+    public JPanel getGameOverOverlay() {
+        return gameOverOverlay;
+    }
+
+    public JPanel getPauseOverlay() {
+        return pauseOverlay;
+    }
 }

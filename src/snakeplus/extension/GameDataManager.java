@@ -59,7 +59,7 @@ public class GameDataManager {
     /**
      * Backwards-compatible finalization for methods that don't pass duration.
      * Uses tracking start time if available.
-     */ //TODO remove this method after updating GamePanel to pass duration
+     */ 
     public boolean finalizeGameData(int finalScore, int snakeLength, int foodConsumed,
                                  Difficulty difficulty, MazeType mazeType) {
         int durationSeconds = 0;

@@ -81,6 +81,7 @@ public class MainFrame extends JFrame {
             case "history"    -> historyPanel.refresh();
             case "admin"      -> adminPanel.refresh();
             case "game"       -> {
+                gamePanel.initSession();
                 gamePanel.requestGameFocus();  // NEW: Request focus after init
             }
         }

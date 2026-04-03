@@ -43,10 +43,7 @@ public abstract class User {
         int userID = db.getUserID(username);
         if (userID == -1) return false;
 
-        // Step 4: create correct subclass
-        User user = createFromRole(userID, username, "", role);
-
-        // Step 5: update session
+        // Step 4: update session
         SessionManager.getInstance().login(userID, username, role);
         return true;
     }
