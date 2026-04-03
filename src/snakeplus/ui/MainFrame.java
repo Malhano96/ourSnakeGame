@@ -80,7 +80,9 @@ public class MainFrame extends JFrame {
             case "maze"       -> mazePanel.refresh();
             case "history"    -> historyPanel.refresh();
             case "admin"      -> adminPanel.refresh();
-            case "game"       -> gamePanel.initSession();
+            case "game"       -> {gamePanel.initSession();
+                gamePanel.requestGameFocus();  // NEW: Request focus after init
+            }
         }
         cardLayout.show(cardPanel, name);
     }

@@ -24,35 +24,110 @@ class GameOverDataTest {
 
     @BeforeEach
     void setUp() {
-        // TODO: db = new DatabaseManager(":memory:");
-        // TODO: register + login user, store testUserID
+        
+        db = new DatabaseManager(":memory:");
+        //add salt to encode password
+        String salt = PasswordUtil.generateSalt();
+
+        testUserID = db.createUser("testUser",PasswordUtil.hash("testPassword", salt), salt, UserRole.PLAYER);
+
+        SessionManager.getInstance().login(testUserID,"testUser",UserRole.PLAYER);
+
     }
 
     @AfterEach
     void tearDown() {
-        // TODO: db.close(); SessionManager.getInstance().logout();
+        SessionManager.getInstance().logout();
+        db.close();
     }
+
+
+    //helper to move the snake, since length and foodCount are private and don't have setters
+    private void moveTo(GameEngine engine, int targetRow, int targetCol) {
+        int[] head = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
+
+        while (head[1] != targetCol) {
+            engine.setDirection(head[1] < targetCol ? Direction.RIGHT : Direction.LEFT);
+            engine.updateMovement();
+            head = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
+        }
+
+        while (head[0] != targetRow) {
+            engine.setDirection(head[0] < targetRow ? Direction.DOWN : Direction.UP);
+            engine.updateMovement();
+            head = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
+        }
+    }
+
 
     @Test
     @DisplayName("ITC-04: Game over saves correct record to DB")
-    @Disabled("Remove @Disabled once game over flow is implemented")
     void itc04_gameOverSaves() {
-        // TODO: set up GameEngine with HARD difficulty
-        // TODO: initSession, simulate food eating, trigger processGameOver()
-        // TODO: List<GameRecord> records = db.queryPlayerHistory(testUserID);
-        // TODO: assertEquals(1, records.size());
-        // TODO: verify score = (food * 10) * 2.0
-        fail("Not yet implemented");
+
+        GameDataManager gdm = new GameDataManager(db);
+        GameEngine engine = new GameEngine(gdm);
+
+        // set up GameEngine with HARD difficulty
+        engine.setDifficulty(Difficulty.HARD);
+        engine.setMap(MazeType.EMPTY);
+
+
+        engine.initSession();
+
+        // Simulate gameplay
+        int foodEaten = 3; ///simulate eating 3 food before dying
+
+        //move snake until 3 food are collected
+        for (int i = 0; i < foodEaten; i++) {
+            int[] food = engine.getFoodPos();
+            moveTo(engine, food[0], food[1]);
+        }
+
+        //end game
+        engine.processGameOver();
+
+        List<GameRecord> records = db.queryPlayerHistory(testUserID);
+
+        assertEquals(1, records.size());
+
+        GameRecord record = records.get(0);
+
+        //verify score
+        int expectedScore = (int)(foodEaten * 10 * Difficulty.HARD.getMultiplier());
+
+        assertEquals(expectedScore, record.getScore());
+        assertEquals(foodEaten, record.getFoodConsumed());
+        assertEquals(Difficulty.HARD, record.getDifficulty());
+        assertEquals(MazeType.EMPTY, record.getMazeType());
+        assertEquals(testUserID, record.getUserID());
+
     }
 
     @Test
     @DisplayName("ITC-04 boundary: score 0 still saved")
-    @Disabled("Remove @Disabled once game over flow is implemented")
     void itc04_zeroScore() {
-        // TODO: initSession, immediate processGameOver()
-        // TODO: List<GameRecord> records = db.queryPlayerHistory(testUserID);
-        // TODO: assertEquals(1, records.size());
-        // TODO: assertEquals(0, records.get(0).getScore());
-        fail("Not yet implemented");
+
+        GameDataManager gdm = new GameDataManager(db);
+        GameEngine engine = new GameEngine(gdm);
+
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+
+        engine.initSession();
+
+        //no move or food eating, end game as soon as it starts
+        engine.processGameOver();
+
+        List<GameRecord> records = db.queryPlayerHistory(testUserID);
+        
+        //check if a record was made
+        assertEquals(1, records.size());
+
+        GameRecord record = records.get(0);
+        
+        // verify score
+        assertEquals(0, record.getScore());
+        assertEquals(0, record.getFoodConsumed());
+
     }
 }
