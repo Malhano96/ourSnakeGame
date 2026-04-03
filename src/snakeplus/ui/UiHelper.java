@@ -54,6 +54,9 @@ public class UiHelper {
     public static final Color ERROR_RED   = new Color(239, 68,  68);
     public static final Color SUCCESS_GRN = new Color(22,  163, 74);
 
+    //DImensions
+    public static final int BTN_HEIGHT = 64;
+
     /********* UI factory helpers ****************/
 
     // Solid rounded primary button (custom color with hover effect)
@@ -101,10 +104,22 @@ public class UiHelper {
 
     // Centred label with Segoe UI Emoji font
     public static JLabel centred(String text, int size, int style, Color color) {
-        JLabel lbl = new JLabel(text, SwingConstants.CENTER);
+
+        JLabel lbl = new JLabel(text, SwingConstants.CENTER) {
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension d = super.getPreferredSize();
+            return d;
+            }
+        };
+
+        //JLabel lbl = new JLabel(text, SwingConstants.CENTER);
         lbl.setFont(new Font("Segoe UI Emoji", style, size));
         lbl.setForeground(color);
         lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        lbl.setBorder(new EmptyBorder(20, 0, 2, 0));//prevent top emojis clipping
+
         return lbl;
     }
 
@@ -124,26 +139,27 @@ public class UiHelper {
                     getWidth(), 0,
                     hov ? BTN_RIGHT.darker() : BTN_RIGHT));
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                
                 // Emoji (right side)
                 g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 20));
                 g2.setColor(Color.WHITE);
                 FontMetrics efm = g2.getFontMetrics();
-                g2.drawString(emoji,
-                    getWidth() - efm.stringWidth(emoji) - 16,
-                    getHeight() / 2 + efm.getAscent() / 2 - 2);
+                
+                g2.drawString(emoji, getWidth() - efm.stringWidth(emoji) - 16, (getHeight() + efm.getAscent() - efm.getDescent()) / 2 + 2);
+
                 // Label text (left side)
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 15));
                 g2.setColor(Color.WHITE);
                 FontMetrics fm = g2.getFontMetrics();
                 g2.drawString(label, 16, getHeight() / 2 + fm.getAscent() / 2 - 2);
             }
-            @Override public Dimension getPreferredSize() { return new Dimension(280, 48); }
+            @Override public Dimension getPreferredSize() { return new Dimension(280, BTN_HEIGHT); }
         };
         btn.setBorderPainted(false);
         btn.setContentAreaFilled(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, BTN_HEIGHT));
         return btn;
     }
 
@@ -153,12 +169,15 @@ public class UiHelper {
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         p.setBackground(Color.WHITE);
         p.setBorder(new EmptyBorder(12, 16, 8, 16));
-        JLabel t = new JLabel(titleText);
+        JLabel t = centred(titleText, 16, Font.BOLD, TEXT_DARK);
+        //JLabel t = new JLabel(titleText);
         t.setFont(new Font("Segoe UI Emoji", Font.BOLD, 16));
         t.setForeground(TEXT_DARK);
+        t.setBorder(new EmptyBorder(6, 0, 2, 0));//prevents clipping
         JLabel s = new JLabel(subtitle);
         s.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         s.setForeground(TEXT_GRAY);
+        s.setBorder(new EmptyBorder(2, 0, 4, 0));//clipping
         p.add(t); p.add(Box.createVerticalStrut(4));
         p.add(s); p.add(Box.createVerticalStrut(12));
         return p;
