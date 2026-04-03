@@ -78,8 +78,8 @@ class UiHelperTest {
         assertFalse(btn.isContentAreaFilled());
         assertEquals(Cursor.HAND_CURSOR, btn.getCursor().getType());
         assertEquals(Component.CENTER_ALIGNMENT, btn.getAlignmentX());
-        assertEquals(new Dimension(280, 48), btn.getPreferredSize());
-        assertEquals(new Dimension(Integer.MAX_VALUE, 48), btn.getMaximumSize());
+        assertEquals(new Dimension(280, 64), btn.getPreferredSize());
+        assertEquals(new Dimension(Integer.MAX_VALUE, 64), btn.getMaximumSize());
     }
 
     @Test
