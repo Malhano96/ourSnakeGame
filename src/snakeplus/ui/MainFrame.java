@@ -81,8 +81,7 @@ public class MainFrame extends JFrame {
             case "history"    -> historyPanel.refresh();
             case "admin"      -> adminPanel.refresh();
             case "game"       -> {
-                gamePanel.startGame();
-                gamePanel.requestGameFocus();
+                gamePanel.requestGameFocus();  // NEW: Request focus after init
             }
         }
         cardLayout.show(cardPanel, name);
@@ -294,7 +293,7 @@ public class MainFrame extends JFrame {
         btn.setContentAreaFilled(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, iHelper.BTN_HEIGHT));
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, UiHelper.BTN_HEIGHT));
         return btn;
     }
 
