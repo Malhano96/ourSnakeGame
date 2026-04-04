@@ -105,7 +105,7 @@ public class UiHelper {
                     bg = BG_LIGHT_BLUE;
                     fg = BLUE;
                     break;
-                case "random":
+                case "obstacles":
                     txt = "OBSTACLES";
                     bg = BG_LIGHT_PURPLE;
                     fg = PURPLE;

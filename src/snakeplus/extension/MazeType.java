@@ -4,7 +4,7 @@ package snakeplus.extension;
 /*public enum MazeType {
     EMPTY(0),
     CROSS(1);
-    RANDOM(2),       // static cross layout (tested)
+    OBSTACLES(2),       // static cross layout (tested)
 
     private final int id;
 
@@ -23,7 +23,7 @@ package snakeplus.extension;
 public enum MazeType {
     EMPTY(0, 1.0),       // No multiplier for empty maze
     CROSS(1, 2.0),      // 2x multiplier for obstacle maze (medium)
-    RANDOM(2, 3.0);       // 3x multiplier for random maze (hard)
+    OBSTACLES(2, 3.0);       // 3x multiplier for random maze (hard)
 
     private final int id;
     private final double multiplier;

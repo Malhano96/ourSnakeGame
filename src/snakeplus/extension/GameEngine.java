@@ -177,8 +177,8 @@ public class GameEngine {
 
         // Obstacles — depends on maze type
         // (CROSS uses static layout via isObstacleCell)
-        // (RANDOM generates positions — store in a List<int[]>)
-        if (activeMaze == MazeType.RANDOM) {
+        // (OBSTACLES generates positions — store in a List<int[]>)
+        if (activeMaze == MazeType.OBSTACLES) {
             generateRandomObstacles();
         }
 
@@ -435,7 +435,7 @@ public class GameEngine {
         if (activeMaze == MazeType.CROSS) {
             return CROSS_LAYOUT[row][col];
         }
-        if (activeMaze == MazeType.RANDOM) {
+        if (activeMaze == MazeType.OBSTACLES) {
             return RANDOM_LAYOUT[row][col];
         }
         return false;
@@ -521,7 +521,7 @@ public class GameEngine {
         for (int r = 0; r < GRID_SIZE; r++)
             for (int c = 0; c < GRID_SIZE; c++)
                 panelCallback.setCellColor(r, c, COLOR_EMPTY);
-        if (activeMaze == MazeType.RANDOM || activeMaze == MazeType.CROSS)
+        if (activeMaze == MazeType.OBSTACLES || activeMaze == MazeType.CROSS)
             for (int r = 0; r < GRID_SIZE; r++)
                 for (int c = 0; c < GRID_SIZE; c++)
                     if (CROSS_LAYOUT[r][c])
