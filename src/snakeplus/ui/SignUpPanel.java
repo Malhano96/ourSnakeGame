@@ -72,7 +72,7 @@ private void buildUI() {
         removeAll();
 
         JPanel card = UiHelper.makeCard();
-        card.setPreferredSize(new Dimension(360, 520));  // Slightly increased height
+        card.setPreferredSize(new Dimension(360, 600));  // Increased height for better spacing
 
         // Logo row
         JLabel icon  = UiHelper.centred("\uD83D\uDC0D", 30, Font.PLAIN,  UiHelper.BTN_GREEN);
@@ -138,6 +138,7 @@ private void buildUI() {
 
         // Back to Login link
         JButton loginLnk = UiHelper.linkBtn("Already have an account? Login");
+        loginLnk.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         loginLnk.addActionListener(e -> {
             reset();
             frame.showCard("login");

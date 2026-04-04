@@ -118,6 +118,7 @@ public class HistoryPanel extends JPanel {
         JLabel histIcon = new JLabel("\uD83D\uDCCA", SwingConstants.CENTER);
         histIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 28));
         histIcon.setAlignmentX(Component.CENTER_ALIGNMENT);
+        histIcon.setBorder(new javax.swing.border.EmptyBorder(12, 0, 0, 0)); // Extra top padding for large emoji
 
         JLabel title = UiHelper.centred("Game History", 24, Font.BOLD, new Color(30, 41, 59));
 
