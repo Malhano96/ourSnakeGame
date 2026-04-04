@@ -202,7 +202,7 @@ public class MainFrame extends JFrame {
 
         private void build() {
             removeAll(); btns.clear();
-            JPanel card = makeCard(360, 400);
+            JPanel card = makeCard(360, 480);
 
             card.add(centredLbl("\uD83E\uDDE9", 28, Font.PLAIN, new Color(99, 102, 241)));
             card.add(Box.createVerticalStrut(2));
