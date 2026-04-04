@@ -142,7 +142,6 @@ public class UiHelper {
             }
         };
 
-        //JLabel lbl = new JLabel(text, SwingConstants.CENTER);
         lbl.setFont(new Font("Segoe UI Emoji", style, size));
         lbl.setForeground(color);
         lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -375,7 +374,6 @@ public class UiHelper {
         p.setBackground(Color.WHITE);
         p.setBorder(new EmptyBorder(12, 16, 8, 16));
         JLabel t = centred(titleText, 16, Font.BOLD, TEXT_DARK);
-        // JLabel t = new JLabel(titleText);
         t.setFont(new Font("Segoe UI Emoji", Font.BOLD, 16));
         t.setForeground(TEXT_DARK);
         t.setBorder(new EmptyBorder(6, 0, 2, 0));// prevents clipping

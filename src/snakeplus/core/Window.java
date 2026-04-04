@@ -1,8 +1,6 @@
 package snakeplus.core;
 
 import java.awt.GridLayout;
-//import java.awt.event.KeyListener;
-import snakeplus.core.KeyboardListenerNew;
 import java.util.ArrayList;
 
 import javax.swing.JFrame;
@@ -51,15 +49,5 @@ class Window extends JFrame{
 		ThreadsController c = new ThreadsController(position);
 		//Let's start the game now..
 		c.start();
-
-		// Links the window to the keyboardlistenner.
-		//this.addKeyListener((KeyboardListenerNew) new KeyboardListenerNew());
-
-		//To do : handle multiplayers .. The above works, test it and see what happens
-		
-		//Tuple position2 = new Tuple(13,13);
-		//ControlleurThreads c2 = new ControlleurThreads(position2);
-		//c2.start();
-		
 	}
 }

@@ -19,7 +19,6 @@ public class GameDataManager {
     private long startTimeMillis;
     private List<Direction> moveList;
     private LocalDateTime timestampStart;
-    //private LocalDateTime timestampEnd;
 
 
     public GameDataManager(DatabaseManager db) { // db constructor

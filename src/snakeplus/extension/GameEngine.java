@@ -1,20 +1,11 @@
 package snakeplus.extension;
 
-//import javax.swing.SwingUtilities;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 import javax.swing.Timer;
-//import java.awt.event.KeyEvent;
-//import java.util.ArrayList;
-//import java.util.LinkedList;
-//import java.util.List;
-//import java.util.Random;
-//import javax.swing.Timer;
-
-//import snakeplus.extension.*;
 
 /**
  * Core gameplay logic — refactored from core/ThreadsController.
