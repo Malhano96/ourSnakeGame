@@ -86,6 +86,7 @@ public class LoginPanel extends JPanel {
         loginBtn.addActionListener(e -> handleLogin());
 
         JButton signupLnk = UiHelper.linkBtn("Don't have an account? Sign Up");
+        signupLnk.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         signupLnk.addActionListener(e -> frame.showCard("signup"));
 
         // Assemble
