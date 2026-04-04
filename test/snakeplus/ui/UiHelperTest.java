@@ -115,7 +115,7 @@ class UiHelperTest {
         assertEquals("Click me", btn.getText());
         assertFalse(btn.isBorderPainted());
         assertFalse(btn.isContentAreaFilled());
-        assertEquals(UiHelper.INDIGO_LINK, btn.getForeground());
+        assertEquals(UiHelper.BLUE_LINK, btn.getForeground());
         assertEquals(new Font("Segoe UI", Font.PLAIN, 13), btn.getFont());
         assertEquals(Cursor.HAND_CURSOR, btn.getCursor().getType());
         assertEquals(Component.CENTER_ALIGNMENT, btn.getAlignmentX());
@@ -185,8 +185,8 @@ class UiHelperTest {
         JButton btn = UiHelper.orderBtn("Sort ↑");
 
         assertEquals("Sort ↑", btn.getText());
-        assertEquals(new Color(229, 231, 235), btn.getBackground());
-        assertEquals(new Color(55, 65, 81), btn.getForeground());
+        assertEquals(UiHelper.BG_LIGHT_GRAY, btn.getBackground());
+        assertEquals(UiHelper.GRAY, btn.getForeground());
         assertEquals(new Font("Segoe UI", Font.BOLD, 13), btn.getFont());
         assertFalse(btn.isFocusPainted());
         assertFalse(btn.isBorderPainted());

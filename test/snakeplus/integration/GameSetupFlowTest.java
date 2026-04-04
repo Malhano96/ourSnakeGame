@@ -38,7 +38,7 @@ class GameSetupFlowTest {
     }
 
     @Test
-    @DisplayName("ITC-03: HARD + OBSTACLES propagates to GameEngine")
+    @DisplayName("ITC-03: HARD + RANDOM propagates to GameEngine")
     void itc03_configPropagates() {
         // Arrange
         db = new DatabaseManager(":memory:");
@@ -48,7 +48,7 @@ class GameSetupFlowTest {
 
         player = new Player(uid, "player1", "hash");
         player.selectDifficulty(Difficulty.HARD);
-        player.selectMazeType(MazeType.OBSTACLES);
+        player.selectMazeType(MazeType.RANDOM);
 
         // Act
         GameEngine engine = player.startGame(db);
@@ -56,9 +56,9 @@ class GameSetupFlowTest {
         // Assert
         assertNotNull(engine);
         assertEquals(Difficulty.HARD, player.getActiveDifficulty());
-        assertEquals(MazeType.OBSTACLES, player.getActiveMaze());
+        assertEquals(MazeType.RANDOM, player.getActiveMaze());
         assertEquals(Difficulty.HARD, engine.getActiveDifficulty());
-        assertEquals(MazeType.OBSTACLES, engine.getActiveMaze());
+        assertEquals(MazeType.RANDOM, engine.getActiveMaze());
         assertFalse(engine.isGameOver(), "Game should not be over after initSession");
     }
 

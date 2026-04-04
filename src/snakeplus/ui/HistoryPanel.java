@@ -100,14 +100,14 @@ public class HistoryPanel extends JPanel {
 
         // Outer background panel — indigo-50 tint (perfect: 238,242,255)
         JPanel outer = new JPanel(new BorderLayout());
-        outer.setBackground(new Color(238, 242, 255));
+        outer.setBackground(UiHelper.BG_LIGHTER_BLUE);
         outer.setBorder(new EmptyBorder(20, 30, 20, 30));
 
         // White card
         JPanel card = new JPanel(new BorderLayout(0, 12));
         card.setBackground(Color.WHITE);
         card.setBorder(new CompoundBorder(
-            new LineBorder(new Color(226, 232, 240), 1, true),
+            new LineBorder(UiHelper.BG_LIGHT_BLUE, 1, true),
             new EmptyBorder(20, 20, 20, 20)));
 
         // ── Title block ───────────────────────────────────────────────────────
@@ -120,7 +120,7 @@ public class HistoryPanel extends JPanel {
         histIcon.setAlignmentX(Component.CENTER_ALIGNMENT);
         histIcon.setBorder(new javax.swing.border.EmptyBorder(12, 0, 0, 0)); // Extra top padding for large emoji
 
-        JLabel title = UiHelper.centred("Game History", 24, Font.BOLD, new Color(30, 41, 59));
+        JLabel title = UiHelper.centred("Game History", 24, Font.BOLD, UiHelper.TEXT_DARK);
 
         String uname = SessionManager.getInstance().getCurrentUserName();
         if (uname == null) uname = "";
@@ -143,11 +143,10 @@ public class HistoryPanel extends JPanel {
                       : "Search by date, score, difficulty, or maze type...");
 
         diffCb   = UiHelper.styledCb(new String[]{"All Difficulties", "EASY", "NORMAL", "HARD"});
-        mazeCb   = UiHelper.styledCb(new String[]{"All Mazes", "EMPTY", "OBSTACLES"});
+        mazeCb   = UiHelper.styledCb(new String[]{"All Mazes", "EMPTY", "CROSS", "RANDOM"});
         sortCb   = UiHelper.styledCb(new String[]{"Sort by Date", "Sort by Score",
                                                     "Sort by Time", "Sort by Length"});
         orderBtn = new JButton("\u2193 Descending");
-        UiHelper.styleOrderBtn(orderBtn);
         orderBtn.addActionListener(e -> {
             sortAsc = !sortAsc;
             orderBtn.setText(sortAsc ? "\u2191 Ascending" : "\u2193 Descending");
@@ -211,13 +210,15 @@ public class HistoryPanel extends JPanel {
         model = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
-
-        JTable table = adminMode
-            ? buildAdminTable(model)
-            : UiHelper.buildTable(model);
+        JTable table;
+        if (adminMode) {
+            table = UiHelper.buildAdminTable(model);
+        } else {
+            table = UiHelper.buildTable(model);
+        }
 
         tableScroll = new JScrollPane(table);
-        tableScroll.setBorder(new LineBorder(new Color(226, 232, 240), 1));
+        tableScroll.setBorder(new LineBorder(UiHelper.BG_LIGHT_BLUE, 1));
 
         emptyLbl = new JLabel("No game history found.", SwingConstants.CENTER);
         emptyLbl.setFont(new Font("Segoe UI", Font.ITALIC, 14));
@@ -347,11 +348,11 @@ public class HistoryPanel extends JPanel {
         for (GameRecord r : f) {
             String date = r.getTimestampStart() != null
                 ? r.getTimestampStart().format(DATE_FMT) : "";
-            String time = formatTime(r.getDuration());
+            String time = UiHelper.formatTime(r.getDuration());
             String diff = r.getDifficulty() != null
-                ? cap(r.getDifficulty().name()) : "";
+                ? UiHelper.cap(r.getDifficulty().name()) : "";
             String maze = r.getMazeType() != null
-                ? cap(r.getMazeType().name()) : "";
+                ? UiHelper.cap(r.getMazeType().name()) : "";
 
             if (adminMode) {
                 String uname = frame.getDb().getUsernameByID(r.getUserID());
@@ -379,37 +380,5 @@ public class HistoryPanel extends JPanel {
         }
         if (tableScroll != null)
             tableScroll.setVisible(!f.isEmpty());
-    }
-
-    // ── helpers ───────────────────────────────────────────────────────────────
-
-    /** "EASY" → "Easy" */
-    private static String cap(String s) {
-        if (s == null || s.isEmpty()) return s;
-        return s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase();
-    }
-
-    /** Seconds → "M:SS" */
-    static String formatTime(int sec) {
-        return sec / 60 + ":" + String.format("%02d", sec % 60);
-    }
-
-    /**
-     * Builds the admin-specific JTable — identical to UiHelper.buildAdminTable()
-     * but with the Player column rendered in purple with a 👤 prefix.
-     */
-    private JTable buildAdminTable(DefaultTableModel mdl) {
-        JTable t = UiHelper.buildAdminTable(mdl);
-        // Player column (index 0) — purple text with person icon
-        t.getColumnModel().getColumn(0).setCellRenderer((tbl, val, sel, foc, row, col) -> {
-            JLabel lbl = new JLabel("\uD83D\uDC64 " + val);
-            lbl.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 12));
-            lbl.setForeground(new Color(126, 34, 206));
-            lbl.setBorder(new EmptyBorder(2, 6, 2, 6));
-            lbl.setOpaque(true);
-            lbl.setBackground(sel ? new Color(245, 243, 255) : Color.WHITE);
-            return lbl;
-        });
-        return t;
     }
 }

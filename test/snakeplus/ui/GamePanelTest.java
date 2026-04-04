@@ -3,7 +3,6 @@ package snakeplus.ui;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 import snakeplus.extension.*;
-import javax.swing.*;
 import java.awt.*;
 
 /**
@@ -26,6 +25,7 @@ class GamePanelTest {
 
     private MainFrame frame;
     private GamePanel panel;
+    private GameEngine engine;  
 
     @BeforeEach
     void setUp() {
@@ -55,14 +55,14 @@ class GamePanelTest {
     @Test
     @DisplayName("GamePanel contains a HUD side panel (EAST)")
     void hasHUDPanel() {
-        panel.initSession();
+        engine.initSession();
         assertTrue(panel.getComponentCount() > 0);
     }
 
     @Test
     @DisplayName("GamePanel contains a grid area (CENTER)")
     void hasGridArea() {
-        panel.initSession();
+        engine.initSession();
         // The board/grid should be a JPanel in BorderLayout.CENTER
         assertNotNull(TestUtil.findComponent(panel, javax.swing.JPanel.class),
             "GamePanel should contain a grid panel");
@@ -71,7 +71,7 @@ class GamePanelTest {
     @Test
     @DisplayName("GamePanel contains HUD labels after initSession")
     void hasHUDLabels() {
-        panel.initSession();
+        engine.initSession();
         // HUD should have at least one JLabel showing score/time/etc.
         assertNotNull(TestUtil.findComponent(panel, javax.swing.JLabel.class),
             "GamePanel should contain HUD labels");
@@ -80,21 +80,21 @@ class GamePanelTest {
     @Test
     @DisplayName("HUD shows correct initial state after initSession")
     void hudInitialState() {
-        panel.initSession();
+        engine.initSession();
         assertTrue(panel.getComponentCount() > 0);
     }
 
     @Test
     @DisplayName("Game over overlay is reachable")
     void gameOverOverlay() {
-        panel.initSession();
+        engine.initSession();
         assertTrue(panel.getComponentCount() > 0);
     }
 
     @Test
     @DisplayName("Pause overlay is ready after initSession")
     void pauseOverlay() {
-        panel.initSession();
+        engine.initSession();
         assertTrue(panel.getComponentCount() > 0);
     }
 }

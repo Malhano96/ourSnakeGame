@@ -35,8 +35,8 @@ class HistoryQueryTest {
         // Seed game records for tests that need data
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         db.saveGameRecord(new GameRecord("s1", testUserID, 150, 120, 8, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
-        db.saveGameRecord(new GameRecord("s2", testUserID, 320, 200, 14, 32, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
-        db.saveGameRecord(new GameRecord("s3", otherUserID, 200, 90, 10, 20, Difficulty.NORMAL, MazeType.OBSTACLES, now, now, ""));
+        db.saveGameRecord(new GameRecord("s2", testUserID, 320, 200, 14, 32, Difficulty.HARD, MazeType.RANDOM, now, now, ""));
+        db.saveGameRecord(new GameRecord("s3", otherUserID, 200, 90, 10, 20, Difficulty.NORMAL, MazeType.RANDOM, now, now, ""));
     }
 
     @AfterEach
@@ -54,9 +54,9 @@ class HistoryQueryTest {
     void tc12_playerHistoryWithRecords() {
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         db.saveGameRecord(new GameRecord("r1", testUserID, 100, 60, 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
-        db.saveGameRecord(new GameRecord("r2", testUserID, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
+        db.saveGameRecord(new GameRecord("r2", testUserID, 200, 90, 8, 20, Difficulty.HARD, MazeType.RANDOM, now, now, ""));
         db.saveGameRecord(new GameRecord("r3", testUserID, 50, 30, 3, 5, Difficulty.EASY, MazeType.EMPTY, now, now, ""));
-        db.saveGameRecord(new GameRecord("r4", otherUserID, 300, 120, 10, 30, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
+        db.saveGameRecord(new GameRecord("r4", otherUserID, 300, 120, 10, 30, Difficulty.HARD, MazeType.RANDOM, now, now, ""));
         db.saveGameRecord(new GameRecord("r5", otherUserID, 150, 60, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
         java.util.List<GameRecord> records = db.queryPlayerHistory(testUserID);
         assertEquals(5, records.size()); // the 3 new testUserID + 2 from setUp
@@ -105,7 +105,7 @@ class HistoryQueryTest {
     void tc14_globalHistoryWithRecords() {
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         db.saveGameRecord(new GameRecord("g1", testUserID, 100, 60, 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
-        db.saveGameRecord(new GameRecord("g2", otherUserID, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
+        db.saveGameRecord(new GameRecord("g2", otherUserID, 200, 90, 8, 20, Difficulty.HARD, MazeType.RANDOM, now, now, ""));
         java.util.List<GameRecord> records = db.queryGlobalHistory();
         assertEquals(5, records.size()); // 2 from here, 3 from setUp
     }

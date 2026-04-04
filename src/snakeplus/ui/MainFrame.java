@@ -13,7 +13,8 @@ import snakeplus.extension.MazeType;
 
 /**
  * Application entry point / CardLayout host.
- * Cards: "login", "signup", "menu", "difficulty", "maze", "game", "history", "admin"
+ * Cards: "login", "signup", "menu", "difficulty", "maze", "game", "history",
+ * "admin"
  *
  * Cards: "login", "signup", "menu", "game", "history", "admin"
  *
@@ -27,45 +28,48 @@ import snakeplus.extension.MazeType;
  */
 public class MainFrame extends JFrame {
 
-    private final CardLayout      cardLayout;
-    private final JPanel          cardPanel;
+    private final CardLayout cardLayout;
+    private final JPanel cardPanel;
 
-    private final LoginPanel      loginPanel;
-    private final SignUpPanel     signUpPanel;
-    private final MainMenuPanel   mainMenuPanel;
+    private final LoginPanel loginPanel;
+    private final SignUpPanel signUpPanel;
+    private final MainMenuPanel mainMenuPanel;
     private final DifficultyPanel difficultyPanel;
-    private final MazePanel       mazePanel;
-    private final GamePanel       gamePanel;
-    private final HistoryPanel    historyPanel;
-    private final AdminPanel      adminPanel;
+    private final MazePanel mazePanel;
+    private final GamePanel gamePanel;
+    private final HistoryPanel historyPanel;
+    private final AdminPanel adminPanel;
 
     private final DatabaseManager db;
-    public DatabaseManager getDb() { return db; }
+
+    public DatabaseManager getDb() {
+        return db;
+    }
 
     public MainFrame() {
         new java.io.File("snakeplus_data").mkdirs();
         this.db = new DatabaseManager("snakeplus_data/snakeplus.db");
 
         cardLayout = new CardLayout();
-        cardPanel  = new JPanel(cardLayout);
+        cardPanel = new JPanel(cardLayout);
 
-        loginPanel      = new LoginPanel(this);
-        signUpPanel     = new SignUpPanel(this);
-        mainMenuPanel   = new MainMenuPanel(this);
+        loginPanel = new LoginPanel(this);
+        signUpPanel = new SignUpPanel(this);
+        mainMenuPanel = new MainMenuPanel(this);
         difficultyPanel = new DifficultyPanel();
-        mazePanel       = new MazePanel();
-        gamePanel       = new GamePanel(this);
-        historyPanel    = new HistoryPanel(this, false);
-        adminPanel      = new AdminPanel(this);
+        mazePanel = new MazePanel();
+        gamePanel = new GamePanel(this);
+        historyPanel = new HistoryPanel(this, false);
+        adminPanel = new AdminPanel(this);
 
-        cardPanel.add(loginPanel,      "login");
-        cardPanel.add(signUpPanel,     "signup");
-        cardPanel.add(mainMenuPanel,   "menu");
+        cardPanel.add(loginPanel, "login");
+        cardPanel.add(signUpPanel, "signup");
+        cardPanel.add(mainMenuPanel, "menu");
         cardPanel.add(difficultyPanel, "difficulty");
-        cardPanel.add(mazePanel,       "maze");
-        cardPanel.add(gamePanel,       "game");
-        cardPanel.add(historyPanel,    "history");
-        cardPanel.add(adminPanel,      "admin");
+        cardPanel.add(mazePanel, "maze");
+        cardPanel.add(gamePanel, "game");
+        cardPanel.add(historyPanel, "history");
+        cardPanel.add(adminPanel, "admin");
 
         setContentPane(cardPanel);
         cardLayout.show(cardPanel, "login");
@@ -73,41 +77,46 @@ public class MainFrame extends JFrame {
 
     public void showCard(String name) {
         switch (name) {
-            case "login"      -> loginPanel.reset();
-            case "signup"     -> signUpPanel.reset();
-            case "menu"       -> mainMenuPanel.refresh();
+            case "login" -> loginPanel.reset();
+            case "signup" -> signUpPanel.reset();
+            case "menu" -> mainMenuPanel.refresh();
             case "difficulty" -> difficultyPanel.refresh();
-            case "maze"       -> mazePanel.refresh();
-            case "history"    -> historyPanel.refresh();
-            case "admin"      -> adminPanel.refresh();
-            case "game"       -> {
-                gamePanel.initSession();
-                gamePanel.requestGameFocus();  // NEW: Request focus after init
+            case "maze" -> mazePanel.refresh();
+            case "history" -> historyPanel.refresh();
+            case "admin" -> adminPanel.refresh();
+            case "game" -> {
+                gamePanel.startGame();
+                gamePanel.requestGameFocus();
             }
         }
         cardLayout.show(cardPanel, name);
     }
 
-    public MainMenuPanel getMainMenuPanel() { return mainMenuPanel; }
+    public MainMenuPanel getMainMenuPanel() {
+        return mainMenuPanel;
+    }
 
     // =========================================================================
-    //  DIFFICULTY PANEL — inner class, matches DifficultyScreen in perfect ref
-    //  Gradient: amber (251,191,36) → red (239,68,68)
-    //  Card: 360×420, ⚡ icon, Easy/Medium/Hard buttons, Back+Save
+    // DIFFICULTY PANEL — inner class, matches DifficultyScreen in perfect ref
+    // Gradient: amber (251,191,36) → red (239,68,68)
+    // Card: 360×420, ⚡ icon, Easy/Medium/Hard buttons, Back+Save
     // =========================================================================
     private class DifficultyPanel extends JPanel {
 
-        private static final Color GRAD_A  = new Color(251, 191,  36);
-        private static final Color GRAD_B  = new Color(239,  68,  68);
-        private static final Color SEL_C   = new Color( 34, 197,  94);  // green when selected
-        private static final Color UNSEL_C = new Color(248, 250, 252);  // light bg when unselected
+        private static final Color GRAD_A = new Color(251, 191, 36);
+        private static final Color GRAD_B = new Color(239, 68, 68);
+        private static final Color SEL_C = new Color(34, 197, 94); // green when selected
+        private static final Color UNSEL_C = new Color(248, 250, 252); // light bg when unselected
 
         private Difficulty selected = Difficulty.NORMAL;
         private final Map<Difficulty, JButton> btns = new LinkedHashMap<>();
 
-        DifficultyPanel() { setLayout(new GridBagLayout()); }
+        DifficultyPanel() {
+            setLayout(new GridBagLayout());
+        }
 
-        @Override protected void paintComponent(Graphics g) {
+        @Override
+        protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g;
             g2.setPaint(new GradientPaint(0, 0, GRAD_A, getWidth(), getHeight(), GRAD_B));
             g2.fillRect(0, 0, getWidth(), getHeight());
@@ -122,57 +131,65 @@ public class MainFrame extends JFrame {
             removeAll(); btns.clear();
             JPanel card = makeCard(360, 480);
 
-            card.add(Box.createVerticalStrut(2));//--------------------
-            card.add(centredLbl("\u26A1",              28, Font.PLAIN, new Color(234, 179, 8)));
+            card.add(Box.createVerticalStrut(2));// --------------------
+            card.add(centredLbl("\u26A1", 28, Font.PLAIN, new Color(234, 179, 8)));
             card.add(Box.createVerticalStrut(2));
-            card.add(centredLbl("Game Difficulty",     24, Font.BOLD,  new Color(30, 41, 59)));
+            card.add(centredLbl("Game Difficulty", 24, Font.BOLD, new Color(30, 41, 59)));
             card.add(Box.createVerticalStrut(4));
             card.add(centredLbl("Choose your challenge level", 13, Font.PLAIN, UiHelper.TEXT_GRAY));
             card.add(Box.createVerticalStrut(22));
 
             Object[][] opts = {
-                { Difficulty.EASY,   "Easy",   "\uD83D\uDC22", "Slow pace"   },
-                { Difficulty.NORMAL, "Medium", "\uD83D\uDC07", "Normal pace" },
-                { Difficulty.HARD,   "Hard",   "\uD83D\uDE80", "Fast pace"   },
+                    { Difficulty.EASY, "Easy", "\uD83D\uDC22", "Slow pace" },
+                    { Difficulty.NORMAL, "Medium", "\uD83D\uDC07", "Normal pace" },
+                    { Difficulty.HARD, "Hard", "\uD83D\uDE80", "Fast pace" },
             };
             for (Object[] o : opts) {
-                Difficulty d   = (Difficulty) o[0];
-                JButton    btn = optionBtn((String)o[1], (String)o[2], (String)o[3],
-                                           d == selected, SEL_C, UNSEL_C);
+                Difficulty d = (Difficulty) o[0];
+                JButton btn = optionBtn((String) o[1], (String) o[2], (String) o[3],
+                        d == selected, SEL_C, UNSEL_C);
                 btns.put(d, btn);
                 btn.addActionListener(e -> {
                     selected = d;
                     btns.forEach((k, b) -> repaintOption(b, k == selected, SEL_C, UNSEL_C));
                 });
-                card.add(btn); card.add(Box.createVerticalStrut(10));
+                card.add(btn);
+                card.add(Box.createVerticalStrut(10));
             }
             card.add(Box.createVerticalStrut(10));
             card.add(backSave(
-                ()  -> showCard("menu"),
-                ()  -> { mainMenuPanel.setSelectedDifficulty(selected); showCard("menu"); }
-            ));
-            add(card); revalidate(); repaint();
+                    () -> showCard("menu"),
+                    () -> {
+                        mainMenuPanel.setSelectedDifficulty(selected);
+                        showCard("menu");
+                    }));
+            add(card);
+            revalidate();
+            repaint();
         }
     }
 
     // =========================================================================
-    //  MAZE PANEL — inner class, matches MazeScreen in perfect ref
-    //  Gradient: blue (96,165,250) → purple (168,85,247)
-    //  Card: 360×340, 🧩 icon, Empty/Obstacles buttons, Back+Save
+    // MAZE PANEL — inner class, matches MazeScreen in perfect ref
+    // Gradient: blue (96,165,250) → purple (168,85,247)
+    // Card: 360×340, 🧩 icon, Empty/Obstacles buttons, Back+Save
     // =========================================================================
     private class MazePanel extends JPanel {
 
-        private static final Color GRAD_A  = new Color( 96, 165, 250);
-        private static final Color GRAD_B  = new Color(168,  85, 247);
-        private static final Color SEL_C   = new Color( 99, 102, 241);  // indigo when selected
+        private static final Color GRAD_A = new Color(96, 165, 250);
+        private static final Color GRAD_B = new Color(168, 85, 247);
+        private static final Color SEL_C = new Color(99, 102, 241); // indigo when selected
         private static final Color UNSEL_C = new Color(248, 250, 252);
 
         private MazeType selected = MazeType.EMPTY;
         private final Map<MazeType, JButton> btns = new LinkedHashMap<>();
 
-        MazePanel() { setLayout(new GridBagLayout()); }
+        MazePanel() {
+            setLayout(new GridBagLayout());
+        }
 
-        @Override protected void paintComponent(Graphics g) {
+        @Override
+        protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g;
             g2.setPaint(new GradientPaint(0, 0, GRAD_A, getWidth(), getHeight(), GRAD_B));
             g2.fillRect(0, 0, getWidth(), getHeight());
@@ -187,41 +204,47 @@ public class MainFrame extends JFrame {
             removeAll(); btns.clear();
             JPanel card = makeCard(360, 400);
 
-            card.add(centredLbl("\uD83E\uDDE9",        28, Font.PLAIN, new Color(99, 102, 241)));
+            card.add(centredLbl("\uD83E\uDDE9", 28, Font.PLAIN, new Color(99, 102, 241)));
             card.add(Box.createVerticalStrut(2));
-            card.add(centredLbl("Maze Type",           24, Font.BOLD,  new Color(30, 41, 59)));
+            card.add(centredLbl("Maze Type", 24, Font.BOLD, new Color(30, 41, 59)));
             card.add(Box.createVerticalStrut(4));
             card.add(centredLbl("Select your playing field", 13, Font.PLAIN, UiHelper.TEXT_GRAY));
             card.add(Box.createVerticalStrut(22));
 
             Object[][] opts = {
-                { MazeType.EMPTY,     "Empty",     "\u2B1C", "Classic open field" },
-                { MazeType.OBSTACLES, "Obstacles", "\u2B1B", "Random blocks"      },
+                    { MazeType.EMPTY, "Empty", "\u2B1C", "Classic open field" },
+                    { MazeType.CROSS, "Cross", "\u2B1B", "Fixed cross" },
+                    { MazeType.RANDOM, "Obstacles", "\u2B1B", "Random blocks" },
             };
             for (Object[] o : opts) {
-                MazeType m   = (MazeType) o[0];
-                JButton  btn = optionBtn((String)o[1], (String)o[2], (String)o[3],
-                                          m == selected, SEL_C, UNSEL_C);
+                MazeType m = (MazeType) o[0];
+                JButton btn = optionBtn((String) o[1], (String) o[2], (String) o[3],
+                        m == selected, SEL_C, UNSEL_C);
                 btns.put(m, btn);
                 btn.addActionListener(e -> {
                     selected = m;
                     btns.forEach((k, b) -> repaintOption(b, k == selected, SEL_C, UNSEL_C));
                 });
-                card.add(btn); card.add(Box.createVerticalStrut(10));
+                card.add(btn);
+                card.add(Box.createVerticalStrut(10));
             }
             card.add(Box.createVerticalStrut(10));
             card.add(backSave(
-                ()  -> showCard("menu"),
-                ()  -> { mainMenuPanel.setSelectedMaze(selected); showCard("menu"); }
-            ));
-            add(card); revalidate(); repaint();
+                    () -> showCard("menu"),
+                    () -> {
+                        mainMenuPanel.setSelectedMaze(selected);
+                        showCard("menu");
+                    }));
+            add(card);
+            revalidate();
+            repaint();
         }
     }
 
     // =========================================================================
-    //  SHARED HELPERS  (used by both inner panels)
-    //  These are static so they don't capture the outer MainFrame instance,
-    //  keeping the inner-class code clean.
+    // SHARED HELPERS (used by both inner panels)
+    // These are static so they don't capture the outer MainFrame instance,
+    // keeping the inner-class code clean.
     // =========================================================================
 
     /** White BoxLayout card with rounded border */
@@ -230,8 +253,8 @@ public class MainFrame extends JFrame {
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         p.setBackground(Color.WHITE);
         p.setBorder(new CompoundBorder(
-            new LineBorder(new Color(226, 232, 240), 1, true),
-            new EmptyBorder(32, 40, 32, 40)));
+                new LineBorder(new Color(226, 232, 240), 1, true),
+                new EmptyBorder(32, 40, 32, 40)));
         p.setPreferredSize(new Dimension(w, h));
         return p;
     }
@@ -240,14 +263,13 @@ public class MainFrame extends JFrame {
     private static JLabel centredLbl(String text, int size, int style, Color color) {
 
         JLabel lbl = new JLabel(text, SwingConstants.CENTER) {
-        @Override                                             
-        public Dimension getPreferredSize() {                 
-            Dimension d = super.getPreferredSize();           
-            d.height += 30; // prevents large emoji from clipping above title   
-            return d;                                         
-            }                                                 
-        };                                                    
-
+            @Override
+            public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                d.height += 30; // prevents large emoji from clipping above title
+                return d;
+            }
+        };
 
         lbl.setFont(new Font("Segoe UI Emoji", style, size));
         lbl.setForeground(color);
@@ -256,13 +278,15 @@ public class MainFrame extends JFrame {
     }
 
     /**
-     * Large rounded selection button — label top-left, desc bottom-left, emoji right.
+     * Large rounded selection button — label top-left, desc bottom-left, emoji
+     * right.
      * Matches selectionBtn() in the perfect reference exactly.
      */
     private static JButton optionBtn(String label, String emoji, String desc,
-                                      boolean sel, Color selC, Color unselC) {
+            boolean sel, Color selC, Color unselC) {
         JButton btn = new JButton() {
-            @Override protected void paintComponent(Graphics g) {
+            @Override
+            protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g;
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g2.setColor(getBackground());
@@ -275,19 +299,22 @@ public class MainFrame extends JFrame {
                 // Small description — lighter when on coloured bg
                 g2.setFont(new Font("Segoe UI", Font.PLAIN, 12));
                 g2.setColor(getBackground().equals(unselC)
-                    ? new Color(107, 114, 128)
-                    : new Color(220, 240, 220));
+                        ? new Color(107, 114, 128)
+                        : new Color(220, 240, 220));
                 g2.drawString(desc, 16, getHeight() / 2 + 16);
                 // Emoji on the right
                 g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 22));
                 FontMetrics efm = g2.getFontMetrics();
                 g2.setColor(getForeground());
-                g2.drawString(emoji, getWidth() - efm.stringWidth(emoji) - 16, (getHeight() + efm.getAscent() - efm.getDescent()) / 2 + 2);
-
-
+                g2.drawString(emoji, getWidth() - efm.stringWidth(emoji) - 16,
+                        (getHeight() + efm.getAscent() - efm.getDescent()) / 2 + 2);
 
             }
-            @Override public Dimension getPreferredSize() { return new Dimension(280, UiHelper.BTN_HEIGHT); }
+
+            @Override
+            public Dimension getPreferredSize() {
+                return new Dimension(280, UiHelper.BTN_HEIGHT);
+            }
         };
 
         applyOptionStyle(btn, sel, selC, unselC);
@@ -300,12 +327,12 @@ public class MainFrame extends JFrame {
 
     /** Apply / update visual state of an option button (selected vs unselected) */
     private static void applyOptionStyle(JButton b, boolean sel, Color selC, Color unselC) {
-        b.setBackground(sel ? selC   : unselC);
+        b.setBackground(sel ? selC : unselC);
         b.setForeground(sel ? Color.WHITE : new Color(30, 41, 59));
         b.setBorderPainted(!sel);
         b.setBorder(sel
-            ? BorderFactory.createEmptyBorder()
-            : new LineBorder(new Color(209, 213, 219), 1, true));
+                ? BorderFactory.createEmptyBorder()
+                : new LineBorder(new Color(209, 213, 219), 1, true));
     }
 
     private static void repaintOption(JButton b, boolean sel, Color selC, Color unselC) {
@@ -322,7 +349,9 @@ public class MainFrame extends JFrame {
         back.setBackground(new Color(229, 231, 235));
         back.setForeground(new Color(55, 65, 81));
         back.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        back.setFocusPainted(false); back.setBorderPainted(false); back.setOpaque(true);
+        back.setFocusPainted(false);
+        back.setBorderPainted(false);
+        back.setOpaque(true);
         back.setBorder(new EmptyBorder(10, 0, 10, 0));
         back.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         back.addActionListener(e -> onBack.run());
@@ -333,7 +362,8 @@ public class MainFrame extends JFrame {
         JPanel p = new JPanel(new GridLayout(1, 2, 10, 0));
         p.setBackground(Color.WHITE);
         p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
-        p.add(back); p.add(save);
+        p.add(back);
+        p.add(save);
         return p;
     }
 }

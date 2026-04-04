@@ -6,9 +6,9 @@ package snakeplus.extension;
  * Scoring: finalScore = (foodConsumed * 10) * multiplier
  */
 public enum Difficulty {
-    EASY(100, 1.0),
-    NORMAL(70, 1.5),
-    HARD(50, 2.0);
+    EASY(175, 1.0),
+    NORMAL(125, 1.5),
+    HARD(75, 2.0);
 
     private final int timerDelay;
     private final double multiplier;

@@ -70,7 +70,7 @@ public class AdminPanel extends HistoryPanel {
         // the indigo-50 background. We need to change it to light purple for admin.
         // The outer panel is the one direct child of this JPanel.
         if (getComponentCount() > 0 && getComponent(0) instanceof JPanel outer) {
-            outer.setBackground(new Color(245, 240, 255));
+            outer.setBackground(UiHelper.BG_LIGHT_PURPLE);
         }
     }
 
@@ -101,13 +101,13 @@ public class AdminPanel extends HistoryPanel {
         stats.setBackground(Color.WHITE);
         totalPlayersLbl = statTile(stats, "Total Players",
             String.valueOf(playerIDs.size()),
-            new Color(239, 246, 255), new Color(37, 99, 235));
+            UiHelper.BG_LIGHTER_BLUE, UiHelper.BLUE);
         totalGamesLbl = statTile(stats, "Total Games",
             String.valueOf(history.size()),
-            new Color(240, 253, 244), new Color(21, 128, 61));
+            UiHelper.BG_LIGHTER_GREEN, UiHelper.GREEN);
         highScoreLbl = statTile(stats, "Highest Score",
             String.valueOf(highScore),
-            new Color(250, 245, 255), new Color(126, 34, 206));
+            UiHelper.BG_LIGHTER_PURPLE, UiHelper.PURPLE);
 
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
         wrapper.add(stats);
@@ -120,7 +120,7 @@ public class AdminPanel extends HistoryPanel {
         JButton roleBtn = UiHelper.primaryBtn("👑 Manage Roles", UiHelper.PURPLE);
         roleBtn.addActionListener(e -> showRoleDialog());
 
-        JButton configBtn = UiHelper.primaryBtn("⚙ Game Config", new Color(107, 114, 128));
+        JButton configBtn = UiHelper.primaryBtn("⚙ Game Config", UiHelper.GRAY);
         configBtn.addActionListener(e -> showConfigDialog());
 
         actionRow.add(roleBtn);
