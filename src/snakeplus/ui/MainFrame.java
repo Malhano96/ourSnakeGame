@@ -202,7 +202,7 @@ public class MainFrame extends JFrame {
 
         private void build() {
             removeAll(); btns.clear();
-            JPanel card = makeCard(360, 400);
+            JPanel card = makeCard(360, 480);
 
             card.add(centredLbl("\uD83E\uDDE9", 28, Font.PLAIN, new Color(99, 102, 241)));
             card.add(Box.createVerticalStrut(2));
@@ -213,8 +213,8 @@ public class MainFrame extends JFrame {
 
             Object[][] opts = {
                     { MazeType.EMPTY, "Empty", "\u2B1C", "Classic open field" },
-                    { MazeType.CROSS, "Cross", "\u2B1B", "Fixed cross" },
-                    { MazeType.RANDOM, "Obstacles", "\u2B1B", "Random blocks" },
+                    { MazeType.CROSS, "Cross", "\u2795", "Fixed cross" },    // HEAVY PLUS SIGN EMOJI!!
+                    { MazeType.RANDOM, "Obstacles", "\uD83C\uDFB2", "Random blocks" }, // FULL DICE EMOJI!!!
             };
             for (Object[] o : opts) {
                 MazeType m = (MazeType) o[0];
