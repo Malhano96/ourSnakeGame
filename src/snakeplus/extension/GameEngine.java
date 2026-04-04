@@ -1,14 +1,12 @@
 package snakeplus.extension;
 
 //import javax.swing.SwingUtilities;
-import javax.swing.Timer;
-//import java.awt.event.ActionEvent;
-//import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
-import java.awt.event.KeyEvent;
 import java.util.Random;
+import javax.swing.Timer;
 //import java.awt.event.KeyEvent;
 //import java.util.ArrayList;
 //import java.util.LinkedList;
@@ -178,15 +176,13 @@ public class GameEngine {
         elapsedTime = 0;
         tickCount = 0;
         foodConsumed = 0;
-        snakeLength = 3;
+        snakeLength = 1;
         dirQueue.clear(); // ← NEW from Majed
         currentDirection = Direction.RIGHT;
 
         // snakeBody at {row, col} — head at last index
         snakeBody = new ArrayList<>();
-        snakeBody.add(new int[] { 5, 2 }); // tail
-        snakeBody.add(new int[] { 5, 3 }); // body
-        snakeBody.add(new int[] { 5, 4 }); // head
+        snakeBody.add(new int[] { 5, 4 }); // head (single segment)
 
         // Obstacles — depends on maze type
         // (CROSS uses static layout via isObstacleCell)
@@ -459,6 +455,15 @@ public class GameEngine {
             if (gameTimer != null)
                 gameTimer.stop();
         }
+
+     
+        // Force board repaint to show/hide pause overlay
+    if (panelCallback != null) {
+        panelCallback.updateHUD(currentScore, elapsedTime, snakeLength, activeDifficulty, activeMaze);
+    }
+
+
+
     }
 
     // ── Game over (TC-24) ─────────────────────────────────────────────────────
