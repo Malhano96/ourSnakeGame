@@ -455,6 +455,15 @@ public class GameEngine {
             if (gameTimer != null)
                 gameTimer.stop();
         }
+
+     
+        // Force board repaint to show/hide pause overlay
+    if (panelCallback != null) {
+        panelCallback.updateHUD(currentScore, elapsedTime, snakeLength, activeDifficulty, activeMaze);
+    }
+
+
+
     }
 
     // ── Game over (TC-24) ─────────────────────────────────────────────────────

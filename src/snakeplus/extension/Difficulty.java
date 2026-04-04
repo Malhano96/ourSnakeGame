@@ -6,10 +6,10 @@ package snakeplus.extension;
  * Scoring: finalScore = (foodConsumed * 10) * multiplier
  */
 public enum Difficulty {
-    EASY(175, 1.0),
-    NORMAL(125, 1.5),
-    HARD(75, 2.0);
-
+    // opting for RETRO STYLE speed values that are easy to test and feel distinct, rather than "realistic" speeds that are too close together to notice the difference (e.g. 150ms vs 120ms)
+EASY(200, 1.0),    // 5 moves/sec
+NORMAL(150, 1.5),  // ~6.6 moves/sec
+HARD(100, 2.0);    // 10 moves/sec (fast!)
     private final int timerDelay;
     private final double multiplier;
 
