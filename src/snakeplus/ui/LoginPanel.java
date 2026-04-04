@@ -56,7 +56,7 @@ public class LoginPanel extends JPanel {
         removeAll();
 
         JPanel card = UiHelper.makeCard();
-        card.setPreferredSize(new Dimension(360, 440));
+        card.setPreferredSize(new Dimension(360, 490));
 
         // Logo row
         JLabel icon  = UiHelper.centred("\uD83D\uDC0D", 30, Font.PLAIN,  UiHelper.BTN_GREEN);
