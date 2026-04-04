@@ -101,9 +101,13 @@ public class UiHelper {
                     bg = BG_LIGHT_BLUE;
                     fg = BLUE;
                     break;
-                case "obstacles":
+                case "random":
                     bg = BG_LIGHT_PURPLE;
                     fg = PURPLE;
+                    break;
+                case "cross":
+                    bg = BG_LIGHT_GRAY;
+                    fg = GRAY;
                     break;
                 default:
                     bg = Color.WHITE;

@@ -6,7 +6,7 @@ import java.awt.Color;
 /**
  * ORIGINAL FILE from hexadeciman/Snake — package declaration added.
  *
- * Phase 0 DONE: added index 3 (Color.GRAY) for MazeType.OBSTACLES support (R10).
+ * Phase 0 DONE: added index 3 (Color.GRAY) for Maze obstacles support (R10).
  *
  * Color indices:
  *   0 = DARK_GRAY  (snake body)

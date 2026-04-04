@@ -5,12 +5,12 @@ import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Random;
+//import java.util.Random;
 import javax.swing.*;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
-import snakeplus.core.KeyboardListenerNew;
+//import snakeplus.core.KeyboardListenerNew;
 import snakeplus.core.SquarePanel;
 import snakeplus.extension.Difficulty;
 import snakeplus.extension.GameDataManager;
@@ -59,13 +59,12 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     private final SquarePanel[][] grid = new SquarePanel[GRID_SIZE][GRID_SIZE];
 
     // ── HUD labels ────────────────────────────────────────────────────────────
-    private JLabel lblPlayerName;
-    private JLabel lblDifficulty;
+ /*   private JLabel lblDifficulty;
     private JLabel lblMazeType;
     private JLabel lblScore;
     private JLabel lblTime;
     private JLabel lblLength;
-
+*/
     // ── Overlays ──────────────────────────────────────────────────────────────
     private JPanel gameOverOverlay;
     private JPanel pauseOverlay;
@@ -80,7 +79,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     private static final int GRID = GRID_SIZE;
     private static final int CELL = 22;
     private static final int BOARD_PX = GRID * CELL; // 440
-
+/*
     // Game state
     private List<int[]> snake;
     private final LinkedList<int[]> dirQueue = new LinkedList<>();
@@ -94,7 +93,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
     private long gameStartTime; // Timestamp when game actually starts (first key press)
     private long gameEndTime; // Timestamp when game ends
-
+*/
     // Swing timers
     private javax.swing.Timer gameTimer, clockTimer;
 
@@ -113,7 +112,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         // Ensure this panel is focusable and request focus when shown
         setFocusable(true);
         addHierarchyListener(e -> {
-            if (e.getID() == HierarchyEvent.SHOWING_CHANGED && isShowing()) {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
                 requestFocusInWindow();
             }
         });
@@ -285,7 +284,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
 
 
-
+/*
 
     private double difficultyMultiplier() {
         return switch (activeDifficulty) {
@@ -316,10 +315,10 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         isPaused = !isPaused;
         board.repaint();
     }
-
+*/
     // ── game over ─────────────────────────────────────────────────────────────
 
-    private void processGameOver() {
+/*    private void processGameOver() {
         gameOver = true;
 
         gameEndTime = System.currentTimeMillis(); // Record end time
@@ -333,12 +332,13 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         stopTimers();
         board.repaint();
     }
-
+*/
     /**
      * Delegates persistence to GameDataManager.
      * Uses the actual repo API: startTracking() + finalizeGameData(score, length,
      * food, diff, maze).
      */
+    /*
     private void finalizeGameData(long actualDurationSeconds) {
         try {
             Difficulty diff = Difficulty.valueOf(activeDifficulty.toUpperCase());
@@ -360,7 +360,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
                     "Save Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-
+*/
     /**
      * Called when the game panel is shown - ensures keyboard focus is on the game
      * board
@@ -386,6 +386,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
     // ── HUD helpers ───────────────────────────────────────────────────────────
 
+    /*
     private void updateHUD() {
         if (activeDifficulty == null)
             activeDifficulty = "medium";
@@ -398,7 +399,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         mazeLabel.setText(UiHelper.cap(activeMaze));
         playerLabel.setText(username != null ? username : "---");
     }
-
+*/
 
 
     // ── UI factory helpers ────────────────────────────────────────────────────
@@ -457,7 +458,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
             g2.setStroke(new java.awt.BasicStroke(1));
 
             // ── Obstacles ─────────────────────────────────────────────
-            // engine.isObstacleCell() handles both OBSTACLES (static)
+            // engine.isObstacleCell() handles both obstacles (static)
             // and RANDOM (dynamic) — see Phase A.
             // Coordinate swap: engine {row, col} → Board {x=col, y=row}
             if (engine.getActiveMaze() != MazeType.EMPTY) {
@@ -550,6 +551,14 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
             removeKeyListener(kl);
         }
 
+        // Add fresh forwarding listener
+        addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyPressed(java.awt.event.KeyEvent e) {
+                if (engine != null) engine.handleKey(e.getKeyCode());
+            }
+        });
+
         hideGameOver();
 
         // Read settings from MainMenuPanel
@@ -566,14 +575,13 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
         // Update player name label
         String name = SessionManager.getInstance().getCurrentUserName();
-        lblPlayerName.setText("Player: " + (name != null ? name : "—"));
+        playerLabel.setText("Player: " + (name != null ? name : "—"));
 
         // Keyboard
         setFocusable(true);
         playerLabel.setText(name != null ? name : "---");
-        addKeyListener(new KeyboardListenerNew(engine));
-        requestFocusInWindow();
-
+        SwingUtilities.invokeLater(this::requestFocusInWindow);
+        
         engine.initSession();
     }
 
@@ -598,7 +606,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
                     + difficulty.name().substring(1).toLowerCase());
         if (mazeType != null)
             mazeLabel.setText(mazeType == MazeType.EMPTY ? "Empty" : "Obstacles");
-        playerLabel.setText(SessionManager.getInstance().getCurrentUserName());
+        if (board != null) board.repaint();   // ← THIS LINE
     }
 
     @Override
@@ -621,7 +629,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     public SquarePanel[][] getGrid() {
         return grid;
     }
-
+/*
     public JLabel getLblScore() {
         return lblScore;
     }
@@ -634,9 +642,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         return lblLength;
     }
 
-    public JLabel getLblPlayerName() {
-        return lblPlayerName;
-    }
+
 
     public JLabel getLblDifficulty() {
         return lblDifficulty;
@@ -645,7 +651,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     public JLabel getLblMazeType() {
         return lblMazeType;
     }
-
+*/
     public JPanel getGameOverOverlay() {
         return gameOverOverlay;
     }

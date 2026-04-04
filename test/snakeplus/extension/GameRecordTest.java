@@ -22,7 +22,7 @@ class GameRecordTest {
         int snakeLength = 6;
         int foodConsumed = 8;
         Difficulty difficulty = Difficulty.HARD;
-        MazeType mazeType = MazeType.OBSTACLES;
+        MazeType mazeType = MazeType.RANDOM;
         LocalDateTime start = LocalDateTime.now().minusSeconds(120);
         LocalDateTime end = LocalDateTime.now();
         String moves = "UP,RIGHT,DOWN";

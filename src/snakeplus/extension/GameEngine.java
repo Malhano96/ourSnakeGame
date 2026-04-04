@@ -1,22 +1,22 @@
 package snakeplus.extension;
 
-import javax.swing.SwingUtilities;
+//import javax.swing.SwingUtilities;
 import javax.swing.Timer;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+//import java.awt.event.ActionEvent;
+//import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.awt.event.KeyEvent;
 import java.util.Random;
-import java.awt.event.KeyEvent;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Random;
-import javax.swing.Timer;
+//import java.awt.event.KeyEvent;
+//import java.util.ArrayList;
+//import java.util.LinkedList;
+//import java.util.List;
+//import java.util.Random;
+//import javax.swing.Timer;
 
-import snakeplus.extension.*;
+//import snakeplus.extension.*;
 
 /**
  * Core gameplay logic — refactored from core/ThreadsController.
@@ -312,6 +312,11 @@ public class GameEngine {
         }
     }
 
+    // Package-private — test access only
+    void clearWaitForTest() {
+        waitingForFirstKey = false;
+    }
+
     // ── Movement (TC-19) ──────────────────────────────────────────────────────
 
     public void updateMovement() {
@@ -534,7 +539,7 @@ public class GameEngine {
         return elapsedTime;
     }
 
-    public int getsnakeLength() {
+    public int getSnakeLength() {
         return snakeLength;
     }
 

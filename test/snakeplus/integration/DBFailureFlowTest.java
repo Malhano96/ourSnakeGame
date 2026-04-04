@@ -155,7 +155,7 @@ class DBFailureFlowTest {
 
         GameRecord bad = new GameRecord(
             "run-bad", SessionManager.getInstance().getCurrentUserID(),
-            200, 60, 8, 4, Difficulty.HARD, MazeType.OBSTACLES,
+            200, 60, 8, 4, Difficulty.HARD, MazeType.RANDOM,
             LocalDateTime.now().minusSeconds(60), LocalDateTime.now(), "DOWN,LEFT");
         assertFalse(db.saveGameRecord(bad));
 
