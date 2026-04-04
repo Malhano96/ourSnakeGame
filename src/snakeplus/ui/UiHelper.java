@@ -55,7 +55,7 @@ public class UiHelper {
     public static final Color SUCCESS_GRN = new Color(22,  163, 74);
 
     //DImensions
-    public static final int BTN_HEIGHT = 64;
+    public static final int BTN_HEIGHT = 75;
 
     /********* UI factory helpers ****************/
 
@@ -153,7 +153,7 @@ public class UiHelper {
                 FontMetrics fm = g2.getFontMetrics();
                 g2.drawString(label, 16, getHeight() / 2 + fm.getAscent() / 2 - 2);
             }
-            @Override public Dimension getPreferredSize() { return new Dimension(280, BTN_HEIGHT); }
+            @Override public Dimension getPreferredSize() { return new Dimension(320, BTN_HEIGHT); }
         };
         btn.setBorderPainted(false);
         btn.setContentAreaFilled(false);
