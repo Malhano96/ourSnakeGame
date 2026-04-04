@@ -2,15 +2,10 @@ package snakeplus.ui;
 
 import java.awt.*;
 import java.awt.event.*;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-//import java.util.Random;
 import javax.swing.*;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
-//import snakeplus.core.KeyboardListenerNew;
 import snakeplus.core.SquarePanel;
 import snakeplus.extension.Difficulty;
 import snakeplus.extension.GameDataManager;
@@ -58,13 +53,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     // ── Grid ──────────────────────────────────────────────────────────────────
     private final SquarePanel[][] grid = new SquarePanel[GRID_SIZE][GRID_SIZE];
 
-    // ── HUD labels ────────────────────────────────────────────────────────────
- /*   private JLabel lblDifficulty;
-    private JLabel lblMazeType;
-    private JLabel lblScore;
-    private JLabel lblTime;
-    private JLabel lblLength;
-*/
     // ── Overlays ──────────────────────────────────────────────────────────────
     private JPanel gameOverOverlay;
     private JPanel pauseOverlay;
@@ -79,21 +67,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     private static final int GRID = GRID_SIZE;
     private static final int CELL = 22;
     private static final int BOARD_PX = GRID * CELL; // 440
-/*
-    // Game state
-    private List<int[]> snake;
-    private final LinkedList<int[]> dirQueue = new LinkedList<>();
-    private int[] direction = { 1, 0 };
-    private int[] food;
-    private List<int[]> obstacles = new ArrayList<>();
-    private boolean gameOver, isPaused;
-    private boolean waitingForFirstKey = true; // NEW: game starts paused until first key
-    private int currentScore, elapsedTime, foodEaten;
-    private String username, activeDifficulty, activeMaze;
 
-    private long gameStartTime; // Timestamp when game actually starts (first key press)
-    private long gameEndTime; // Timestamp when game ends
-*/
     // Swing timers
     private javax.swing.Timer gameTimer, clockTimer;
 
@@ -280,88 +254,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     }
 
 
-
-
-
-
-
-/*
-
-    private double difficultyMultiplier() {
-        return switch (activeDifficulty) {
-            case "easy" -> 1.0;
-            case "hard" -> 2.0;
-            default -> 1.5;
-        };
-    }
-
-    // NEW: Maze multiplier for scoring (Phase 0 addition)
-    private double getMazeMultiplier() {
-        if ("obstacles".equals(activeMaze)) {
-            return 2.0; // 2x bonus for obstacle maze
-        }
-        return 1.0; // Empty maze = normal score
-    }
-
-
-
-    private void enqueue(int[] d) {
-        if (dirQueue.size() < 2)
-            dirQueue.add(d);
-    }
-
-    private void togglePause() {
-        if (waitingForFirstKey)
-            return; // Can't pause before game starts
-        isPaused = !isPaused;
-        board.repaint();
-    }
-*/
-    // ── game over ─────────────────────────────────────────────────────────────
-
-/*    private void processGameOver() {
-        gameOver = true;
-
-        gameEndTime = System.currentTimeMillis(); // Record end time
-        // Calculate actual duration in seconds
-        long actualDurationSeconds = 0;
-        if (gameStartTime > 0) {
-            actualDurationSeconds = (gameEndTime - gameStartTime) / 1000;
-        }
-
-        finalizeGameData(actualDurationSeconds);
-        stopTimers();
-        board.repaint();
-    }
-*/
-    /**
-     * Delegates persistence to GameDataManager.
-     * Uses the actual repo API: startTracking() + finalizeGameData(score, length,
-     * food, diff, maze).
-     */
-    /*
-    private void finalizeGameData(long actualDurationSeconds) {
-        try {
-            Difficulty diff = Difficulty.valueOf(activeDifficulty.toUpperCase());
-            MazeType maze = MazeType.valueOf(activeMaze.toUpperCase());
-
-            GameDataManager gdm = new GameDataManager(frame.getDb());
-            gdm.startTracking();
-            // Pass the actual duration instead of elapsedTime
-            boolean saved = gdm.finalizeGameData(currentScore, snake.size(), foodEaten, diff, maze,
-                    (int) actualDurationSeconds);
-            if (!saved) {
-                JOptionPane.showMessageDialog(this,
-                        "ERROR: game was unable to be saved.",
-                        "Save Error", JOptionPane.ERROR_MESSAGE);
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                    "ERROR: game was unable to be saved.\n" + ex.getMessage(),
-                    "Save Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-*/
     /**
      * Called when the game panel is shown - ensures keyboard focus is on the game
      * board
@@ -384,30 +276,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
             clockTimer = null;
         }
     }
-
-    // ── HUD helpers ───────────────────────────────────────────────────────────
-
-    /*
-    private void updateHUD() {
-        if (activeDifficulty == null)
-            activeDifficulty = "medium";
-        if (activeMaze == null)
-            activeMaze = "empty";
-        scoreLabel.setText("Score: " + currentScore);
-        timeLabel.setText(UiHelper.formatTime(elapsedTime));
-        lengthLabel.setText(String.valueOf(snake != null && !snake.isEmpty() ? snake.size() : 1));
-        diffLabel.setText(UiHelper.cap(activeDifficulty));
-        mazeLabel.setText(UiHelper.cap(activeMaze));
-        playerLabel.setText(username != null ? username : "---");
-    }
-*/
-
-
-    // ── UI factory helpers ────────────────────────────────────────────────────
-
-
-
-
 
     // ── Board canvas ──────────────────────────────────────────────────────────
 
@@ -630,29 +498,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     public SquarePanel[][] getGrid() {
         return grid;
     }
-/*
-    public JLabel getLblScore() {
-        return lblScore;
-    }
 
-    public JLabel getLblTime() {
-        return lblTime;
-    }
-
-    public JLabel getLblLength() {
-        return lblLength;
-    }
-
-
-
-    public JLabel getLblDifficulty() {
-        return lblDifficulty;
-    }
-
-    public JLabel getLblMazeType() {
-        return lblMazeType;
-    }
-*/
     public JPanel getGameOverOverlay() {
         return gameOverOverlay;
     }
