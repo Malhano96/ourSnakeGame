@@ -135,23 +135,22 @@ public class UiHelper {
     public static JLabel centred(String text, int size, int style, Color color) {
 
         JLabel lbl = new JLabel(text, SwingConstants.CENTER) {
-            @Override
-            public Dimension getPreferredSize() {
-                Dimension d = super.getPreferredSize();
-                return d;
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension d = super.getPreferredSize();
+            return d;
             }
         };
 
-        // JLabel lbl = new JLabel(text, SwingConstants.CENTER);
+        //JLabel lbl = new JLabel(text, SwingConstants.CENTER);
         lbl.setFont(new Font("Segoe UI Emoji", style, size));
         lbl.setForeground(color);
         lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        lbl.setBorder(new EmptyBorder(20, 0, 2, 0));// prevent top emojis clipping
+        lbl.setBorder(new EmptyBorder(25, 0, 2, 0));//prevent top emojis clipping - increased for larger emojis
 
         return lbl;
     }
-
     /**
      * Creates a coloured info tile and adds it to {@code parent}.
      * Returns the value JLabel so updateHUD() can update it.
@@ -219,37 +218,9 @@ public class UiHelper {
         return primaryBtn(text, BTN_GREEN);
     }
 
-    // White card with rounded border + vertical BoxLayout
-    public static JPanel makeCard() {
-        JPanel p = new JPanel();
-        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
-        p.setBackground(Color.WHITE);
-        p.setBorder(new CompoundBorder(
-            new LineBorder(new Color(226, 232, 240), 1, true),
-            new EmptyBorder(32, 36, 32, 36)));
-        return p;
-    }
 
-    // Centred label with Segoe UI Emoji font
-    public static JLabel centred(String text, int size, int style, Color color) {
 
-        JLabel lbl = new JLabel(text, SwingConstants.CENTER) {
-        @Override
-        public Dimension getPreferredSize() {
-            Dimension d = super.getPreferredSize();
-            return d;
-            }
-        };
 
-        //JLabel lbl = new JLabel(text, SwingConstants.CENTER);
-        lbl.setFont(new Font("Segoe UI Emoji", style, size));
-        lbl.setForeground(color);
-        lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        lbl.setBorder(new EmptyBorder(25, 0, 2, 0));//prevent top emojis clipping - increased for larger emojis
-
-        return lbl;
-    }
 
     /**
      * Gradient menu button — matches MainMenuScreen.menuButton() in SnakePlus.java.
