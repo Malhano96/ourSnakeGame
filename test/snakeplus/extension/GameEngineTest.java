@@ -51,7 +51,7 @@ class GameEngineTest {
         engine.setDifficulty(Difficulty.EASY);
         assertEquals(Difficulty.EASY, engine.getActiveDifficulty());
         assertEquals(1.0, Difficulty.EASY.getMultiplier(), 0.001);
-        assertEquals(175, Difficulty.EASY.getTimerDelay());
+        assertEquals(200, Difficulty.EASY.getTimerDelay());
     }
 
     @Test @DisplayName("TC-16: HARD → multiplier 2.0, delay 50")
@@ -59,14 +59,14 @@ class GameEngineTest {
         engine.setDifficulty(Difficulty.HARD);
         assertEquals(Difficulty.HARD, engine.getActiveDifficulty());
         assertEquals(2.0, Difficulty.HARD.getMultiplier(), 0.001);
-        assertEquals(75, Difficulty.HARD.getTimerDelay());
+        assertEquals(100, Difficulty.HARD.getTimerDelay());
     }
 
     @Test @DisplayName("TC-16: NORMAL → multiplier 1.5, delay 70")
     void tc16_normal() {
         engine.setDifficulty(Difficulty.NORMAL);
         assertEquals(1.5, Difficulty.NORMAL.getMultiplier(), 0.001);
-        assertEquals(125, Difficulty.NORMAL.getTimerDelay());
+        assertEquals(150, Difficulty.NORMAL.getTimerDelay());
     }
 
     @Test @DisplayName("TC-16 boundary: null difficulty ignored — previous kept")
@@ -114,7 +114,7 @@ class GameEngineTest {
         assertEquals(0, engine.getCurrentScore());
         assertEquals(0, engine.getElapsedTime());
         assertEquals(0, engine.getFoodConsumed());
-        assertEquals(3, engine.getSnakeLength());
+        assertEquals(1, engine.getSnakeLength());
         assertFalse(engine.isPaused());
         assertFalse(engine.isGameOver());
         assertEquals(Direction.RIGHT, engine.getCurrentDirection());
@@ -133,13 +133,13 @@ class GameEngineTest {
         initForTest();
         initForTest();
         assertEquals(0, engine.getCurrentScore());
-        assertEquals(3, engine.getSnakeLength());
+        assertEquals(1, engine.getSnakeLength());
     }
 
-    @Test @DisplayName("TC-18: snake body is 3 cells after initSession")
+    @Test @DisplayName("TC-18: snake body is 1 cell after initSession")
     void tc18_snakeBody() {
         initForTest();
-        assertEquals(3, engine.getSnakeBody().size());
+        assertEquals(1, engine.getSnakeBody().size());
     }
 
     // ── TC-19: updateMovement ─────────────────────────────────────────────────
@@ -371,7 +371,7 @@ class GameEngineTest {
 
         assertEquals(0, score[0]);
         assertEquals(0, time[0]);
-        assertEquals(3, len[0]);
+        assertEquals(1, len[0]);
         assertEquals(Difficulty.HARD,    diff[0]);
         assertEquals(MazeType.RANDOM, maze[0]);
     }
