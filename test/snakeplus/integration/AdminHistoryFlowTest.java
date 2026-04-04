@@ -32,7 +32,7 @@ class AdminHistoryFlowTest {
         String s3 = PasswordUtil.generateSalt();
         int p2 = db.createUser("p2", PasswordUtil.hash("Player2x", s3), s3, UserRole.PLAYER);
         db.saveGameRecord(new GameRecord("r1", p1, 100, 60, 5, 10, Difficulty.EASY, MazeType.EMPTY, now, now, ""));
-        db.saveGameRecord(new GameRecord("r2", p2, 200, 90, 8, 20, Difficulty.HARD, MazeType.RANDOM, now, now, ""));
+        db.saveGameRecord(new GameRecord("r2", p2, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
         db.saveGameRecord(new GameRecord("r3", adminId, 150, 70, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
     }
 

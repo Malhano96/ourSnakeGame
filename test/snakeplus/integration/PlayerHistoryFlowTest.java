@@ -38,7 +38,7 @@ class PlayerHistoryFlowTest {
 
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         db.saveGameRecord(new GameRecord("r1", uid, 100, 60, 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
-        db.saveGameRecord(new GameRecord("r2", uid, 200, 90, 8, 20, Difficulty.HARD, MazeType.RANDOM, now, now, ""));
+        db.saveGameRecord(new GameRecord("r2", uid, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
 
         String salt2 = PasswordUtil.generateSalt();
         int other = db.createUser("other", PasswordUtil.hash("Other123", salt2), salt2, UserRole.PLAYER);

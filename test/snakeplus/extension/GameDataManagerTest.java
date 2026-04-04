@@ -102,7 +102,7 @@ class GameDataManagerTest {
         gdm.startTracking();
         gdm.recordMove(Direction.UP);
         gdm.recordMove(Direction.RIGHT);
-        assertTrue(gdm.finalizeGameData(120, 7, 5, Difficulty.HARD, MazeType.RANDOM, 60));
+        assertTrue(gdm.finalizeGameData(120, 7, 5, Difficulty.HARD, MazeType.OBSTACLES, 60));
         List<GameRecord> records = db.queryPlayerHistory(testUserID);
         assertEquals(1, records.size());
         assertEquals(120, records.get(0).getScore());

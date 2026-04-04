@@ -48,7 +48,7 @@ class GameSetupFlowTest {
 
         player = new Player(uid, "player1", "hash");
         player.selectDifficulty(Difficulty.HARD);
-        player.selectMazeType(MazeType.RANDOM);
+        player.selectMazeType(MazeType.OBSTACLES);
 
         // Act
         GameEngine engine = player.startGame(db);
@@ -56,9 +56,9 @@ class GameSetupFlowTest {
         // Assert
         assertNotNull(engine);
         assertEquals(Difficulty.HARD, player.getActiveDifficulty());
-        assertEquals(MazeType.RANDOM, player.getActiveMaze());
+        assertEquals(MazeType.OBSTACLES, player.getActiveMaze());
         assertEquals(Difficulty.HARD, engine.getActiveDifficulty());
-        assertEquals(MazeType.RANDOM, engine.getActiveMaze());
+        assertEquals(MazeType.OBSTACLES, engine.getActiveMaze());
         assertFalse(engine.isGameOver(), "Game should not be over after initSession");
     }
 

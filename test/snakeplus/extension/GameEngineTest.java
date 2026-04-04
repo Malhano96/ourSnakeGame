@@ -86,22 +86,22 @@ class GameEngineTest {
 
     @Test @DisplayName("TC-17: setMap(RANDOM)")
     void tc17_RANDOM() {
-        engine.setMap(MazeType.RANDOM);
-        assertEquals(MazeType.RANDOM, engine.getActiveMaze());
+        engine.setMap(MazeType.OBSTACLES);
+        assertEquals(MazeType.OBSTACLES, engine.getActiveMaze());
     }
 
     @Test @DisplayName("TC-17: setMap reverts correctly")
     void tc17_revert() {
-        engine.setMap(MazeType.RANDOM);
+        engine.setMap(MazeType.OBSTACLES);
         engine.setMap(MazeType.EMPTY);
         assertEquals(MazeType.EMPTY, engine.getActiveMaze());
     }
 
     @Test @DisplayName("TC-17 boundary: null maze ignored")
     void tc17_nullIgnored() {
-        engine.setMap(MazeType.RANDOM);
+        engine.setMap(MazeType.OBSTACLES);
         assertDoesNotThrow(() -> engine.setMap(null));
-        assertEquals(MazeType.RANDOM, engine.getActiveMaze());
+        assertEquals(MazeType.OBSTACLES, engine.getActiveMaze());
     }
 
     // ── TC-18: initSession ────────────────────────────────────────────────────
@@ -109,7 +109,7 @@ class GameEngineTest {
     @Test @DisplayName("TC-18: resets all state to initial values")
     void tc18_resetsState() {
         engine.setDifficulty(Difficulty.HARD);
-        engine.setMap(MazeType.RANDOM);
+        engine.setMap(MazeType.OBSTACLES);
         initForTest();
         assertEquals(0, engine.getCurrentScore());
         assertEquals(0, engine.getElapsedTime());
@@ -341,7 +341,7 @@ class GameEngineTest {
     @Test @DisplayName("TC-21: food does not spawn on obstacle (RANDOM maze)")
     void tc21_notOnRandomObstacle() {
         engine.setDifficulty(Difficulty.NORMAL);
-        engine.setMap(MazeType.RANDOM);
+        engine.setMap(MazeType.OBSTACLES);
         initForTest();
         int[] food = engine.getFoodPos();
         assertFalse(engine.isObstacleCell(food[0], food[1]));
@@ -366,14 +366,14 @@ class GameEngineTest {
         });
 
         engine.setDifficulty(Difficulty.HARD);
-        engine.setMap(MazeType.RANDOM);
+        engine.setMap(MazeType.OBSTACLES);
         initForTest();
 
         assertEquals(0, score[0]);
         assertEquals(0, time[0]);
         assertEquals(1, len[0]);
         assertEquals(Difficulty.HARD,    diff[0]);
-        assertEquals(MazeType.RANDOM, maze[0]);
+        assertEquals(MazeType.OBSTACLES, maze[0]);
     }
 
     @Test
@@ -695,9 +695,9 @@ class GameEngineTest {
 
     @Test @DisplayName("Score formula: RANDOM maze multiplier is 3.0")
     void scoreFormula_randomMazeMultiplier() {
-        assertEquals(3.0, MazeType.RANDOM.getMultiplier(), 0.001);
+        assertEquals(3.0, MazeType.OBSTACLES.getMultiplier(), 0.001);
         // food=2, EASY(1.0), RANDOM(3.0) → 2*10*1.0*3.0 = 60
-        int expected = (int)(2 * 10 * Difficulty.EASY.getMultiplier() * MazeType.RANDOM.getMultiplier());
+        int expected = (int)(2 * 10 * Difficulty.EASY.getMultiplier() * MazeType.OBSTACLES.getMultiplier());
         assertEquals(60, expected);
     }
 
@@ -740,7 +740,7 @@ class GameEngineTest {
 
     @Test @DisplayName("isObstacleCell: RANDOM maze has exactly 10 obstacles")
     void obstacleCell_randomHasTenObstacles() {
-        engine.setMap(MazeType.RANDOM);
+        engine.setMap(MazeType.OBSTACLES);
         engine.initSession();
         int count = 0;
         for (int r = 0; r < GameEngine.GRID_SIZE; r++)
@@ -789,7 +789,7 @@ class GameEngineTest {
     void mazeType_fromIdKnownValues() {
         assertEquals(MazeType.EMPTY,  MazeType.fromId(0));
         assertEquals(MazeType.CROSS,  MazeType.fromId(1));
-        assertEquals(MazeType.RANDOM, MazeType.fromId(2));
+        assertEquals(MazeType.OBSTACLES, MazeType.fromId(2));
     }
 
     @Test @DisplayName("MazeType.fromId: unknown id defaults to EMPTY")
