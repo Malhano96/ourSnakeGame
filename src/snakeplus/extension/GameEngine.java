@@ -325,61 +325,74 @@ public class GameEngine {
     // ── Movement (TC-19) ──────────────────────────────────────────────────────
 
     public void updateMovement() {
-        if (isPaused || gameOver || waitingForFirstKey)
-            return;
+    if (isPaused || gameOver || waitingForFirstKey)
+        return;
 
-        // Apply queued direction
-        if (!dirQueue.isEmpty()) {
-            Direction next = dirQueue.poll();
-            if (next.opposite() != currentDirection) {
-                currentDirection = next;
-            }
+    // Apply queued direction
+    if (!dirQueue.isEmpty()) {
+        Direction next = dirQueue.poll();
+        if (next.opposite() != currentDirection) {
+            currentDirection = next;
         }
-
-        int[] head = snakeBody.get(snakeBody.size() - 1);
-        int newRow = head[0], newCol = head[1];
-
-        switch (currentDirection) {
-            case RIGHT:
-                newCol++;
-                break;
-            case LEFT:
-                newCol--;
-                break;
-            case UP:
-                newRow--;
-                break;
-            case DOWN:
-                newRow++;
-                break;
-        }
-
-        // Wall collision
-        if (newRow < 0 || newRow >= GRID_SIZE || newCol < 0 || newCol >= GRID_SIZE) {
-            processGameOver();
-            return;
-        }
-
-        int[] newHead = new int[] { newRow, newCol };
-        snakeBody.add(newHead);
-
-        if (checkCollisions()) {
-            processGameOver();
-            return;
-        }
-
-        if (snakeEatsFood()) {
-            foodConsumed++;
-            currentScore = (int) (foodConsumed * 10 * getMultiplier() * getMazeMultiplier());
-            snakeLength++;
-            recordMove();
-            spawnFood();
-        } else {
-            recordMove();
-            snakeBody.remove(0);
-        }
-
     }
+
+    int[] head = snakeBody.get(snakeBody.size() - 1);
+    int newRow = head[0], newCol = head[1];
+
+    switch (currentDirection) {
+        case RIGHT: newCol++; break;
+        case LEFT:  newCol--; break;
+        case UP:    newRow--; break;
+        case DOWN:  newRow++; break;
+    }
+
+    // Wall collision check
+    if (newRow < 0 || newRow >= GRID_SIZE || newCol < 0 || newCol >= GRID_SIZE) {
+        processGameOver();
+        return;
+    }
+
+    int[] newHead = new int[] { newRow, newCol };
+
+    // FIX: Check collision BEFORE adding the head
+    // Check if new head position is an obstacle OR self-collision
+    if (isObstacleCell(newRow, newCol)) {
+        processGameOver();
+        return;
+    }
+    
+    // Check self-collision (would hit existing body)
+    for (int[] seg : snakeBody) {
+        if (seg[0] == newRow && seg[1] == newCol) {
+            processGameOver();
+            return;
+        }
+    }
+
+    // NOW add the head safely
+    snakeBody.add(newHead);
+
+    if (snakeEatsFood()) {
+        foodConsumed++;
+        currentScore = (int) (foodConsumed * 10 * getMultiplier() * getMazeMultiplier());
+        snakeLength++;
+        recordMove();
+        spawnFood();
+    } else {
+        recordMove();
+        snakeBody.remove(0);
+    }
+}
+
+    
+
+
+
+
+
+
+
+
 
     private double getMazeMultiplier() {
         return activeMaze.getMultiplier();
