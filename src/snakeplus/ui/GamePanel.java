@@ -47,6 +47,12 @@ import snakeplus.extension.SessionManager;
  */
 public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
+    @Override
+    public void onRestart() { startGame(); }
+
+    @Override
+    public void onMenu() { frame.showCard("menu"); }
+
     private static final int GRID_SIZE = GameEngine.GRID_SIZE;
 
     // ── Grid ──────────────────────────────────────────────────────────────────
@@ -71,7 +77,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     // ── Constructor ───────────────────────────────────────────────────────────
 
     // Grid constants matching the perfect reference
-    private static final int GRID = 20;
+    private static final int GRID = GRID_SIZE;
     private static final int CELL = 22;
     private static final int BOARD_PX = GRID * CELL; // 440
 
@@ -167,9 +173,9 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         scoreLabel.setForeground(Color.WHITE); // White text
         scorePanel.add(scoreLabel);
 
-        JButton restartBtn = smallBtn("Restart", new Color(59, 130, 246));
-        restartBtn.addActionListener(e -> initSession());
-        JButton menuBtn = smallBtn("Menu", new Color(107, 114, 128));
+        JButton restartBtn = UiHelper.smallBtn("Restart", new Color(59, 130, 246));
+        restartBtn.addActionListener(e -> startGame());        
+        JButton menuBtn = UiHelper.smallBtn("Menu", new Color(107, 114, 128));
         menuBtn.addActionListener(e -> {
             stopTimers();
             frame.showCard("menu");
@@ -215,7 +221,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                handleKey(e.getKeyCode());
+                if (engine != null) engine.handleKey(e.getKeyCode());
             }
         });
     }
@@ -241,11 +247,11 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         panel.add(Box.createVerticalStrut(16));
 
         // Info tiles — order, colours and initial values from perfect reference
-        timeLabel = infoTile(panel, "Time", "0:00", new Color(239, 246, 255), new Color(37, 99, 235));
-        lengthLabel = infoTile(panel, "Snake Length", "1", new Color(240, 253, 244), new Color(21, 128, 61));
-        diffLabel = infoTile(panel, "Difficulty", "medium", new Color(250, 245, 255), new Color(126, 34, 206));
-        mazeLabel = infoTile(panel, "Maze Type", "empty", new Color(255, 247, 237), new Color(194, 65, 12));
-        playerLabel = infoTile(panel, "Player", "---", new Color(249, 250, 251), new Color(55, 65, 81));
+        timeLabel = UiHelper.infoTile(panel, "Time", "0:00", new Color(239, 246, 255), new Color(37, 99, 235));
+        lengthLabel = UiHelper.infoTile(panel, "Snake Length", "1", new Color(240, 253, 244), new Color(21, 128, 61));
+        diffLabel = UiHelper.infoTile(panel, "Difficulty", "medium", new Color(250, 245, 255), new Color(126, 34, 206));
+        mazeLabel = UiHelper.infoTile(panel, "Maze Type", "empty", new Color(255, 247, 237), new Color(194, 65, 12));
+        playerLabel = UiHelper.infoTile(panel, "Player", "---", new Color(249, 250, 251), new Color(55, 65, 81));
 
         panel.add(Box.createVerticalGlue());
 
@@ -273,129 +279,13 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         return panel;
     }
 
-    // ── game session ──────────────────────────────────────────────────────────
 
-    /**
-     * (Re)initialises a game session.
-     * Called by MainFrame.showCard("game") and by the Restart button.
-     * Matches GameEngine.initSession() in the perfect reference.
-     */
-    public void initSession() {
-        stopTimers();
 
-        username = SessionManager.getInstance().getCurrentUserName();
-        if (username == null)
-            username = "Player";
 
-        // Pull difficulty and maze from the main menu selections
-        MainMenuPanel menu = frame.getMainMenuPanel();
-        activeDifficulty = menu.getSelectedDifficulty().name().toLowerCase();
-        activeMaze = menu.getSelectedMaze().name().toLowerCase();
 
-        // Reset state
-        snake = new ArrayList<>();
-        snake.add(new int[] { 10, 10 });
-        direction = new int[] { 1, 0 };
-        dirQueue.clear();
-        gameOver = false;
-        isPaused = false;
-        waitingForFirstKey = true; // NEW: waiting for first arrow key
 
-        gameStartTime = 0; // Reset start time
 
-        currentScore = 0;
-        elapsedTime = 0;
-        foodEaten = 0;
 
-        // Obstacles
-        obstacles = new ArrayList<>();
-        if ("obstacles".equals(activeMaze)) {
-            Random rng = new Random();
-            for (int i = 0; i < 10; i++) {
-                int ox = rng.nextInt(GRID - 4) + 2;
-                int oy = rng.nextInt(GRID - 4) + 2;
-                if (ox != 10 || oy != 10)
-                    obstacles.add(new int[] { ox, oy });
-            }
-        }
-
-        food = spawnFood();
-        updateHUD();
-        board.repaint();
-
-        SwingUtilities.invokeLater(() -> {
-            requestFocusInWindow();
-        });
-    }
-
-    // ── game loop ─────────────────────────────────────────────────────────────
-
-    private void updateMovement() {
-
-        if (gameOver || isPaused || waitingForFirstKey)
-            return;
-
-        if (gameOver || isPaused)
-            return;
-
-        // Apply next queued direction (if not a 180° reversal)
-        if (!dirQueue.isEmpty()) {
-            int[] next = dirQueue.poll();
-            if (next[0] + direction[0] != 0 || next[1] + direction[1] != 0)
-                direction = next;
-        }
-
-        int[] h = snake.get(0);
-        int[] nh = { h[0] + direction[0], h[1] + direction[1] };
-
-        if (checkCollisions(nh)) {
-            processGameOver();
-            return;
-        }
-
-        snake.add(0, nh);
-
-        if (nh[0] == food[0] && nh[1] == food[1]) {
-            foodEaten++;
-            double difficultyMult = difficultyMultiplier();
-            double mazeMult = getMazeMultiplier(); // NEW
-            currentScore = (int) Math.round(foodEaten * 10 * difficultyMult * mazeMult);
-            scoreLabel.setText("Score: " + currentScore);
-            lengthLabel.setText(String.valueOf(snake.size()));
-            food = spawnFood();
-        }
-
-        else {
-            snake.remove(snake.size() - 1);
-        }
-        board.repaint();
-    }
-
-    private boolean checkCollisions(int[] h) {
-        if (h[0] < 0 || h[0] >= GRID || h[1] < 0 || h[1] >= GRID)
-            return true;
-        for (int[] o : obstacles)
-            if (o[0] == h[0] && o[1] == h[1])
-                return true;
-        for (int[] s : snake)
-            if (s[0] == h[0] && s[1] == h[1])
-                return true;
-        return false;
-    }
-
-    private int[] spawnFood() {
-        Random rng = new Random();
-        outer: while (true) {
-            int fx = rng.nextInt(GRID), fy = rng.nextInt(GRID);
-            for (int[] o : obstacles)
-                if (o[0] == fx && o[1] == fy)
-                    continue outer;
-            for (int[] s : snake)
-                if (s[0] == fx && s[1] == fy)
-                    continue outer;
-            return new int[] { fx, fy };
-        }
-    }
 
     private double difficultyMultiplier() {
         return switch (activeDifficulty) {
@@ -413,89 +303,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         return 1.0; // Empty maze = normal score
     }
 
-    // ── key handling ──────────────────────────────────────────────────────────
 
-    private void handleKey(int code) {
-        if (gameOver) {
-            if (code == KeyEvent.VK_R)
-                initSession();
-            if (code == KeyEvent.VK_M) {
-                stopTimers();
-                frame.showCard("menu");
-            }
-            return;
-        }
-
-        // NEW: If waiting for first key, start the game on any arrow key press
-        if (waitingForFirstKey) {
-            if (code == KeyEvent.VK_UP || code == KeyEvent.VK_DOWN ||
-                    code == KeyEvent.VK_LEFT || code == KeyEvent.VK_RIGHT) {
-
-                waitingForFirstKey = false;
-
-                gameStartTime = System.currentTimeMillis(); // Record actual start time
-
-                // Start the game timer
-                int speed = switch (activeDifficulty) {
-                    case "easy" -> 200;
-                    case "hard" -> 100;
-                    default -> 150;
-                };
-                gameTimer = new javax.swing.Timer(speed, e -> updateMovement());
-                gameTimer.start();
-
-                // Start the clock timer
-                clockTimer = new javax.swing.Timer(1000, e -> {
-                    if (!gameOver && !isPaused) {
-                        elapsedTime++;
-                        timeLabel.setText(formatTime(elapsedTime));
-                    }
-                });
-                clockTimer.start();
-
-                // FIX: Set direction directly based on the key pressed (no queue, no reversal
-                // check)
-                switch (code) {
-                    case KeyEvent.VK_UP -> direction = new int[] { 0, -1 };
-                    case KeyEvent.VK_DOWN -> direction = new int[] { 0, 1 };
-                    case KeyEvent.VK_LEFT -> direction = new int[] { -1, 0 };
-                    case KeyEvent.VK_RIGHT -> direction = new int[] { 1, 0 };
-                }
-                dirQueue.clear(); // Clear any pending queued directions
-                return; // Don't fall through to normal handling
-
-                // Now process the arrow key for actual movement
-                // Fall through to normal key handling
-            } else if (code == KeyEvent.VK_SPACE) {
-                // Space does nothing while waiting (or could show a message)
-                return;
-            } else {
-                // Any other key does nothing while waiting
-                return;
-            }
-        }
-
-        int[] last = dirQueue.isEmpty() ? direction : dirQueue.peekLast();
-        switch (code) {
-            case KeyEvent.VK_UP -> {
-                if (last[1] == 0)
-                    enqueue(new int[] { 0, -1 });
-            }
-            case KeyEvent.VK_DOWN -> {
-                if (last[1] == 0)
-                    enqueue(new int[] { 0, 1 });
-            }
-            case KeyEvent.VK_LEFT -> {
-                if (last[0] == 0)
-                    enqueue(new int[] { -1, 0 });
-            }
-            case KeyEvent.VK_RIGHT -> {
-                if (last[0] == 0)
-                    enqueue(new int[] { 1, 0 });
-            }
-            case KeyEvent.VK_SPACE -> togglePause();
-        }
-    }
 
     private void enqueue(int[] d) {
         if (dirQueue.size() < 2)
@@ -584,67 +392,20 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         if (activeMaze == null)
             activeMaze = "empty";
         scoreLabel.setText("Score: " + currentScore);
-        timeLabel.setText(formatTime(elapsedTime));
+        timeLabel.setText(UiHelper.formatTime(elapsedTime));
         lengthLabel.setText(String.valueOf(snake != null && !snake.isEmpty() ? snake.size() : 1));
-        diffLabel.setText(cap(activeDifficulty));
-        mazeLabel.setText(cap(activeMaze));
+        diffLabel.setText(UiHelper.cap(activeDifficulty));
+        mazeLabel.setText(UiHelper.cap(activeMaze));
         playerLabel.setText(username != null ? username : "---");
     }
 
-    private static String formatTime(int sec) {
-        return sec / 60 + ":" + String.format("%02d", sec % 60);
-    }
 
-    private static String cap(String s) {
-        if (s == null || s.isEmpty())
-            return s;
-        return s.substring(0, 1).toUpperCase() + s.substring(1);
-    }
 
     // ── UI factory helpers ────────────────────────────────────────────────────
 
-    /**
-     * Creates a coloured info tile and adds it to {@code parent}.
-     * Returns the value JLabel so updateHUD() can update it.
-     * Matches GameEngine.infoTile() in the perfect reference.
-     */
-    private JLabel infoTile(JPanel parent, String header, String initVal,
-            Color bg, Color fg) {
-        JPanel tile = new JPanel();
-        tile.setBackground(bg);
-        tile.setBorder(new EmptyBorder(10, 12, 10, 12));
-        tile.setLayout(new BoxLayout(tile, BoxLayout.Y_AXIS));
-        tile.setMaximumSize(new Dimension(Integer.MAX_VALUE, 62));
-        tile.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel hdr = new JLabel(header);
-        hdr.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        hdr.setForeground(new Color(107, 114, 128));
 
-        JLabel val = new JLabel(initVal);
-        val.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        val.setForeground(fg);
 
-        tile.add(hdr);
-        tile.add(val);
-        parent.add(tile);
-        parent.add(Box.createVerticalStrut(8));
-        return val;
-    }
-
-    /** Small opaque button for the control bar (Restart / Menu). */
-    private JButton smallBtn(String text, Color bg) {
-        JButton btn = new JButton(text);
-        btn.setBackground(bg);
-        btn.setForeground(Color.WHITE);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btn.setFocusPainted(false);
-        btn.setBorderPainted(false);
-        btn.setOpaque(true);
-        btn.setBorder(new EmptyBorder(5, 14, 5, 14));
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return btn;
-    }
 
     // ── Board canvas ──────────────────────────────────────────────────────────
 
@@ -672,61 +433,79 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            if (snake == null)
-                return;
+            if (engine == null) return;        // no session yet — blank board
 
             Graphics2D g2 = (Graphics2D) g;
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                                RenderingHints.VALUE_ANTIALIAS_ON);
 
-            // Board background
+            // ── Background ────────────────────────────────────────────
             g2.setColor(new Color(245, 248, 243));
             g2.fillRect(OFF, OFF, BOARD_PX, BOARD_PX);
 
-            // Grid lines
+            // ── Grid lines ────────────────────────────────────────────
             g2.setColor(new Color(210, 222, 207));
             for (int i = 0; i <= GRID; i++) {
                 g2.drawLine(OFF + i * CELL, OFF, OFF + i * CELL, OFF + BOARD_PX);
                 g2.drawLine(OFF, OFF + i * CELL, OFF + BOARD_PX, OFF + i * CELL);
             }
 
-            // Board border
+            // ── Border ────────────────────────────────────────────────
             g2.setColor(new Color(160, 185, 155));
             g2.setStroke(new java.awt.BasicStroke(2));
             g2.drawRect(OFF, OFF, BOARD_PX, BOARD_PX);
             g2.setStroke(new java.awt.BasicStroke(1));
 
-            // Obstacles — read from GameEngine static layout
-            g2.setColor(new Color(71, 85, 105));
-            for (int[] o : obstacles)
-                g2.fillRect(OFF + o[0] * CELL + 1, OFF + o[1] * CELL + 1, CELL - 2, CELL - 2);
-
-            // Snake (green rounded rects)
-            g2.setColor(new Color(34, 197, 94));
-            for (int[] s : snake)
-                g2.fillRoundRect(OFF + s[0] * CELL + 1, OFF + s[1] * CELL + 1,
-                        CELL - 2, CELL - 2, 4, 4);
-
-            // Food (red circle)
-            if (food != null) {
-                g2.setColor(new Color(239, 68, 68));
-                g2.fillOval(OFF + food[0] * CELL + 3, OFF + food[1] * CELL + 3,
-                        CELL - 6, CELL - 6);
+            // ── Obstacles ─────────────────────────────────────────────
+            // engine.isObstacleCell() handles both OBSTACLES (static)
+            // and RANDOM (dynamic) — see Phase A.
+            // Coordinate swap: engine {row, col} → Board {x=col, y=row}
+            if (engine.getActiveMaze() != MazeType.EMPTY) {
+                g2.setColor(new Color(71, 85, 105));
+                for (int r = 0; r < GRID; r++)
+                    for (int c = 0; c < GRID; c++)
+                        if (engine.isObstacleCell(r, c))
+                            g2.fillRect(OFF + c * CELL + 1,      // x = col
+                                        OFF + r * CELL + 1,      // y = row
+                                        CELL - 2, CELL - 2);
             }
 
-            // Game-over overlay
-            if (gameOver) {
+            // ── Snake ─────────────────────────────────────────────────
+            // engine returns {row, col} per segment
+            // Board draws: x = seg[1] (col), y = seg[0] (row)
+            g2.setColor(new Color(34, 197, 94));
+            for (int[] seg : engine.getSnakeBody())
+                g2.fillRoundRect(OFF + seg[1] * CELL + 1,    // x = col
+                                OFF + seg[0] * CELL + 1,    // y = row
+                                CELL - 2, CELL - 2, 4, 4);
+
+            // ── Food ──────────────────────────────────────────────────
+            // Same swap: food[0] = row → y, food[1] = col → x
+            int[] fp = engine.getFoodPos();
+            if (fp != null) {
+                g2.setColor(new Color(239, 68, 68));
+                g2.fillOval(OFF + fp[1] * CELL + 3,          // x = col
+                            OFF + fp[0] * CELL + 3,          // y = row
+                            CELL - 6, CELL - 6);
+            }
+
+            // ── Overlays (mutually exclusive, priority order) ─────────
+
+            // 1. Game over — highest priority
+            if (engine.isGameOver()) {
                 g2.setColor(new Color(0, 0, 0, 180));
                 g2.fillRect(OFF, OFF, BOARD_PX, BOARD_PX);
                 g2.setColor(Color.WHITE);
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 26));
                 drawCentred(g2, "Game Over!", OFF + BOARD_PX / 2 - 30);
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 16));
-                drawCentred(g2, "Final Score: " + currentScore, OFF + BOARD_PX / 2 + 4);
+                drawCentred(g2, "Final Score: " + engine.getCurrentScore(),
+                            OFF + BOARD_PX / 2 + 4);
                 g2.setFont(new Font("Segoe UI", Font.PLAIN, 12));
                 drawCentred(g2, "R = Restart   M = Menu", OFF + BOARD_PX / 2 + 28);
             }
-            // Waiting for first key
-            else if (waitingForFirstKey && !gameOver && !isPaused) {
+            // 2. Waiting for first key — before game starts
+            else if (engine.isWaitingForFirstKey()) {
                 g2.setColor(new Color(0, 0, 0, 60));
                 g2.fillRect(OFF, OFF, BOARD_PX, BOARD_PX);
                 g2.setColor(Color.WHITE);
@@ -735,8 +514,8 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
                 g2.setFont(new Font("Segoe UI", Font.PLAIN, 16));
                 drawCentred(g2, "to start moving", OFF + BOARD_PX / 2 + 18);
             }
-            // Pause overlay
-            else if (isPaused) {
+            // 3. Paused
+            else if (engine.isPaused()) {
                 g2.setColor(new Color(0, 0, 0, 120));
                 g2.fillRect(OFF, OFF, BOARD_PX, BOARD_PX);
                 g2.setColor(Color.WHITE);
