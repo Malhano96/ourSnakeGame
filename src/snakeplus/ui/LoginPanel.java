@@ -56,7 +56,7 @@ public class LoginPanel extends JPanel {
         removeAll();
 
         JPanel card = UiHelper.makeCard();
-        card.setPreferredSize(new Dimension(360, 440));
+        card.setPreferredSize(new Dimension(360, 490));
 
         // Logo row
         JLabel icon  = UiHelper.centred("\uD83D\uDC0D", 30, Font.PLAIN,  UiHelper.BTN_GREEN);
@@ -86,6 +86,7 @@ public class LoginPanel extends JPanel {
         loginBtn.addActionListener(e -> handleLogin());
 
         JButton signupLnk = UiHelper.linkBtn("Don't have an account? Sign Up");
+        signupLnk.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         signupLnk.addActionListener(e -> frame.showCard("signup"));
 
         // Assemble

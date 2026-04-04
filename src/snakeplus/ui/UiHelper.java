@@ -65,7 +65,7 @@ public class UiHelper {
     public static final Color TEXT_DEFAULT = TEXT_DARK;
 
     // Dimensions
-    public static final int BTN_HEIGHT = 64;
+    public static final int BTN_HEIGHT = 75;
 
     public static Color tableRowBg(int row, boolean sel) {
         if (sel) return TABLE_SELECT;
@@ -219,6 +219,38 @@ public class UiHelper {
         return primaryBtn(text, BTN_GREEN);
     }
 
+    // White card with rounded border + vertical BoxLayout
+    public static JPanel makeCard() {
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBackground(Color.WHITE);
+        p.setBorder(new CompoundBorder(
+            new LineBorder(new Color(226, 232, 240), 1, true),
+            new EmptyBorder(32, 36, 32, 36)));
+        return p;
+    }
+
+    // Centred label with Segoe UI Emoji font
+    public static JLabel centred(String text, int size, int style, Color color) {
+
+        JLabel lbl = new JLabel(text, SwingConstants.CENTER) {
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension d = super.getPreferredSize();
+            return d;
+            }
+        };
+
+        //JLabel lbl = new JLabel(text, SwingConstants.CENTER);
+        lbl.setFont(new Font("Segoe UI Emoji", style, size));
+        lbl.setForeground(color);
+        lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        lbl.setBorder(new EmptyBorder(25, 0, 2, 0));//prevent top emojis clipping - increased for larger emojis
+
+        return lbl;
+    }
+
     /**
      * Gradient menu button — matches MainMenuScreen.menuButton() in SnakePlus.java.
      * Label on the left, emoji on the right, painted via Graphics2D.
@@ -251,11 +283,7 @@ public class UiHelper {
                 FontMetrics fm = g2.getFontMetrics();
                 g2.drawString(label, 16, getHeight() / 2 + fm.getAscent() / 2 - 2);
             }
-
-            @Override
-            public Dimension getPreferredSize() {
-                return new Dimension(280, BTN_HEIGHT);
-            }
+            @Override public Dimension getPreferredSize() { return new Dimension(320, BTN_HEIGHT); }
         };
         btn.setBorderPainted(false);
         btn.setContentAreaFilled(false);

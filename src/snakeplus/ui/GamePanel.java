@@ -139,6 +139,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         JLabel snakeIcon = new JLabel("\uD83D\uDC0D");
         snakeIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 22));
         snakeIcon.setForeground(new Color(34, 197, 94));
+        snakeIcon.setBorder(new javax.swing.border.EmptyBorder(8, 0, 0, 0)); // Add top padding for emoji
         JLabel titleLbl = new JLabel("SnakePlus");
         titleLbl.setFont(new Font("Segoe UI", Font.BOLD, 22));
         titleLbl.setForeground(new Color(30, 41, 59));

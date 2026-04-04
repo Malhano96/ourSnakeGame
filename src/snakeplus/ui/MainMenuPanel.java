@@ -65,7 +65,7 @@ public class MainMenuPanel extends JPanel {
 
         // Dynamic card height based on number of menu items
         int itemCount = isAdmin ? 6 : 5;
-        int cardH     = 160 + itemCount * 58;
+        int cardH     = 160 + itemCount * 70;
 
         JPanel card = UiHelper.makeCard();
         card.setPreferredSize(new Dimension(340, cardH));
