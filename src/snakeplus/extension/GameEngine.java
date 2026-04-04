@@ -312,8 +312,8 @@ public class GameEngine {
         }
     }
 
-    // Package-private — test access only
-    void clearWaitForTest() {
+    // Public test helper — clears the wait-for-first-key gate so updateMovement works in tests
+    public void clearWaitForTest() {
         waitingForFirstKey = false;
     }
 

@@ -69,6 +69,7 @@ class GameOverDataFlowTest {
         engine.setDifficulty(Difficulty.HARD);
         engine.setMap(MazeType.EMPTY);
         engine.initSession();
+        engine.clearWaitForTest();
 
         // Try to eat 3 food — snake may die before finishing
         for (int i = 0; i < 3 && !engine.isGameOver(); i++) {
@@ -121,5 +122,56 @@ class GameOverDataFlowTest {
         assertEquals(0, record.getScore());
         assertEquals(0, record.getFoodConsumed());
 
+    }
+
+    @Test
+    @DisplayName("ITC-04: CROSS maze records correct score with 2.0 maze multiplier")
+    void itc04_crossMazeMultiplierApplied() {
+        GameDataManager gdm = new GameDataManager(db);
+        GameEngine engine = new GameEngine(gdm);
+
+        engine.setDifficulty(Difficulty.EASY);   // multiplier = 1.0
+        engine.setMap(MazeType.CROSS);            // multiplier = 2.0
+        engine.initSession();
+        engine.clearWaitForTest();
+
+        // Try to eat 1 food
+        if (!engine.isGameOver()) {
+            int[] food = engine.getFoodPos();
+            moveTo(engine, food[0], food[1]);
+        }
+
+        if (!engine.isGameOver()) {
+            engine.processGameOver();
+        }
+
+        List<GameRecord> records = db.queryPlayerHistory(testUserID);
+        assertEquals(1, records.size());
+
+        GameRecord record = records.get(0);
+        int actualFood = record.getFoodConsumed();
+        // score = foodConsumed * 10 * difficulty(1.0) * maze(2.0)
+        int expectedScore = (int)(actualFood * 10 * Difficulty.EASY.getMultiplier() * MazeType.CROSS.getMultiplier());
+        assertEquals(expectedScore, record.getScore(),
+            "Score must apply both difficulty and maze multipliers");
+        assertEquals(MazeType.CROSS, record.getMazeType());
+    }
+
+    @Test
+    @DisplayName("ITC-04: duration is recorded as non-negative")
+    void itc04_durationNonNegative() {
+        GameDataManager gdm = new GameDataManager(db);
+        GameEngine engine = new GameEngine(gdm);
+
+        engine.setDifficulty(Difficulty.NORMAL);
+        engine.setMap(MazeType.EMPTY);
+        engine.initSession();
+        engine.clearWaitForTest();
+        engine.processGameOver();
+
+        List<GameRecord> records = db.queryPlayerHistory(testUserID);
+        assertEquals(1, records.size());
+        assertTrue(records.get(0).getDuration() >= 0,
+            "Duration must be zero or positive");
     }
 }

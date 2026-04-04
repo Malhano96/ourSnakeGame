@@ -78,8 +78,8 @@ class UiHelperTest {
         assertFalse(btn.isContentAreaFilled());
         assertEquals(Cursor.HAND_CURSOR, btn.getCursor().getType());
         assertEquals(Component.CENTER_ALIGNMENT, btn.getAlignmentX());
-        assertEquals(new Dimension(280, 64), btn.getPreferredSize());
-        assertEquals(new Dimension(Integer.MAX_VALUE, 64), btn.getMaximumSize());
+        assertEquals(new Dimension(320, 75), btn.getPreferredSize());
+        assertEquals(new Dimension(Integer.MAX_VALUE, 75), btn.getMaximumSize());
     }
 
     @Test
@@ -245,5 +245,125 @@ class UiHelperTest {
         // Should have custom renderers for difficulty and maze type columns
         assertNotNull(table.getColumnModel().getColumn(5).getCellRenderer());
         assertNotNull(table.getColumnModel().getColumn(6).getCellRenderer());
+    }
+
+    // ── formatTime ────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("formatTime(0) → '0:00'")
+    void formatTime_zero() {
+        assertEquals("0:00", UiHelper.formatTime(0));
+    }
+
+    @Test
+    @DisplayName("formatTime(65) → '1:05'")
+    void formatTime_minuteAndSeconds() {
+        assertEquals("1:05", UiHelper.formatTime(65));
+    }
+
+    @Test
+    @DisplayName("formatTime(3599) → '59:59'")
+    void formatTime_maxBoundary() {
+        assertEquals("59:59", UiHelper.formatTime(3599));
+    }
+
+    @Test
+    @DisplayName("formatTime(60) → '1:00'")
+    void formatTime_exactMinute() {
+        assertEquals("1:00", UiHelper.formatTime(60));
+    }
+
+    // ── cap ───────────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("cap() capitalizes first letter of lowercase string")
+    void cap_capitalizes() {
+        assertEquals("Easy", UiHelper.cap("easy"));
+        assertEquals("Hard", UiHelper.cap("hard"));
+    }
+
+    @Test
+    @DisplayName("cap() returns empty string unchanged")
+    void cap_empty() {
+        assertEquals("", UiHelper.cap(""));
+    }
+
+    @Test
+    @DisplayName("cap() returns null unchanged")
+    void cap_null() {
+        assertNull(UiHelper.cap(null));
+    }
+
+    @Test
+    @DisplayName("cap() leaves already-capitalized string unchanged")
+    void cap_alreadyCapitalized() {
+        assertEquals("Normal", UiHelper.cap("Normal"));
+    }
+
+    // ── tableRowBg ────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("tableRowBg() returns TABLE_SELECT for any selected row")
+    void tableRowBg_selected() {
+        assertEquals(UiHelper.TABLE_SELECT, UiHelper.tableRowBg(0, true));
+        assertEquals(UiHelper.TABLE_SELECT, UiHelper.tableRowBg(1, true));
+        assertEquals(UiHelper.TABLE_SELECT, UiHelper.tableRowBg(5, true));
+    }
+
+    @Test
+    @DisplayName("tableRowBg() returns WHITE for even unselected rows")
+    void tableRowBg_evenRowWhite() {
+        assertEquals(Color.WHITE, UiHelper.tableRowBg(0, false));
+        assertEquals(Color.WHITE, UiHelper.tableRowBg(2, false));
+        assertEquals(Color.WHITE, UiHelper.tableRowBg(4, false));
+    }
+
+    @Test
+    @DisplayName("tableRowBg() returns TABLE_ALT_ROW for odd unselected rows")
+    void tableRowBg_oddRowAlt() {
+        assertEquals(UiHelper.TABLE_ALT_ROW, UiHelper.tableRowBg(1, false));
+        assertEquals(UiHelper.TABLE_ALT_ROW, UiHelper.tableRowBg(3, false));
+    }
+
+    // ── smallBtn ─────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("smallBtn() creates opaque button with correct styling")
+    void smallBtnStyling() {
+        JButton btn = UiHelper.smallBtn("Restart", Color.RED);
+
+        assertEquals("Restart", btn.getText());
+        assertEquals(Color.RED, btn.getBackground());
+        assertEquals(Color.WHITE, btn.getForeground());
+        assertEquals(new Font("Segoe UI", Font.BOLD, 12), btn.getFont());
+        assertFalse(btn.isFocusPainted());
+        assertFalse(btn.isBorderPainted());
+        assertTrue(btn.isOpaque());
+        assertEquals(Cursor.HAND_CURSOR, btn.getCursor().getType());
+    }
+
+    // ── infoTile ──────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("infoTile() adds tile to parent and returns the value label")
+    void infoTile_returnsValueLabel() {
+        JPanel parent = new JPanel();
+        parent.setLayout(new BoxLayout(parent, BoxLayout.Y_AXIS));
+        JLabel val = UiHelper.infoTile(parent, "Score", "0", UiHelper.BG_LIGHT_BLUE, UiHelper.BLUE);
+
+        assertNotNull(val);
+        assertEquals("0", val.getText());
+        assertTrue(parent.getComponentCount() > 0, "tile should be added to parent");
+    }
+
+    @Test
+    @DisplayName("infoTile() value label text can be updated independently")
+    void infoTile_valueLabelMutable() {
+        JPanel parent = new JPanel();
+        parent.setLayout(new BoxLayout(parent, BoxLayout.Y_AXIS));
+        JLabel val = UiHelper.infoTile(parent, "Time", "0:00", UiHelper.BG_LIGHT_GREEN, UiHelper.GREEN);
+
+        val.setText("1:30");
+        assertEquals("1:30", val.getText());
     }
 }

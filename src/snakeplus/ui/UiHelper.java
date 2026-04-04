@@ -218,10 +218,6 @@ public class UiHelper {
         return primaryBtn(text, BTN_GREEN);
     }
 
-
-
-
-
     /**
      * Gradient menu button — matches MainMenuScreen.menuButton() in SnakePlus.java.
      * Label on the left, emoji on the right, painted via Graphics2D.
