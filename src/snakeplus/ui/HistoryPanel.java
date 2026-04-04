@@ -146,7 +146,7 @@ public class HistoryPanel extends JPanel {
                       : "Search by date, score, difficulty, or maze type...");
 
         diffCb   = UiHelper.styledCb(new String[]{"All Difficulties", "EASY", "NORMAL", "HARD"});
-        mazeCb   = UiHelper.styledCb(new String[]{"All Mazes", "EMPTY", "CROSS", "RANDOM"});
+        mazeCb   = UiHelper.styledCb(new String[]{"All Mazes", "EMPTY", "CROSS", "OBSTACLES"});
         sortCb   = UiHelper.styledCb(new String[]{"Sort by Date", "Sort by Score",
                                                     "Sort by Time", "Sort by Length"});
         orderBtn = new JButton("\u2193 Descending");
