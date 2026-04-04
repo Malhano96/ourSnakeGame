@@ -294,7 +294,7 @@ public class GameEngine {
         if (dir == null)
             return;
         Direction last = dirQueue.isEmpty() ? currentDirection : dirQueue.peekLast();
-        if (dir.opposite() != last && dirQueue.size() < 2) {
+        if (dir.opposite() != last && dirQueue.size() < 4) {
             dirQueue.add(dir);
         }
     }
