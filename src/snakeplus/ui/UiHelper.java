@@ -18,6 +18,7 @@ public class UiHelper {
     public static final Color PURPLE = new Color(126, 34, 206);
     public static final Color AMBER = new Color(245, 158, 11);
     public static final Color GRAY = new Color(107, 114, 128);
+    public static final Color CYAN = new Color(6, 182, 212);             // Dark cyan/teal
 
     // Background gradients
     public static final Color BG_START = new Color(72, 199, 116);
@@ -30,6 +31,8 @@ public class UiHelper {
     public static final Color BG_LIGHT_PURPLE = new Color(243, 232, 255);
     public static final Color BG_LIGHT_AMBER = new Color(254, 243, 199);
     public static final Color BG_LIGHT_GRAY = new Color(243, 244, 246);
+    public static final Color BG_LIGHT_CYAN = new Color(207, 250, 254);  // Light cyan 
+    public static final Color BG_DARK_CYAN = new Color(8, 145, 178);     // Dark cyan 
 
     // Alternate lighter BG for alternating table rows
     // Alternate lighter BG for alternating table rows
@@ -90,6 +93,7 @@ public class UiHelper {
                     fg = GREEN;
                     break;
                 case "normal":
+                    txt = "MEDIUM";
                     bg = BG_LIGHT_AMBER;
                     fg = AMBER;
                     break;
@@ -102,12 +106,13 @@ public class UiHelper {
                     fg = BLUE;
                     break;
                 case "random":
+                    txt = "OBSTACLES";
                     bg = BG_LIGHT_PURPLE;
                     fg = PURPLE;
                     break;
                 case "cross":
-                    bg = BG_LIGHT_GRAY;
-                    fg = GRAY;
+                    bg = BG_LIGHT_CYAN;
+                    fg = CYAN;
                     break;
                 default:
                     bg = Color.WHITE;
