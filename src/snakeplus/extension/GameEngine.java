@@ -284,20 +284,38 @@ public class GameEngine {
     }
 
     private void enqueueDirection(int code) {
-        Direction dir = switch (code) {
-            case KeyEvent.VK_UP -> Direction.UP;
-            case KeyEvent.VK_DOWN -> Direction.DOWN;
-            case KeyEvent.VK_LEFT -> Direction.LEFT;
-            case KeyEvent.VK_RIGHT -> Direction.RIGHT;
-            default -> null;
-        };
-        if (dir == null)
-            return;
-        Direction last = dirQueue.isEmpty() ? currentDirection : dirQueue.peekLast();
-        if (dir.opposite() != last && dirQueue.size() < 4) {
-            dirQueue.add(dir);
-        }
+    Direction dir = switch (code) {
+        case KeyEvent.VK_UP -> Direction.UP;
+        case KeyEvent.VK_DOWN -> Direction.DOWN;
+        case KeyEvent.VK_LEFT -> Direction.LEFT;
+        case KeyEvent.VK_RIGHT -> Direction.RIGHT;
+        default -> null;
+    };
+    if (dir == null) return;
+    
+    // Get the last queued direction, or current if queue is empty
+    Direction last = dirQueue.isEmpty() ? currentDirection : dirQueue.peekLast();
+    
+    // Rule 1: Cannot reverse direction (180° turn)
+    if (dir.opposite() == last) {
+        return;  // Ignore - would crash into itself
     }
+    
+    // Rule 2: Don't queue the same direction twice in a row
+    if (dir == last) {
+        return;  // Ignore duplicate
+    }
+    
+    // Rule 3: Keep queue manageable (max 4 is plenty)
+    if (dirQueue.size() < 4) {
+        dirQueue.add(dir);
+    }
+    }
+
+
+
+
+
 
     // Public test helper — clears the wait-for-first-key gate so updateMovement works in tests
     public void clearWaitForTest() {
