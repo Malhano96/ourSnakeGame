@@ -118,7 +118,7 @@ public class UiHelper {
         lbl.setForeground(color);
         lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        lbl.setBorder(new EmptyBorder(20, 0, 2, 0));//prevent top emojis clipping
+        lbl.setBorder(new EmptyBorder(25, 0, 2, 0));//prevent top emojis clipping - increased for larger emojis
 
         return lbl;
     }
