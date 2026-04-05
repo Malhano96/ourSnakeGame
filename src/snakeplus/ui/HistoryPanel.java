@@ -57,6 +57,9 @@ public class HistoryPanel extends JPanel {
     private JScrollPane         tableScroll;
     private JLabel              emptyLbl;
 
+
+    private JPanel              centerPanel;
+
     // ── constructors ──────────────────────────────────────────────────────────
 
     /** Standard player history panel (adminMode = false). */
@@ -143,7 +146,7 @@ public class HistoryPanel extends JPanel {
                       : "Search by date, score, difficulty, or maze type...");
 
         diffCb   = UiHelper.styledCb(new String[]{"All Difficulties", "EASY", "NORMAL", "HARD"});
-        mazeCb   = UiHelper.styledCb(new String[]{"All Mazes", "EMPTY", "CROSS", "RANDOM"});
+        mazeCb   = UiHelper.styledCb(new String[]{"All Mazes", "EMPTY", "CROSS", "OBSTACLES"});
         sortCb   = UiHelper.styledCb(new String[]{"Sort by Date", "Sort by Score",
                                                     "Sort by Time", "Sort by Length"});
         orderBtn = new JButton("\u2193 Descending");
@@ -226,10 +229,22 @@ public class HistoryPanel extends JPanel {
         emptyLbl.setPreferredSize(new Dimension(0, 200));
         emptyLbl.setVisible(false);
 
-        JPanel centerPanel = new JPanel(new BorderLayout());
+        // THIS IS MY BACKUP CODE...DO NOT DELETE!!!!!!!!!!!!
+        /*JPanel centerPanel = new JPanel(new BorderLayout());
         centerPanel.setBackground(Color.WHITE);
         centerPanel.add(tableScroll, BorderLayout.CENTER);
-        centerPanel.add(emptyLbl,    BorderLayout.SOUTH);
+        centerPanel.add(emptyLbl,    BorderLayout.SOUTH);*/
+        // THIS IS MY BACKUP CODE...DO NOT DELETE!!!!!!!!!!!!
+
+        centerPanel = new JPanel(new CardLayout());  // Note: assigning to field, not local variable
+        centerPanel.setBackground(Color.WHITE);
+        centerPanel.add(tableScroll, "TABLE");
+        centerPanel.add(emptyLbl, "EMPTY");
+
+
+
+
+
 
         // ── Back button ───────────────────────────────────────────────────────
         JButton back = UiHelper.primaryBtn(
@@ -372,13 +387,32 @@ public class HistoryPanel extends JPanel {
             countLbl.setText(f.size() + " of " + history.size() + " games");
 
         // Empty state
-        if (emptyLbl != null) {
+        // THIS IS MY BACKUP CODE...DO NOT DELETE!!!!!!!!!!!!
+        /*if (emptyLbl != null) {
             emptyLbl.setText(history.isEmpty()
                 ? "No game history found."
                 : "No results match your filters.");
             emptyLbl.setVisible(f.isEmpty());
         }
         if (tableScroll != null)
-            tableScroll.setVisible(!f.isEmpty());
+            tableScroll.setVisible(!f.isEmpty());*/
+
+
+        // Empty state - using CardLayout
+        if (emptyLbl != null && centerPanel != null) {
+            emptyLbl.setText(history.isEmpty()
+                ? "No game history found."
+                : "No results match your filters.");
+            
+            CardLayout cl = (CardLayout) centerPanel.getLayout();
+            if (f.isEmpty()) {
+                cl.show(centerPanel, "EMPTY");
+            } else {
+                cl.show(centerPanel, "TABLE");
+            }
+        }
+
+
+
     }
 }

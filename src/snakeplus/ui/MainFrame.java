@@ -214,7 +214,7 @@ public class MainFrame extends JFrame {
             Object[][] opts = {
                     { MazeType.EMPTY, "Empty", "\u2B1C", "Classic open field" },
                     { MazeType.CROSS, "Cross", "\u2795", "Fixed cross" },    // HEAVY PLUS SIGN EMOJI!!
-                    { MazeType.RANDOM, "Obstacles", "\uD83C\uDFB2", "Random blocks" }, // FULL DICE EMOJI!!!
+                    { MazeType.OBSTACLES, "Obstacles", "\uD83C\uDFB2", "Random blocks" }, // FULL DICE EMOJI!!!
             };
             for (Object[] o : opts) {
                 MazeType m = (MazeType) o[0];

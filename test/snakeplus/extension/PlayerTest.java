@@ -52,7 +52,7 @@ class PlayerTest {
         GameRecord r1 = new GameRecord("run1", playerID, 100, 60, 5, 10,
             Difficulty.NORMAL, MazeType.EMPTY, now, now, "");
         GameRecord r2 = new GameRecord("run2", playerID, 200, 90, 8, 20,
-            Difficulty.HARD, MazeType.RANDOM, now, now, "");
+            Difficulty.HARD, MazeType.OBSTACLES, now, now, "");
         db.saveGameRecord(r1);
         db.saveGameRecord(r2);
 
@@ -61,7 +61,7 @@ class PlayerTest {
         String hash2 = PasswordUtil.hash("Other123", salt2);
         int otherID = db.createUser("otherUser", hash2, salt2, UserRole.PLAYER);
         GameRecord r3 = new GameRecord("run3", otherID, 50, 30, 3, 5,
-            Difficulty.EASY, MazeType.EMPTY, now, now, "");
+            Difficulty.EASY, MazeType.OBSTACLES, now, now, "");
         db.saveGameRecord(r3);
 
         List<GameRecord> records = player.viewPersonalHistory(db);
@@ -94,17 +94,17 @@ class PlayerTest {
     }
 
     @Test
-    @DisplayName("TC-05: Select RANDOM updates activeMaze")
+    @DisplayName("TC-05: Select OBSTACLES updates activeMaze")
     void tc05_selectObstacles() {
-        player.selectMazeType(MazeType.RANDOM);
-        assertEquals(MazeType.RANDOM, player.getActiveMaze(),
-            "Active maze must update to RANDOM");
+        player.selectMazeType(MazeType.OBSTACLES);
+        assertEquals(MazeType.OBSTACLES, player.getActiveMaze(),
+            "Active maze must update to OBSTACLES");
     }
 
     @Test
-    @DisplayName("TC-05 path: select EMPTY after RANDOM reverts")
+    @DisplayName("TC-05 path: select EMPTY after OBSTACLES reverts")
     void tc05_revert() {
-        player.selectMazeType(MazeType.RANDOM);
+        player.selectMazeType(MazeType.OBSTACLES);
         player.selectMazeType(MazeType.EMPTY);
         assertEquals(MazeType.EMPTY, player.getActiveMaze(),
             "Maze must revert to EMPTY");
@@ -142,7 +142,7 @@ class PlayerTest {
     @DisplayName("TC-06: startGame does not throw")
     void tc06_startGameNoCrash() {
         player.selectDifficulty(Difficulty.HARD);
-        player.selectMazeType(MazeType.RANDOM);
+        player.selectMazeType(MazeType.OBSTACLES);
         assertDoesNotThrow(() -> player.startGame(db),
             "startGame must not throw with valid settings");
     }

@@ -104,6 +104,12 @@ public class DatabaseManager {
             st.execute(createUsers);
             st.execute(createGames);
             st.execute(createIndex);
+
+
+            // NEW: Migrate old RANDOM values to OBSTACLES
+            st.execute("UPDATE game_records SET maze_type = 'OBSTACLES' WHERE maze_type = 'RANDOM'");
+
+
         } catch (SQLException e) {
             System.err.println("[DB] Schema init error: " + e.getMessage());
         }

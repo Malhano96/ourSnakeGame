@@ -177,8 +177,8 @@ public class GameEngine {
 
         // Obstacles — depends on maze type
         // (CROSS uses static layout via isObstacleCell)
-        // (RANDOM generates positions — store in a List<int[]>)
-        if (activeMaze == MazeType.RANDOM) {
+        // (OBSTACLES generates positions — store in a List<int[]>)
+        if (activeMaze == MazeType.OBSTACLES) {
             generateRandomObstacles();
         }
 
@@ -284,20 +284,38 @@ public class GameEngine {
     }
 
     private void enqueueDirection(int code) {
-        Direction dir = switch (code) {
-            case KeyEvent.VK_UP -> Direction.UP;
-            case KeyEvent.VK_DOWN -> Direction.DOWN;
-            case KeyEvent.VK_LEFT -> Direction.LEFT;
-            case KeyEvent.VK_RIGHT -> Direction.RIGHT;
-            default -> null;
-        };
-        if (dir == null)
-            return;
-        Direction last = dirQueue.isEmpty() ? currentDirection : dirQueue.peekLast();
-        if (dir.opposite() != last && dirQueue.size() < 2) {
-            dirQueue.add(dir);
-        }
+    Direction dir = switch (code) {
+        case KeyEvent.VK_UP -> Direction.UP;
+        case KeyEvent.VK_DOWN -> Direction.DOWN;
+        case KeyEvent.VK_LEFT -> Direction.LEFT;
+        case KeyEvent.VK_RIGHT -> Direction.RIGHT;
+        default -> null;
+    };
+    if (dir == null) return;
+    
+    // Get the last queued direction, or current if queue is empty
+    Direction last = dirQueue.isEmpty() ? currentDirection : dirQueue.peekLast();
+    
+    // Rule 1: Cannot reverse direction (180° turn)
+    if (dir.opposite() == last) {
+        return;  // Ignore - would crash into itself
     }
+    
+    // Rule 2: Don't queue the same direction twice in a row
+    if (dir == last) {
+        return;  // Ignore duplicate
+    }
+    
+    // Rule 3: Keep queue manageable (max 4 is plenty)
+    if (dirQueue.size() < 4) {
+        dirQueue.add(dir);
+    }
+    }
+
+
+
+
+
 
     // Public test helper — clears the wait-for-first-key gate so updateMovement works in tests
     public void clearWaitForTest() {
@@ -307,61 +325,74 @@ public class GameEngine {
     // ── Movement (TC-19) ──────────────────────────────────────────────────────
 
     public void updateMovement() {
-        if (isPaused || gameOver || waitingForFirstKey)
-            return;
+    if (isPaused || gameOver || waitingForFirstKey)
+        return;
 
-        // Apply queued direction
-        if (!dirQueue.isEmpty()) {
-            Direction next = dirQueue.poll();
-            if (next.opposite() != currentDirection) {
-                currentDirection = next;
-            }
+    // Apply queued direction
+    if (!dirQueue.isEmpty()) {
+        Direction next = dirQueue.poll();
+        if (next.opposite() != currentDirection) {
+            currentDirection = next;
         }
-
-        int[] head = snakeBody.get(snakeBody.size() - 1);
-        int newRow = head[0], newCol = head[1];
-
-        switch (currentDirection) {
-            case RIGHT:
-                newCol++;
-                break;
-            case LEFT:
-                newCol--;
-                break;
-            case UP:
-                newRow--;
-                break;
-            case DOWN:
-                newRow++;
-                break;
-        }
-
-        // Wall collision
-        if (newRow < 0 || newRow >= GRID_SIZE || newCol < 0 || newCol >= GRID_SIZE) {
-            processGameOver();
-            return;
-        }
-
-        int[] newHead = new int[] { newRow, newCol };
-        snakeBody.add(newHead);
-
-        if (checkCollisions()) {
-            processGameOver();
-            return;
-        }
-
-        if (snakeEatsFood()) {
-            foodConsumed++;
-            currentScore = (int) (foodConsumed * 10 * getMultiplier() * getMazeMultiplier());
-            snakeLength++;
-            recordMove();
-            spawnFood();
-        } else {
-            recordMove();
-            snakeBody.remove(0);
-        }
-
     }
+
+    int[] head = snakeBody.get(snakeBody.size() - 1);
+    int newRow = head[0], newCol = head[1];
+
+    switch (currentDirection) {
+        case RIGHT: newCol++; break;
+        case LEFT:  newCol--; break;
+        case UP:    newRow--; break;
+        case DOWN:  newRow++; break;
+    }
+
+    // Wall collision check
+    if (newRow < 0 || newRow >= GRID_SIZE || newCol < 0 || newCol >= GRID_SIZE) {
+        processGameOver();
+        return;
+    }
+
+    int[] newHead = new int[] { newRow, newCol };
+
+    // FIX: Check collision BEFORE adding the head
+    // Check if new head position is an obstacle OR self-collision
+    if (isObstacleCell(newRow, newCol)) {
+        processGameOver();
+        return;
+    }
+    
+    // Check self-collision (would hit existing body)
+    for (int[] seg : snakeBody) {
+        if (seg[0] == newRow && seg[1] == newCol) {
+            processGameOver();
+            return;
+        }
+    }
+
+    // NOW add the head safely
+    snakeBody.add(newHead);
+
+    if (snakeEatsFood()) {
+        foodConsumed++;
+        currentScore = (int) (foodConsumed * 10 * getMultiplier() * getMazeMultiplier());
+        snakeLength++;
+        recordMove();
+        spawnFood();
+    } else {
+        recordMove();
+        snakeBody.remove(0);
+    }
+}
+
+    
+
+
+
+
+
+
+
+
 
     private double getMazeMultiplier() {
         return activeMaze.getMultiplier();
@@ -417,7 +448,7 @@ public class GameEngine {
         if (activeMaze == MazeType.CROSS) {
             return CROSS_LAYOUT[row][col];
         }
-        if (activeMaze == MazeType.RANDOM) {
+        if (activeMaze == MazeType.OBSTACLES) {
             return RANDOM_LAYOUT[row][col];
         }
         return false;
@@ -503,7 +534,7 @@ public class GameEngine {
         for (int r = 0; r < GRID_SIZE; r++)
             for (int c = 0; c < GRID_SIZE; c++)
                 panelCallback.setCellColor(r, c, COLOR_EMPTY);
-        if (activeMaze == MazeType.RANDOM || activeMaze == MazeType.CROSS)
+        if (activeMaze == MazeType.OBSTACLES || activeMaze == MazeType.CROSS)
             for (int r = 0; r < GRID_SIZE; r++)
                 for (int c = 0; c < GRID_SIZE; c++)
                     if (CROSS_LAYOUT[r][c])
