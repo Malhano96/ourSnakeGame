@@ -473,8 +473,21 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         if (difficulty != null)
             diffLabel.setText(difficulty.name().charAt(0)
                     + difficulty.name().substring(1).toLowerCase());
-        if (mazeType != null)
-            mazeLabel.setText(mazeType == MazeType.EMPTY ? "Empty" : "Obstacles");
+        if (mazeType != null) {
+        switch (mazeType) {
+            case EMPTY:
+                mazeLabel.setText("Empty");
+                break;
+            case CROSS:
+                mazeLabel.setText("Cross");
+                break;
+            case OBSTACLES:
+                mazeLabel.setText("Obstacles");
+                break;
+            default:
+                mazeLabel.setText("Unknown");
+            }
+        }
         if (board != null) board.repaint();   // ← THIS LINE
     }
 
