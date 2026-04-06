@@ -1,5 +1,6 @@
 package snakeplus.ui;
 
+import static snakeplus.TestHelper.findComponent;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 import javax.swing.*;
@@ -44,8 +45,8 @@ class SignUpPanelTest {
     @Test
     @DisplayName("SignUpPanel contains username and password fields")
     void hasInputFields() {
-        JTextField userField = TestUtil.findComponent(panel, JTextField.class);
-        JPasswordField passField = TestUtil.findComponent(panel, JPasswordField.class);
+        JTextField userField = findComponent(panel, JTextField.class);
+        JPasswordField passField = findComponent(panel, JPasswordField.class);
 
         assertNotNull(userField, "Username field should be present");
         assertNotNull(passField, "Password field should be present");
@@ -87,7 +88,7 @@ class SignUpPanelTest {
     @Test
     @DisplayName("SignUpPanel: error area initially empty")
     void errorInitiallyEmpty() {
-        JTextArea msgArea = TestUtil.findComponent(panel, JTextArea.class);
+        JTextArea msgArea = findComponent(panel, JTextArea.class);
         assertNotNull(msgArea);
         assertTrue(msgArea.getText().isBlank() || msgArea.getText().equals(" "));
     }

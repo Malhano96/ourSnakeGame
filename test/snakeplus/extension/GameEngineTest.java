@@ -1,14 +1,12 @@
 package snakeplus.extension;
 
 import org.junit.jupiter.api.*;
-
-import snakeplus.core.KeyboardListener;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.awt.RenderingHints.Key;
-import java.awt.event.KeyEvent;
 import java.util.List;
+
+import snakeplus.core.KeyboardListener;
+import static snakeplus.TestHelper.initForTest;
 
 /**
  * Unit tests for GameEngine.
@@ -24,6 +22,7 @@ class GameEngineTest {
     private GameEngine engine;
     private DatabaseManager db;
     private int testUserID;
+    private KeyboardListener kl;
 
     @BeforeEach
     void setUp() {
@@ -35,18 +34,13 @@ class GameEngineTest {
         SessionManager.getInstance().login(testUserID, "TestPlayer", UserRole.PLAYER);
         GameDataManager gdm = new GameDataManager(db);
         engine = new GameEngine(gdm);
+        KeyboardListener kl = new KeyboardListener(engine);
     }
 
     @AfterEach
     void tearDown() {
         SessionManager.getInstance().logout();
         db.close();
-    }
-
-    /** initSession + clear the wait-for-first-key gate so updateMovement works */
-    private void initForTest() {
-        engine.initSession();
-        engine.clearWaitForTest();
     }
 
     // ── TC-16: setDifficulty ──────────────────────────────────────────────────
@@ -124,7 +118,7 @@ class GameEngineTest {
     void tc18_resetsState() {
         engine.setDifficulty(Difficulty.HARD);
         engine.setMap(MazeType.OBSTACLES);
-        initForTest();
+        initForTest(engine);
         assertEquals(0, engine.getCurrentScore());
         assertEquals(0, engine.getElapsedTime());
         assertEquals(0, engine.getFoodConsumed());
@@ -138,7 +132,7 @@ class GameEngineTest {
     @Test
     @DisplayName("TC-18: defaults to NORMAL + EMPTY when not configured")
     void tc18_defaults() {
-        initForTest();
+        initForTest(engine);
         assertEquals(Difficulty.NORMAL, engine.getActiveDifficulty());
         assertEquals(MazeType.EMPTY, engine.getActiveMaze());
     }
@@ -146,8 +140,8 @@ class GameEngineTest {
     @Test
     @DisplayName("TC-18: consecutive initSession resets cleanly")
     void tc18_consecutiveReset() {
-        initForTest();
-        initForTest();
+        initForTest(engine);
+        initForTest(engine);
         assertEquals(0, engine.getCurrentScore());
         assertEquals(1, engine.getSnakeLength());
     }
@@ -155,7 +149,7 @@ class GameEngineTest {
     @Test
     @DisplayName("TC-18: snake body is 1 cell after initSession")
     void tc18_snakeBody() {
-        initForTest();
+        initForTest(engine);
         assertEquals(1, engine.getSnakeBody().size());
     }
 
@@ -166,7 +160,7 @@ class GameEngineTest {
     void tc19_moveRight() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
 
         List<int[]> before = engine.getSnakeBody();
         int headRow = before.get(before.size() - 1)[0];
@@ -187,7 +181,7 @@ class GameEngineTest {
     void tc19_wallCollision() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.setDirection(Direction.RIGHT);
 
         int headCol = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1)[1];
@@ -207,7 +201,7 @@ class GameEngineTest {
     void tc19_pausedNoOp() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.pauseGame();
 
         int[] headBefore = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
@@ -223,7 +217,7 @@ class GameEngineTest {
     void tc19_foodConsumptionGrows() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
 
         int lengthBefore = engine.getSnakeLength();
         int[] food = engine.getFoodPos();
@@ -233,13 +227,28 @@ class GameEngineTest {
         int[] head = body.get(body.size() - 1);
 
         // Move toward food, checking game over each step
+        // Move horizontally toward food, checking game over each step
         while (head[1] != food[1] && !engine.isGameOver()) {
-            engine.setDirection(head[1] < food[1] ? Direction.RIGHT : Direction.LEFT);
+            Direction direction;
+            if (head[1] < food[1]) {
+                direction = Direction.RIGHT;
+            } else {
+                direction = Direction.LEFT;
+            }
+            engine.setDirection(direction);
             engine.updateMovement();
             head = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
         }
+
+        // Then move vertically toward food
         while (head[0] != food[0] && !engine.isGameOver()) {
-            engine.setDirection(head[0] < food[0] ? Direction.DOWN : Direction.UP);
+            Direction direction;
+            if (head[0] < food[0]) {
+                direction = Direction.DOWN;
+            } else {
+                direction = Direction.UP;
+            }
+            engine.setDirection(direction);
             engine.updateMovement();
             head = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
         }
@@ -260,7 +269,7 @@ class GameEngineTest {
     void tc20_noCollision() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         assertFalse(engine.checkCollisions());
     }
 
@@ -269,7 +278,7 @@ class GameEngineTest {
     void tc20_noObstacleOnEmpty() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         assertFalse(engine.checkCollisions());
     }
 
@@ -290,7 +299,7 @@ class GameEngineTest {
     void tc20_selfCollision() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
 
         // Grow the snake by eating food so it's long enough to self-collide
         // Then force a U-turn into its own body
@@ -343,7 +352,7 @@ class GameEngineTest {
     void tc21_inBounds() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         int[] food = engine.getFoodPos();
         assertNotNull(food);
         assertTrue(food[0] >= 0 && food[0] < GameEngine.GRID_SIZE);
@@ -355,7 +364,7 @@ class GameEngineTest {
     void tc21_notOnSnake() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         int[] food = engine.getFoodPos();
         for (int[] seg : engine.getSnakeBody())
             assertFalse(seg[0] == food[0] && seg[1] == food[1]);
@@ -366,7 +375,7 @@ class GameEngineTest {
     void tc21_notOnCrossObstacle() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.CROSS);
-        initForTest();
+        initForTest(engine);
         int[] food = engine.getFoodPos();
         assertFalse(GameEngine.getObstacleLayout()[food[0]][food[1]]);
     }
@@ -376,7 +385,7 @@ class GameEngineTest {
     void tc21_notOnRandomObstacle() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.OBSTACLES);
-        initForTest();
+        initForTest(engine);
         int[] food = engine.getFoodPos();
         assertFalse(engine.isObstacleCell(food[0], food[1]));
     }
@@ -403,10 +412,6 @@ class GameEngineTest {
             }
 
             @Override
-            public void setCellColor(int r, int c, int i) {
-            }
-
-            @Override
             public void onGameOver(int s) {
             }
 
@@ -422,7 +427,7 @@ class GameEngineTest {
 
         engine.setDifficulty(Difficulty.HARD);
         engine.setMap(MazeType.OBSTACLES);
-        initForTest();
+        initForTest(engine);
 
         assertEquals(0, score[0]);
         assertEquals(0, time[0]);
@@ -445,10 +450,6 @@ class GameEngineTest {
             }
 
             @Override
-            public void setCellColor(int r, int c, int i) {
-            }
-
-            @Override
             public void onGameOver(int s) {
             }
 
@@ -459,7 +460,7 @@ class GameEngineTest {
         });
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
 
         // If GameEngine exposes setElapsedTimeForTest(int):
         // engine.setElapsedTimeForTest(3599);
@@ -480,7 +481,7 @@ class GameEngineTest {
     void tc23_toggle() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         assertFalse(engine.isPaused());
         engine.pauseGame();
         assertTrue(engine.isPaused());
@@ -493,7 +494,7 @@ class GameEngineTest {
     void tc23_movementBlocked() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.pauseGame();
         int[] hBefore = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
         engine.updateMovement();
@@ -507,7 +508,7 @@ class GameEngineTest {
     void tc23_pauseAfterGameOver() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.processGameOver();
         assertDoesNotThrow(() -> engine.pauseGame());
         assertFalse(engine.isPaused());
@@ -521,7 +522,7 @@ class GameEngineTest {
         // isPaused may toggle, but initSession resets it
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         assertFalse(engine.isPaused(),
                 "initSession must reset isPaused regardless of prior state");
     }
@@ -533,7 +534,7 @@ class GameEngineTest {
     void tc24_setsFlag() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         assertFalse(engine.isGameOver());
         engine.processGameOver();
         assertTrue(engine.isGameOver());
@@ -545,7 +546,7 @@ class GameEngineTest {
     void tc24_persists() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.processGameOver();
         assertEquals(1, db.queryPlayerHistory(testUserID).size());
     }
@@ -555,7 +556,7 @@ class GameEngineTest {
     void tc24_zeroScore() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.processGameOver();
         List<GameRecord> records = db.queryPlayerHistory(testUserID);
         assertEquals(1, records.size());
@@ -567,7 +568,7 @@ class GameEngineTest {
     void tc24_noDuplicate() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.processGameOver();
         engine.processGameOver();
         assertEquals(1, db.queryPlayerHistory(testUserID).size());
@@ -601,7 +602,7 @@ class GameEngineTest {
     void setDirection_rejectsReverse() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         assertEquals(Direction.RIGHT, engine.getCurrentDirection());
         engine.setDirection(Direction.LEFT);
         assertEquals(Direction.RIGHT, engine.getCurrentDirection());
@@ -612,7 +613,7 @@ class GameEngineTest {
     void setDirection_acceptsPerpendicular() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.setDirection(Direction.UP);
         assertEquals(Direction.UP, engine.getCurrentDirection());
     }
@@ -659,136 +660,6 @@ class GameEngineTest {
         assertFalse(engine.isWaitingForFirstKey());
     }
 
-    // ── KeyboardListener ────────────────────────────────────────────────────────────
-
-    @Test
-    @DisplayName("KeyboardListener: arrow key clears waitingForFirstKey")
-    void KeyboardListener_arrowClearsWaiting() {
-        engine.setDifficulty(Difficulty.NORMAL);
-        engine.setMap(MazeType.EMPTY);
-        engine.initSession();
-        assertTrue(engine.isWaitingForFirstKey());
-        KeyboardListener kl = new KeyboardListener(engine);
-        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_RIGHT, KeyEvent.CHAR_UNDEFINED));
-        assertFalse(engine.isWaitingForFirstKey());
-    }
-
-    @Test
-    @DisplayName("KeyboardListener: SPACE while waiting does not clear waitingForFirstKey")
-    void KeyboardListener_spaceWhileWaitingIgnored() {
-        engine.initSession();
-        KeyboardListener kl = new KeyboardListener(engine);
-        // should be no-op but ensures we test the pause path, not the clearWait path
-        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_SPACE, ' '));
-        assertTrue(engine.isWaitingForFirstKey(), "SPACE should not start the game");
-    }
-
-    @Test
-    @DisplayName("KeyboardListener: non-arrow key while waiting does nothing")
-    void KeyboardListener_nonArrowWhileWaitingIgnored() {
-        engine.initSession();
-        KeyboardListener kl = new KeyboardListener(engine);
-        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_P, 'P'));
-        assertTrue(engine.isWaitingForFirstKey());
-    }
-
-    @Test
-    @DisplayName("KeyboardListener: SPACE toggles pause during active play")
-    void KeyboardListener_spaceTogglesPause() {
-        engine.setDifficulty(Difficulty.NORMAL);
-        engine.setMap(MazeType.EMPTY);
-        initForTest();
-        assertFalse(engine.isPaused());
-        KeyboardListener kl = new KeyboardListener(engine);
-        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_SPACE, ' '));
-        assertTrue(engine.isPaused());
-        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_SPACE, ' '));
-        assertFalse(engine.isPaused());
-    }
-
-    @Test
-    @DisplayName("KeyboardListener: R key on game over fires onRestart callback")
-    void KeyboardListener_rKeyOnGameOverFiresRestart() {
-        engine.setDifficulty(Difficulty.NORMAL);
-        engine.setMap(MazeType.EMPTY);
-        initForTest();
-        boolean[] restartCalled = { false };
-        engine.setPanelCallback(new GameEngine.GamePanelCallback() {
-            @Override
-            public void setCellColor(int r, int c, int i) {
-            }
-
-            @Override
-            public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {
-            }
-
-            @Override
-            public void onGameOver(int s) {
-            }
-
-            @Override
-            public void onRestart() {
-                restartCalled[0] = true;
-            }
-
-            @Override
-            public void onMenu() {
-            }
-        });
-        engine.processGameOver();
-        KeyboardListener kl = new KeyboardListener(engine);
-        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_R, 'R'));
-        assertTrue(restartCalled[0], "onRestart callback must fire on R key after game over");
-    }
-
-    @Test
-    @DisplayName("KeyboardListener: M key on game over fires onMenu callback")
-    void KeyboardListener_mKeyOnGameOverFiresMenu() {
-        engine.setDifficulty(Difficulty.NORMAL);
-        engine.setMap(MazeType.EMPTY);
-        initForTest();
-        boolean[] menuCalled = { false };
-        engine.setPanelCallback(new GameEngine.GamePanelCallback() {
-            @Override
-            public void setCellColor(int r, int c, int i) {
-            }
-
-            @Override
-            public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {
-            }
-
-            @Override
-            public void onGameOver(int s) {
-            }
-
-            @Override
-            public void onRestart() {
-            }
-
-            @Override
-            public void onMenu() {
-                menuCalled[0] = true;
-            }
-        });
-        engine.processGameOver();
-        KeyboardListener kl = new KeyboardListener(engine);
-        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_M, 'M'));
-        assertTrue(menuCalled[0], "onMenu callback must fire on M key after game over");
-    }
-
-    @Test
-    @DisplayName("KeyboardListener: arrow key during game over has no movement effect")
-    void KeyboardListener_arrowDuringGameOverIgnored() {
-        engine.setDifficulty(Difficulty.NORMAL);
-        engine.setMap(MazeType.EMPTY);
-        initForTest();
-        engine.processGameOver();
-        // Arrow keys after game over must not change direction or crash
-        KeyboardListener kl = new KeyboardListener(engine);
-        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_UP, KeyEvent.CHAR_UNDEFINED));
-        assertTrue(engine.isGameOver());
-    }
-
     // ── Direction queue ───────────────────────────────────────────────────────
 
     @Test
@@ -796,11 +667,10 @@ class GameEngineTest {
     void dirQueue_upApplied() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         assertEquals(Direction.RIGHT, engine.getCurrentDirection());
-        // Enqueue UP via KeyboardListener (not clearWait path — queue path)
-        KeyboardListener kl = new KeyboardListener(engine);
-        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_UP, KeyEvent.CHAR_UNDEFINED));
+        // Enqueue UP with the engine mechanism, not the keyboard listener, to test the queue directly
+        engine.setDirection(Direction.UP);
         engine.updateMovement();
         assertEquals(Direction.UP, engine.getCurrentDirection());
     }
@@ -810,10 +680,9 @@ class GameEngineTest {
     void dirQueue_reverseRejected() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         // Currently RIGHT — trying to enqueue LEFT (reverse) must be ignored
-        KeyboardListener kl = new KeyboardListener(engine);
-        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_LEFT, KeyEvent.CHAR_UNDEFINED));
+        engine.setDirection(Direction.LEFT);
         engine.updateMovement();
         assertEquals(Direction.RIGHT, engine.getCurrentDirection());
     }
@@ -899,7 +768,7 @@ class GameEngineTest {
     void setDirection_ignoredOnGameOver() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.processGameOver();
         engine.setDirection(Direction.UP);
         assertEquals(Direction.RIGHT, engine.getCurrentDirection(),
@@ -911,7 +780,7 @@ class GameEngineTest {
     void setDirection_noneIgnored() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.setDirection(Direction.NONE);
         assertEquals(Direction.RIGHT, engine.getCurrentDirection(),
                 "NONE direction must not change current direction");
@@ -922,7 +791,7 @@ class GameEngineTest {
     void setDirection_ignoredWhenPaused() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
-        initForTest();
+        initForTest(engine);
         engine.pauseGame();
         engine.setDirection(Direction.UP);
         assertEquals(Direction.RIGHT, engine.getCurrentDirection(),

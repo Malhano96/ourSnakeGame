@@ -15,8 +15,6 @@ public class GameDataManager {
     private DatabaseManager db;
     private String runID;
     private int userID;
-    // foodCount hould NOT be owned by GameDataManager, rather GameEngine
-    private long startTimeMillis;
     private List<Direction> moveList;
     private LocalDateTime timestampStart;
 
@@ -36,9 +34,6 @@ public class GameDataManager {
 
         // initialize move list
         this.moveList = new ArrayList<>();
-
-        // star timer
-        this.startTimeMillis = System.currentTimeMillis();
     }
 
     /** Generate unique run identifier. TC-26. */
@@ -54,21 +49,6 @@ public class GameDataManager {
         if (direction != null && moveList != null) { // Ensure a valid move is selected
             moveList.add(direction); // append to a list based on the direction input identified from GameEngine
         }
-    }
-
-    /**
-     * Backwards-compatible finalization for methods that don't pass duration.
-     * Uses tracking start time if available.
-     */
-    public boolean finalizeGameData(int finalScore, int snakeLength, int foodConsumed,
-            Difficulty difficulty, MazeType mazeType) {
-        int durationSeconds = 0;
-        if (this.startTimeMillis > 0) {
-            durationSeconds = (int) ((System.currentTimeMillis() - this.startTimeMillis) / 1000L);
-            if (durationSeconds < 0)
-                durationSeconds = 0;
-        }
-        return finalizeGameData(finalScore, snakeLength, foodConsumed, difficulty, mazeType, durationSeconds);
     }
 
     /**
@@ -88,7 +68,7 @@ public class GameDataManager {
         }
 
         // USE the durationSeconds passed from GamePanel instead of calculating
-        int duration = durationSeconds; // ← CHANGE THIS
+        int duration = durationSeconds;
 
         // create end timestamp
         LocalDateTime timestampEnd = LocalDateTime.now();

@@ -16,8 +16,6 @@ import snakeplus.extension.MazeType;
  * Cards: "login", "signup", "menu", "difficulty", "maze", "game", "history",
  * "admin"
  *
- * Cards: "login", "signup", "menu", "game", "history", "admin"
- *
  * Updated by Part 4 (Majed): stores screen references so showCard() can
  * call lifecycle hooks (reset / refresh) on each navigation.
  *

@@ -1,6 +1,9 @@
 package snakeplus.ui;
 
 import org.junit.jupiter.api.*;
+
+import static snakeplus.TestHelper.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 import java.awt.*;
 
@@ -62,7 +65,7 @@ class GamePanelTest {
     void hasGridArea() {
         panel.startGame();
         // The board/grid should be a JPanel in BorderLayout.CENTER
-        assertNotNull(TestUtil.findComponent(panel, javax.swing.JPanel.class),
+        assertNotNull(findComponent(panel, javax.swing.JPanel.class),
                 "GamePanel should contain a grid panel");
     }
 
@@ -71,7 +74,7 @@ class GamePanelTest {
     void hasHUDLabels() {
         panel.startGame();
         // HUD should have at least one JLabel showing score/time/etc.
-        assertNotNull(TestUtil.findComponent(panel, javax.swing.JLabel.class),
+        assertNotNull(findComponent(panel, javax.swing.JLabel.class),
                 "GamePanel should contain HUD labels");
     }
 

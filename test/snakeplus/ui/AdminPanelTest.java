@@ -1,6 +1,6 @@
 package snakeplus.ui;
 
-import static snakeplus.ui.TestUtil.findComponent;
+import static snakeplus.TestHelper.*;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.*;
 import snakeplus.extension.*;
@@ -92,19 +92,4 @@ class AdminPanelTest {
         assertTrue(table.getRowCount() >= 0);
     }
 
-    private JButton findButtonByText(java.awt.Container parent, String text) {
-        for (java.awt.Component child : parent.getComponents()) {
-            if (child instanceof JButton btn) {
-                if (btn.getText() != null && btn.getText().toLowerCase().contains(text.toLowerCase())) {
-                    return btn;
-                }
-            }
-            if (child instanceof java.awt.Container container) {
-                JButton found = findButtonByText(container, text);
-                if (found != null)
-                    return found;
-            }
-        }
-        return null;
-    }
 }

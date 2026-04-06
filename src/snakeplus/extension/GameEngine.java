@@ -31,15 +31,10 @@ public class GameEngine {
 
     public static final int GRID_SIZE = 20;
 
-    private static final int COLOR_SNAKE = 0;
-    private static final int COLOR_EMPTY = 2;
-    private static final int COLOR_OBSTACLE = 3;
-
     private final LinkedList<Direction> dirQueue = new LinkedList<>();
     private boolean waitingForFirstKey;
     private long gameStartTime;
     private long gameEndTime;
-    private int tickCount;
     private Timer clockTimer; // separate 1-second timer for elapsed time
     // existing gameTimer stays for movement ticks
 
@@ -100,7 +95,6 @@ public class GameEngine {
      * Keeps GameEngine fully decoupled from Swing.
      */
     public interface GamePanelCallback {
-        void setCellColor(int row, int col, int colorIndex);
 
         void updateHUD(int score, int elapsedSeconds, int snakeBodyLen,
                 Difficulty difficulty, MazeType mazeType);
@@ -119,10 +113,6 @@ public class GameEngine {
         this.activeDifficulty = Difficulty.NORMAL;
         this.activeMaze = MazeType.EMPTY;
         this.currentDirection = Direction.RIGHT;
-    }
-
-    public GameEngine() {
-        this(null);
     }
 
     // ── Configuration (TC-16, TC-17) ──────────────────────────────────────────
@@ -164,7 +154,6 @@ public class GameEngine {
         gameStartTime = 0; // ← NEW from Majed
         currentScore = 0;
         elapsedTime = 0;
-        tickCount = 0;
         foodConsumed = 0;
         snakeLength = 1;
         dirQueue.clear(); // ← NEW from Majed
@@ -181,7 +170,6 @@ public class GameEngine {
             generateRandomObstacles();
         }
 
-        paintFullBoard();
         spawnFood();
         if (gameDataManager != null)
             gameDataManager.startTracking();
@@ -475,23 +463,6 @@ public class GameEngine {
             return;
         if (dir != Direction.NONE && dir.opposite() != currentDirection)
             currentDirection = dir;
-    }
-
-    // ── Board painting ────────────────────────────────────────────────────────
-
-    private void paintFullBoard() {
-        if (panelCallback == null)
-            return;
-        for (int r = 0; r < GRID_SIZE; r++)
-            for (int c = 0; c < GRID_SIZE; c++)
-                panelCallback.setCellColor(r, c, COLOR_EMPTY);
-        if (activeMaze == MazeType.OBSTACLES || activeMaze == MazeType.CROSS)
-            for (int r = 0; r < GRID_SIZE; r++)
-                for (int c = 0; c < GRID_SIZE; c++)
-                    if (CROSS_LAYOUT[r][c])
-                        panelCallback.setCellColor(r, c, COLOR_OBSTACLE);
-        for (int[] seg : snakeBody)
-            panelCallback.setCellColor(seg[0], seg[1], COLOR_SNAKE);
     }
 
     // ── Getters ───────────────────────────────────────────────────────────────

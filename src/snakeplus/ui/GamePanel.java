@@ -427,13 +427,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     // ── GameEngine.GamePanelCallback ──────────────────────────────────────────
 
     @Override
-    public void setCellColor(int row, int col, int colorIndex) {
-        // Board reads from engine directly; just request repaint
-        if (board != null)
-            board.repaint();
-    }
-
-    @Override
     public void updateHUD(int score, int elapsedSeconds, int snakeLen,
             Difficulty difficulty, MazeType mazeType) {
         scoreLabel.setText("Score: " + score);

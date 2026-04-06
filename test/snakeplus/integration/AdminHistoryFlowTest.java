@@ -17,14 +17,12 @@ import java.util.List;
 class AdminHistoryFlowTest {
 
     private DatabaseManager db;
-    private Administrator admin;
 
     @BeforeEach
     void setUp() {
         db = new DatabaseManager(":memory:");
         String salt = PasswordUtil.generateSalt();
         int adminId = db.createUser("admin", PasswordUtil.hash("AdminP1", salt), salt, UserRole.ADMIN);
-        this.admin = new Administrator(adminId, "admin", PasswordUtil.hash("AdminP1", salt));
         SessionManager.getInstance().login(adminId, "admin", UserRole.ADMIN);
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         String s2 = PasswordUtil.generateSalt();
@@ -42,13 +40,6 @@ class AdminHistoryFlowTest {
         SessionManager.getInstance().logout();
         db.close();
 
-    }
-
-    @Test
-    @DisplayName("ITC-06: Admin retrieves all records via viewGlobalHistory()")
-    void itc06_adminViewGlobalHistory() {
-        List<GameRecord> records = admin.viewGlobalHistory(db);
-        assertEquals(3, records.size(), "viewGlobalHistory must return all users' records");
     }
 
     @Test

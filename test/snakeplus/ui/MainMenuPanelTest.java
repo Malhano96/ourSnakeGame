@@ -84,13 +84,4 @@ class MainMenuPanelTest {
         assertEquals(6, count, "Admin menu has 6 buttons");
     }
 
-    // ── Utility ──────────────────────────────────────────────────────────────
-    // static List<JButton> findAllButtons(Container parent) {
-    // List<JButton> buttons = new ArrayList<>();
-    // for (Component c : parent.getComponents()) {
-    // if (c instanceof JButton) buttons.add((JButton) c);
-    // if (c instanceof Container) buttons.addAll(findAllButtons((Container) c));
-    // }
-    // return buttons;
-    // }
 }

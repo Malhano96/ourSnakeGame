@@ -238,15 +238,6 @@ public class HistoryPanel extends JPanel {
         emptyLbl.setPreferredSize(new Dimension(0, 200));
         emptyLbl.setVisible(false);
 
-        // THIS IS MY BACKUP CODE...DO NOT DELETE!!!!!!!!!!!!
-        /*
-         * JPanel centerPanel = new JPanel(new BorderLayout());
-         * centerPanel.setBackground(Color.WHITE);
-         * centerPanel.add(tableScroll, BorderLayout.CENTER);
-         * centerPanel.add(emptyLbl, BorderLayout.SOUTH);
-         */
-        // THIS IS MY BACKUP CODE...DO NOT DELETE!!!!!!!!!!!!
-
         centerPanel = new JPanel(new CardLayout()); // Note: assigning to field, not local variable
         centerPanel.setBackground(Color.WHITE);
         centerPanel.add(tableScroll, "TABLE");

@@ -2,7 +2,9 @@ package snakeplus.integration;
 
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
+
 import snakeplus.extension.*;
+
 import java.util.List;
 
 /**
@@ -22,9 +24,15 @@ class GameOverDataFlowTest {
     private DatabaseManager db;
     private int testUserID;
 
+    // Drives the snake via engine.setDirection() + engine.updateMovement() directly,
+    // NOT through KeyboardListener. The listener uses enqueueDirection() (buffered,
+    // drained by the game timer) and triggers beginPlay() on the first key, which
+    // starts a real Swing Timer that would race with this synchronous loop. ITC-04
+    // tests the GameEngine -> GameDataManager -> DB pipeline, so the listener adds
+    // no value and breaks determinism.
+
     @BeforeEach
     void setUp() {
-
         db = new DatabaseManager(":memory:");
         // add salt to encode password
         String salt = PasswordUtil.generateSalt();

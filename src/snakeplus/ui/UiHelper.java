@@ -35,7 +35,6 @@ public class UiHelper {
     public static final Color BG_DARK_CYAN = new Color(8, 145, 178); // Dark cyan
 
     // Alternate lighter BG for alternating table rows
-    // Alternate lighter BG for alternating table rows
     public static final Color BG_LIGHTER_RED = new Color(255, 240, 240);
     public static final Color BG_LIGHTER_GREEN = new Color(240, 255, 240);
     public static final Color BG_LIGHTER_PURPLE = new Color(250, 245, 255);

@@ -48,9 +48,4 @@ public class Administrator extends User {
 
         return true;
     }
-
-    /** Fetch all players' game records. ITC-06. */
-    public List<GameRecord> viewGlobalHistory(DatabaseManager db) {
-        return db.queryGlobalHistory();
-    }
 }
