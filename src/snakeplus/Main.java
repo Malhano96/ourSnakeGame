@@ -1,7 +1,8 @@
 package snakeplus;
 
-import snakeplus.ui.MainFrame;
 import javax.swing.SwingUtilities;
+
+import snakeplus.ui.MainFrame;
 
 /**
  * SnakePlus entry point.
@@ -14,7 +15,7 @@ public class Main {
         SwingUtilities.invokeLater(() -> {
             MainFrame frame = new MainFrame();
             frame.setTitle("SnakePlus");
-            frame.setSize(1024, 768);
+            frame.setSize(1280, 800);
             frame.setLocationRelativeTo(null);
             frame.setDefaultCloseOperation(MainFrame.EXIT_ON_CLOSE);
             frame.setVisible(true);

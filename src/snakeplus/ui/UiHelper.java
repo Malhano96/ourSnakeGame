@@ -405,14 +405,19 @@ public class UiHelper {
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         p.setBackground(Color.WHITE);
         p.setBorder(new EmptyBorder(12, 16, 8, 16));
+
         JLabel t = centred(titleText, 16, Font.BOLD, TEXT_DARK);
         t.setFont(new Font("Segoe UI Emoji", Font.BOLD, 16));
         t.setForeground(TEXT_DARK);
         t.setBorder(new EmptyBorder(6, 0, 2, 0));// prevents clipping
+        t.setAlignmentX(Component.CENTER_ALIGNMENT); 
+
         JLabel s = new JLabel(subtitle);
         s.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         s.setForeground(TEXT_GRAY);
         s.setBorder(new EmptyBorder(2, 0, 4, 0));// clipping
+        s.setAlignmentX(Component.CENTER_ALIGNMENT); 
+        
         p.add(t);
         p.add(Box.createVerticalStrut(4));
         p.add(s);
