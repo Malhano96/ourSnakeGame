@@ -8,48 +8,51 @@ import snakeplus.extension.InputValidator;
 import snakeplus.extension.User;
 
 /**
- * Sign-up screen — username + password fields, sign-up button, back-to-login link.
+ * Sign-up screen — username + password fields, sign-up button, back-to-login
+ * link.
  * A3 Section 15.3, UC-01.
  * Owner: Part 4 (Majed).
  * Test cases: ITC-01
  *
  * Visual design matches the perfect reference version:
- *   - Same diagonal gradient background as LoginPanel (green → indigo)
- *   - Centred white card with rounded border
- *   - 🐍 SnakePlus logo, "Sign Up" subtitle
- *   - Username + Password input fields
- *   - Green "Sign Up" primary button
- *   - Blue link back to Login
- *   - Red wrapping error label (InputValidator messages or "Invalid Credentials")
- *   - On success: shows "Sign-up successful! Please log in." then navigates to login
+ * - Same diagonal gradient background as LoginPanel (green → indigo)
+ * - Centred white card with rounded border
+ * - 🐍 SnakePlus logo, "Sign Up" subtitle
+ * - Username + Password input fields
+ * - Green "Sign Up" primary button
+ * - Blue link back to Login
+ * - Red wrapping error label (InputValidator messages or "Invalid Credentials")
+ * - On success: shows "Sign-up successful! Please log in." then navigates to
+ * login
  *
  * ITC-01 flow:
- *   1. User fills in username + password and clicks "Sign Up"
- *   2. InputValidator validates format rules
- *   3. User.register() checks uniqueness via DatabaseManager.checkUsernameExists()
- *   4. On success: DatabaseManager.createUser() inserts record
- *   5. Panel shows success message, then navigates to "login"
+ * 1. User fills in username + password and clicks "Sign Up"
+ * 2. InputValidator validates format rules
+ * 3. User.register() checks uniqueness via
+ * DatabaseManager.checkUsernameExists()
+ * 4. On success: DatabaseManager.createUser() inserts record
+ * 5. Panel shows success message, then navigates to "login"
  *
  * Boundary cases (from ITC-01 spec):
- *   - Empty fields                     → "Invalid Credentials"
- *   - Username already exists          → "Invalid Credentials"
- *   - Username < 3 or > 20 chars       → InputValidator error message
- *   - Username non-alphanumeric        → InputValidator error message
- *   - Password < 8 chars               → InputValidator error message
- *   - Password missing upper/lower/digit → InputValidator error message
+ * - Empty fields → "Invalid Credentials"
+ * - Username already exists → "Invalid Credentials"
+ * - Username < 3 or > 20 chars → InputValidator error message
+ * - Username non-alphanumeric → InputValidator error message
+ * - Password < 8 chars → InputValidator error message
+ * - Password missing upper/lower/digit → InputValidator error message
  */
 public class SignUpPanel extends JPanel {
 
-    private final MainFrame       frame;
+    private final MainFrame frame;
     private final DatabaseManager db;
 
-    private JTextField     userField;
+    private JTextField userField;
     private JPasswordField passField;
-    private JTextArea      msgArea;
+    private JTextArea msgArea;
 
     public SignUpPanel(MainFrame frame) {
         this.frame = frame;
-        this.db    = new DatabaseManager("snakeplus_data/snakeplus.db");
+        this.db = new DatabaseManager("snakeplus_data/snakeplus.db");
         setLayout(new GridBagLayout());
         buildUI();
     }
@@ -60,7 +63,7 @@ public class SignUpPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setPaint(new GradientPaint(0, 0, UiHelper.BG_START,
-                                      getWidth(), getHeight(), UiHelper.BG_END));
+                getWidth(), getHeight(), UiHelper.BG_END));
         g2.fillRect(0, 0, getWidth(), getHeight());
     }
 
@@ -68,56 +71,56 @@ public class SignUpPanel extends JPanel {
      * Builds (or rebuilds) the card UI from scratch.
      * Called on construction and by reset() so fields are always fresh.
      */
-private void buildUI() {
+    private void buildUI() {
         removeAll();
 
         JPanel card = UiHelper.makeCard();
-        card.setPreferredSize(new Dimension(360, 600));  // Increased height for better spacing
+        card.setPreferredSize(new Dimension(360, 600)); // Increased height for better spacing
 
         // Logo row
-        JLabel icon  = UiHelper.centred("\uD83D\uDC0D", 30, Font.PLAIN,  UiHelper.BTN_GREEN);
-        JLabel title = UiHelper.centred("SnakePlus",    28, Font.BOLD,   UiHelper.TEXT_DARK);
-        JLabel sub   = UiHelper.centred("Sign Up",      20, Font.BOLD,   UiHelper.TEXT_DARK);
+        JLabel icon = UiHelper.centred("\uD83D\uDC0D", 30, Font.PLAIN, UiHelper.BTN_GREEN);
+        JLabel title = UiHelper.centred("SnakePlus", 28, Font.BOLD, UiHelper.TEXT_DARK);
+        JLabel sub = UiHelper.centred("Sign Up", 20, Font.BOLD, UiHelper.TEXT_DARK);
 
         // Input fields
         userField = UiHelper.inputField();
         passField = UiHelper.passwordField();
 
-    // ── Password requirements hint (centered, like other elements) ─────────────
-    JPanel hintPanel = new JPanel();
-    hintPanel.setLayout(new BoxLayout(hintPanel, BoxLayout.Y_AXIS));
-    hintPanel.setBackground(Color.WHITE);
-    hintPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // ── Password requirements hint (centered, like other elements) ─────────────
+        JPanel hintPanel = new JPanel();
+        hintPanel.setLayout(new BoxLayout(hintPanel, BoxLayout.Y_AXIS));
+        hintPanel.setBackground(Color.WHITE);
+        hintPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-    JLabel hintTitle = new JLabel("Password must contain:");
-    hintTitle.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-    hintTitle.setForeground(UiHelper.TEXT_GRAY);
-    hintTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel hintTitle = new JLabel("Password must contain:");
+        hintTitle.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        hintTitle.setForeground(UiHelper.TEXT_GRAY);
+        hintTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-    JLabel lengthReq = new JLabel("• At least 8 characters");
-    JLabel upperReq  = new JLabel("• At least 1 uppercase letter (A-Z)");
-    JLabel lowerReq  = new JLabel("• At least 1 lowercase letter (a-z)");
-    JLabel digitReq  = new JLabel("• At least 1 number (0-9)");
-    JLabel noSymbolReq = new JLabel("• Letters and numbers only (no symbols: !@#$% etc.)");
+        JLabel lengthReq = new JLabel("• At least 8 characters");
+        JLabel upperReq = new JLabel("• At least 1 uppercase letter (A-Z)");
+        JLabel lowerReq = new JLabel("• At least 1 lowercase letter (a-z)");
+        JLabel digitReq = new JLabel("• At least 1 number (0-9)");
+        JLabel noSymbolReq = new JLabel("• Letters and numbers only (no symbols: !@#$% etc.)");
 
-    Font hintFont = new Font("Segoe UI", Font.PLAIN, 10);
-    Color hintColor = new Color(107, 114, 128);
+        Font hintFont = new Font("Segoe UI", Font.PLAIN, 10);
+        Color hintColor = new Color(107, 114, 128);
 
-    for (JLabel lbl : new JLabel[]{lengthReq, upperReq, lowerReq, digitReq, noSymbolReq}) {
-        lbl.setFont(hintFont);
-        lbl.setForeground(hintColor);
-        lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
-    }
+        for (JLabel lbl : new JLabel[] { lengthReq, upperReq, lowerReq, digitReq, noSymbolReq }) {
+            lbl.setFont(hintFont);
+            lbl.setForeground(hintColor);
+            lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+        }
 
-    hintPanel.add(hintTitle);
-    hintPanel.add(Box.createVerticalStrut(2));
-    hintPanel.add(lengthReq);
-    hintPanel.add(upperReq);
-    hintPanel.add(lowerReq);
-    hintPanel.add(digitReq);
-    hintPanel.add(noSymbolReq);
-    card.add(hintPanel);
-    card.add(Box.createVerticalStrut(8));
+        hintPanel.add(hintTitle);
+        hintPanel.add(Box.createVerticalStrut(2));
+        hintPanel.add(lengthReq);
+        hintPanel.add(upperReq);
+        hintPanel.add(lowerReq);
+        hintPanel.add(digitReq);
+        hintPanel.add(noSymbolReq);
+        card.add(hintPanel);
+        card.add(Box.createVerticalStrut(8));
         // Message area
         msgArea = new JTextArea(" ");
         msgArea.setFont(new Font("Segoe UI", Font.PLAIN, 12));
@@ -145,14 +148,22 @@ private void buildUI() {
         });
 
         // Assemble
-        card.add(icon);                              card.add(Box.createVerticalStrut(2));
-        card.add(title);                             card.add(Box.createVerticalStrut(4));
-        card.add(sub);                               card.add(Box.createVerticalStrut(24));
-        card.add(UiHelper.fieldBlock("Username", userField)); card.add(Box.createVerticalStrut(14));
-        card.add(UiHelper.fieldBlock("Password", passField)); card.add(Box.createVerticalStrut(6));
-        card.add(hintPanel);                         card.add(Box.createVerticalStrut(8));
-        card.add(msgArea);                           card.add(Box.createVerticalStrut(4));
-        card.add(signupBtn);                         card.add(Box.createVerticalStrut(14));
+        card.add(icon);
+        card.add(Box.createVerticalStrut(2));
+        card.add(title);
+        card.add(Box.createVerticalStrut(4));
+        card.add(sub);
+        card.add(Box.createVerticalStrut(24));
+        card.add(UiHelper.fieldBlock("Username", userField));
+        card.add(Box.createVerticalStrut(14));
+        card.add(UiHelper.fieldBlock("Password", passField));
+        card.add(Box.createVerticalStrut(6));
+        card.add(hintPanel);
+        card.add(Box.createVerticalStrut(8));
+        card.add(msgArea);
+        card.add(Box.createVerticalStrut(4));
+        card.add(signupBtn);
+        card.add(Box.createVerticalStrut(14));
         card.add(loginLnk);
 
         add(card);
@@ -168,18 +179,18 @@ private void buildUI() {
     // ── core sign-up logic — covers ITC-01 ───────────────────────────────────
     /**
      * ITC-01 happy path:
-     *   1. Validate format with InputValidator (username rules, password rules).
-     *   2. Call User.register() which checks uniqueness and inserts into DB.
-     *   3. Show success message then navigate to login.
+     * 1. Validate format with InputValidator (username rules, password rules).
+     * 2. Call User.register() which checks uniqueness and inserts into DB.
+     * 3. Show success message then navigate to login.
      *
      * Boundary failures:
-     *   - Empty fields              → "Invalid Credentials"
-     *   - Bad username format       → InputValidator.getUsernameError()
-     *   - Bad password format       → InputValidator.getPasswordError()
-     *   - Username already taken    → "Invalid Credentials"
+     * - Empty fields → "Invalid Credentials"
+     * - Bad username format → InputValidator.getUsernameError()
+     * - Bad password format → InputValidator.getPasswordError()
+     * - Username already taken → "Invalid Credentials"
      */
     private void handleSignUp() {
-        setMsg(" ", false);  // clear
+        setMsg(" ", false); // clear
 
         String username = userField.getText().trim();
         String password = new String(passField.getPassword()).trim();
@@ -215,7 +226,8 @@ private void buildUI() {
 
         // ITC-01 expected outcome: "Sign-up successful! Please log in."
         setMsg("Sign-up successful! Please log in.", false);
-        revalidate(); repaint();
+        revalidate();
+        repaint();
 
         // Navigate to login after a brief pause so user can read the message
         Timer delay = new Timer(1400, e -> {
@@ -238,6 +250,7 @@ private void buildUI() {
     private void setMsg(String msg, boolean isError) {
         msgArea.setForeground(isError ? UiHelper.ERROR_RED : UiHelper.SUCCESS_GRN);
         msgArea.setText((msg == null || msg.isBlank()) ? " " : msg);
-        if (msgArea.getParent() != null) msgArea.getParent().revalidate();
+        if (msgArea.getParent() != null)
+            msgArea.getParent().revalidate();
     }
 }

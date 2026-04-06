@@ -13,28 +13,26 @@ import snakeplus.extension.UserRole;
  * A3 Section 15.3, UC-03.
  * Owner: Part 4 (Majed).
  *
- * Player sees:  New Game | Game Difficulty | Maze Type | History | Exit
- * Admin sees:   all of the above + Admin Panel
+ * Player sees: New Game | Game Difficulty | Maze Type | History | Exit
+ * Admin sees: all of the above + Admin Panel
  *
  * Visual design matches the perfect reference version:
- *   - Full-screen diagonal gradient (green-400 → teal-blue)
- *   - Centred white card
- *   - 🐍 SnakePlus logo + "Welcome, {username}!" + optional "Admin Access" badge
- *   - Gradient buttons (green → teal-blue) with label left, emoji right
- *   - Exit logs out and returns to LoginPanel
+ * - Full-screen diagonal gradient (green-400 → teal-blue)
+ * - Centred white card
+ * - 🐍 SnakePlus logo + "Welcome, {username}!" + optional "Admin Access" badge
+ * - Gradient buttons (green → teal-blue) with label left, emoji right
+ * - Exit logs out and returns to LoginPanel
  *
  * SessionManager.getCurrentRole() == ADMIN → show "Admin Panel" button.
  */
 public class MainMenuPanel extends JPanel {
-
-
 
     private final MainFrame frame;
 
     // Current difficulty and maze selections (owned by the menu,
     // written into SessionManager / Player before starting a game)
     private Difficulty selectedDifficulty = Difficulty.NORMAL;
-    private MazeType   selectedMaze       = MazeType.EMPTY;
+    private MazeType selectedMaze = MazeType.EMPTY;
 
     public MainMenuPanel(MainFrame frame) {
         this.frame = frame;
@@ -48,7 +46,7 @@ public class MainMenuPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setPaint(new GradientPaint(0, 0, UiHelper.BG_START,
-                                      getWidth(), getHeight(), UiHelper.BG_END));
+                getWidth(), getHeight(), UiHelper.BG_END));
         g2.fillRect(0, 0, getWidth(), getHeight());
     }
 
@@ -60,25 +58,27 @@ public class MainMenuPanel extends JPanel {
         removeAll();
 
         SessionManager session = SessionManager.getInstance();
-        String  username = session.getCurrentUserName();
-        boolean isAdmin  = session.getCurrentRole() == UserRole.ADMIN;
+        String username = session.getCurrentUserName();
+        boolean isAdmin = session.getCurrentRole() == UserRole.ADMIN;
 
         // Dynamic card height based on number of menu items
         int itemCount = isAdmin ? 6 : 5;
-        int cardH     = 160 + itemCount * 70;
+        int cardH = 160 + itemCount * 70;
 
         JPanel card = UiHelper.makeCard();
         card.setPreferredSize(new Dimension(340, cardH));
 
         // ── header ───────────────────────────────────────────────────────────
-        JLabel icon    = UiHelper.centred("\uD83D\uDC0D", 32, Font.PLAIN,  UiHelper.TEXT_GREEN);
-        JLabel title   = UiHelper.centred("SnakePlus",    28, Font.BOLD,   UiHelper.TEXT_DARK);
+        JLabel icon = UiHelper.centred("\uD83D\uDC0D", 32, Font.PLAIN, UiHelper.TEXT_GREEN);
+        JLabel title = UiHelper.centred("SnakePlus", 28, Font.BOLD, UiHelper.TEXT_DARK);
         JLabel welcome = UiHelper.centred("Welcome, " + (username != null ? username : "") + "!",
-                                  14, Font.PLAIN, UiHelper.TEXT_GRAY);
+                14, Font.PLAIN, UiHelper.TEXT_GRAY);
 
-        card.add(icon);    card.add(Box.createVerticalStrut(2));
-        
-        card.add(title);   card.add(Box.createVerticalStrut(4));
+        card.add(icon);
+        card.add(Box.createVerticalStrut(2));
+
+        card.add(title);
+        card.add(Box.createVerticalStrut(4));
         card.add(welcome);
 
         if (isAdmin) {
@@ -90,26 +90,26 @@ public class MainMenuPanel extends JPanel {
         // ── menu items: {label, emoji, action} ───────────────────────────────
         // All items declared upfront; admin item filtered below
         Object[][] items = {
-            { "New Game",        "\uD83C\uDFAE", "game"       },
-            { "Game Difficulty", "\u26A1",       "difficulty" },
-            { "Maze Type",       "\uD83E\uDDE9", "maze"       },
-            { "History",         "\uD83D\uDCCA", "history"    },
-            { "Admin Panel",     "\uD83D\uDC51", "admin"      },
-            { "Exit",            "\uD83D\uDEAA", null          },
+                { "New Game", "\uD83C\uDFAE", "game" },
+                { "Game Difficulty", "\u26A1", "difficulty" },
+                { "Maze Type", "\uD83E\uDDE9", "maze" },
+                { "History", "\uD83D\uDCCA", "history" },
+                { "Admin Panel", "\uD83D\uDC51", "admin" },
+                { "Exit", "\uD83D\uDEAA", null },
         };
 
         for (Object[] item : items) {
             String action = (String) item[2];
 
             // Skip Admin Panel for non-admin users
-            if ("admin".equals(action) && !isAdmin) continue;
+            if ("admin".equals(action) && !isAdmin)
+                continue;
 
             JButton btn = UiHelper.menuButton((String) item[0], (String) item[1]);
             btn.addActionListener(e -> handleAction(action));
             card.add(btn);
             card.add(Box.createVerticalStrut(10));
         }
-
 
         add(card);
         revalidate();
@@ -124,18 +124,29 @@ public class MainMenuPanel extends JPanel {
             return;
         }
         switch (action) {
-            case "game"       -> frame.showCard("game");
-            case "history"    -> frame.showCard("history");
-            case "admin"      -> frame.showCard("admin");
+            case "game" -> frame.showCard("game");
+            case "history" -> frame.showCard("history");
+            case "admin" -> frame.showCard("admin");
             case "difficulty" -> frame.showCard("difficulty");
-            case "maze"       -> frame.showCard("maze");
+            case "maze" -> frame.showCard("maze");
         }
     }
 
     // ── public accessors + setters used by DifficultyPanel / MazePanel ───────
-    public Difficulty getSelectedDifficulty()            { return selectedDifficulty; }
-    public MazeType   getSelectedMaze()                  { return selectedMaze; }
-    public void       setSelectedDifficulty(Difficulty d){ selectedDifficulty = d; }
-    public void       setSelectedMaze(MazeType m)        { selectedMaze = m; }
+    public Difficulty getSelectedDifficulty() {
+        return selectedDifficulty;
+    }
+
+    public MazeType getSelectedMaze() {
+        return selectedMaze;
+    }
+
+    public void setSelectedDifficulty(Difficulty d) {
+        selectedDifficulty = d;
+    }
+
+    public void setSelectedMaze(MazeType m) {
+        selectedMaze = m;
+    }
 
 }

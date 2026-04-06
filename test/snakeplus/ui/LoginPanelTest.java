@@ -82,10 +82,12 @@ class LoginPanelTest {
     @SuppressWarnings("unchecked")
     static <T extends Component> T findComponent(Container parent, Class<T> type) {
         for (Component c : parent.getComponents()) {
-            if (type.isInstance(c)) return (T) c;
+            if (type.isInstance(c))
+                return (T) c;
             if (c instanceof Container) {
                 T found = findComponent((Container) c, type);
-                if (found != null) return found;
+                if (found != null)
+                    return found;
             }
         }
         return null;
@@ -100,7 +102,8 @@ class LoginPanelTest {
             }
             if (c instanceof Container container) {
                 JButton found = findButtonByText(container, text);
-                if (found != null) return found;
+                if (found != null)
+                    return found;
             }
         }
         return null;

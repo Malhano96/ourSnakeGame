@@ -18,10 +18,9 @@ import java.util.List;
  * Owner: Yiorgio (Part 1 — DB Foundation)
  *
  * Flow: GameEngine.processGameOver() → GameDataManager.finalizeGameData()
- *   → db.saveGameRecord() → SQLException
- *   → app does NOT crash, game over screen still displays
+ * → db.saveGameRecord() → SQLException
+ * → app does NOT crash, game over screen still displays
  */
-
 
 @DisplayName("ITC-08: Database Connection Failure")
 class DBFailureFlowTest {
@@ -82,18 +81,17 @@ class DBFailureFlowTest {
         assertFalse(db.checkConnection());
 
         GameRecord record = new GameRecord(
-            "run-test-001",
-            SessionManager.getInstance().getCurrentUserID(),
-            100,
-            30,
-            5,
-            2,
-            Difficulty.NORMAL,
-            MazeType.EMPTY,
-            LocalDateTime.now().minusSeconds(30),
-            LocalDateTime.now(),
-            "RIGHT,RIGHT,DOWN"
-        );
+                "run-test-001",
+                SessionManager.getInstance().getCurrentUserID(),
+                100,
+                30,
+                5,
+                2,
+                Difficulty.NORMAL,
+                MazeType.EMPTY,
+                LocalDateTime.now().minusSeconds(30),
+                LocalDateTime.now(),
+                "RIGHT,RIGHT,DOWN");
 
         assertFalse(db.saveGameRecord(record));
     }
@@ -108,22 +106,21 @@ class DBFailureFlowTest {
         assertTrue(db.checkConnection());
 
         GameRecord record = new GameRecord(
-            "run-retry-001",
-            SessionManager.getInstance().getCurrentUserID(),
-            200, 60, 5, 3,
-            Difficulty.NORMAL, MazeType.EMPTY,
-            java.time.LocalDateTime.now().minusSeconds(60),
-            java.time.LocalDateTime.now(),
-            "UP,RIGHT,DOWN"
-        );
+                "run-retry-001",
+                SessionManager.getInstance().getCurrentUserID(),
+                200, 60, 5, 3,
+                Difficulty.NORMAL, MazeType.EMPTY,
+                java.time.LocalDateTime.now().minusSeconds(60),
+                java.time.LocalDateTime.now(),
+                "UP,RIGHT,DOWN");
 
         assertTrue(db.saveGameRecord(record),
-            "Save must succeed after reconnect");
+                "Save must succeed after reconnect");
 
         List<GameRecord> records = db.queryPlayerHistory(
-            SessionManager.getInstance().getCurrentUserID());
+                SessionManager.getInstance().getCurrentUserID());
         assertEquals(1, records.size(),
-            "Record must be persisted after reconnect + save");
+                "Record must be persisted after reconnect + save");
     }
 
     @Test
@@ -141,29 +138,29 @@ class DBFailureFlowTest {
     void itc08_noPartialRecords() {
         // Insert one good record first
         GameRecord good = new GameRecord(
-            "run-good", SessionManager.getInstance().getCurrentUserID(),
-            100, 30, 5, 2, Difficulty.NORMAL, MazeType.EMPTY,
-            LocalDateTime.now().minusSeconds(30), LocalDateTime.now(), "UP,RIGHT");
+                "run-good", SessionManager.getInstance().getCurrentUserID(),
+                100, 30, 5, 2, Difficulty.NORMAL, MazeType.EMPTY,
+                LocalDateTime.now().minusSeconds(30), LocalDateTime.now(), "UP,RIGHT");
         assertTrue(db.saveGameRecord(good));
 
         int countBefore = db.queryPlayerHistory(
-            SessionManager.getInstance().getCurrentUserID()).size();
+                SessionManager.getInstance().getCurrentUserID()).size();
         assertEquals(1, countBefore);
 
         // Kill connection, attempt save
         db.close();
 
         GameRecord bad = new GameRecord(
-            "run-bad", SessionManager.getInstance().getCurrentUserID(),
-            200, 60, 8, 4, Difficulty.HARD, MazeType.OBSTACLES,
-            LocalDateTime.now().minusSeconds(60), LocalDateTime.now(), "DOWN,LEFT");
+                "run-bad", SessionManager.getInstance().getCurrentUserID(),
+                200, 60, 8, 4, Difficulty.HARD, MazeType.OBSTACLES,
+                LocalDateTime.now().minusSeconds(60), LocalDateTime.now(), "DOWN,LEFT");
         assertFalse(db.saveGameRecord(bad));
 
         // Reconnect and verify count unchanged
         assertTrue(db.reconnect());
         int countAfter = db.queryPlayerHistory(
-            SessionManager.getInstance().getCurrentUserID()).size();
+                SessionManager.getInstance().getCurrentUserID()).size();
         assertEquals(countBefore, countAfter,
-            "Failed save must not leave partial records in DB");
+                "Failed save must not leave partial records in DB");
     }
 }

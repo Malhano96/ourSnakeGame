@@ -43,10 +43,10 @@ class GameEngineTest {
         engine.clearWaitForTest();
     }
 
-
     // ── TC-16: setDifficulty ──────────────────────────────────────────────────
 
-    @Test @DisplayName("TC-16: EASY → multiplier 1.0, delay 100")
+    @Test
+    @DisplayName("TC-16: EASY → multiplier 1.0, delay 100")
     void tc16_easy() {
         engine.setDifficulty(Difficulty.EASY);
         assertEquals(Difficulty.EASY, engine.getActiveDifficulty());
@@ -54,7 +54,8 @@ class GameEngineTest {
         assertEquals(200, Difficulty.EASY.getTimerDelay());
     }
 
-    @Test @DisplayName("TC-16: HARD → multiplier 2.0, delay 50")
+    @Test
+    @DisplayName("TC-16: HARD → multiplier 2.0, delay 50")
     void tc16_hard() {
         engine.setDifficulty(Difficulty.HARD);
         assertEquals(Difficulty.HARD, engine.getActiveDifficulty());
@@ -62,14 +63,16 @@ class GameEngineTest {
         assertEquals(100, Difficulty.HARD.getTimerDelay());
     }
 
-    @Test @DisplayName("TC-16: NORMAL → multiplier 1.5, delay 70")
+    @Test
+    @DisplayName("TC-16: NORMAL → multiplier 1.5, delay 70")
     void tc16_normal() {
         engine.setDifficulty(Difficulty.NORMAL);
         assertEquals(1.5, Difficulty.NORMAL.getMultiplier(), 0.001);
         assertEquals(150, Difficulty.NORMAL.getTimerDelay());
     }
 
-    @Test @DisplayName("TC-16 boundary: null difficulty ignored — previous kept")
+    @Test
+    @DisplayName("TC-16 boundary: null difficulty ignored — previous kept")
     void tc16_nullIgnored() {
         engine.setDifficulty(Difficulty.EASY);
         assertDoesNotThrow(() -> engine.setDifficulty(null));
@@ -78,26 +81,30 @@ class GameEngineTest {
 
     // ── TC-17: setMap ─────────────────────────────────────────────────────────
 
-    @Test @DisplayName("TC-17: setMap(EMPTY)")
+    @Test
+    @DisplayName("TC-17: setMap(EMPTY)")
     void tc17_empty() {
         engine.setMap(MazeType.EMPTY);
         assertEquals(MazeType.EMPTY, engine.getActiveMaze());
     }
 
-    @Test @DisplayName("TC-17: setMap(RANDOM)")
+    @Test
+    @DisplayName("TC-17: setMap(RANDOM)")
     void tc17_RANDOM() {
         engine.setMap(MazeType.OBSTACLES);
         assertEquals(MazeType.OBSTACLES, engine.getActiveMaze());
     }
 
-    @Test @DisplayName("TC-17: setMap reverts correctly")
+    @Test
+    @DisplayName("TC-17: setMap reverts correctly")
     void tc17_revert() {
         engine.setMap(MazeType.OBSTACLES);
         engine.setMap(MazeType.EMPTY);
         assertEquals(MazeType.EMPTY, engine.getActiveMaze());
     }
 
-    @Test @DisplayName("TC-17 boundary: null maze ignored")
+    @Test
+    @DisplayName("TC-17 boundary: null maze ignored")
     void tc17_nullIgnored() {
         engine.setMap(MazeType.OBSTACLES);
         assertDoesNotThrow(() -> engine.setMap(null));
@@ -106,7 +113,8 @@ class GameEngineTest {
 
     // ── TC-18: initSession ────────────────────────────────────────────────────
 
-    @Test @DisplayName("TC-18: resets all state to initial values")
+    @Test
+    @DisplayName("TC-18: resets all state to initial values")
     void tc18_resetsState() {
         engine.setDifficulty(Difficulty.HARD);
         engine.setMap(MazeType.OBSTACLES);
@@ -121,14 +129,16 @@ class GameEngineTest {
         assertNotNull(engine.getFoodPos());
     }
 
-    @Test @DisplayName("TC-18: defaults to NORMAL + EMPTY when not configured")
+    @Test
+    @DisplayName("TC-18: defaults to NORMAL + EMPTY when not configured")
     void tc18_defaults() {
         initForTest();
         assertEquals(Difficulty.NORMAL, engine.getActiveDifficulty());
-        assertEquals(MazeType.EMPTY,    engine.getActiveMaze());
+        assertEquals(MazeType.EMPTY, engine.getActiveMaze());
     }
 
-    @Test @DisplayName("TC-18: consecutive initSession resets cleanly")
+    @Test
+    @DisplayName("TC-18: consecutive initSession resets cleanly")
     void tc18_consecutiveReset() {
         initForTest();
         initForTest();
@@ -136,7 +146,8 @@ class GameEngineTest {
         assertEquals(1, engine.getSnakeLength());
     }
 
-    @Test @DisplayName("TC-18: snake body is 1 cell after initSession")
+    @Test
+    @DisplayName("TC-18: snake body is 1 cell after initSession")
     void tc18_snakeBody() {
         initForTest();
         assertEquals(1, engine.getSnakeBody().size());
@@ -144,7 +155,8 @@ class GameEngineTest {
 
     // ── TC-19: updateMovement ─────────────────────────────────────────────────
 
-    @Test @DisplayName("TC-19: RIGHT move advances head col by 1")
+    @Test
+    @DisplayName("TC-19: RIGHT move advances head col by 1")
     void tc19_moveRight() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -160,11 +172,12 @@ class GameEngineTest {
         assertFalse(engine.isGameOver(), "Should not be game over on first right move");
         List<int[]> after = engine.getSnakeBody();
         int[] newHead = after.get(after.size() - 1);
-        assertEquals(headRow,     newHead[0]);
+        assertEquals(headRow, newHead[0]);
         assertEquals(headCol + 1, newHead[1]);
     }
 
-    @Test @DisplayName("TC-19: moving into right wall triggers game over")
+    @Test
+    @DisplayName("TC-19: moving into right wall triggers game over")
     void tc19_wallCollision() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -175,13 +188,16 @@ class GameEngineTest {
         int movesNeeded = (GameEngine.GRID_SIZE - 1) - headCol;
         for (int i = 0; i < movesNeeded; i++) {
             engine.updateMovement();
-            if (engine.isGameOver()) break;
+            if (engine.isGameOver())
+                break;
         }
-        if (!engine.isGameOver()) engine.updateMovement();
+        if (!engine.isGameOver())
+            engine.updateMovement();
         assertTrue(engine.isGameOver());
     }
 
-    @Test @DisplayName("TC-19: updateMovement is no-op when paused")
+    @Test
+    @DisplayName("TC-19: updateMovement is no-op when paused")
     void tc19_pausedNoOp() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -224,16 +240,17 @@ class GameEngineTest {
 
         if (!engine.isGameOver()) {
             assertTrue(engine.getSnakeLength() > lengthBefore,
-                "Snake length must increase after eating food");
+                    "Snake length must increase after eating food");
             assertTrue(engine.getFoodConsumed() > 0,
-                "Food consumed counter must increment");
+                    "Food consumed counter must increment");
         }
         // If game over before reaching food, test is inconclusive — not a failure
     }
 
     // ── TC-20: checkCollisions ────────────────────────────────────────────────
 
-    @Test @DisplayName("TC-20: no collision on initial position")
+    @Test
+    @DisplayName("TC-20: no collision on initial position")
     void tc20_noCollision() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -241,7 +258,8 @@ class GameEngineTest {
         assertFalse(engine.checkCollisions());
     }
 
-    @Test @DisplayName("TC-20: no obstacle collision on EMPTY maze")
+    @Test
+    @DisplayName("TC-20: no obstacle collision on EMPTY maze")
     void tc20_noObstacleOnEmpty() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -249,11 +267,15 @@ class GameEngineTest {
         assertFalse(engine.checkCollisions());
     }
 
-    @Test @DisplayName("TC-20: obstacle layout has obstacle cells")
+    @Test
+    @DisplayName("TC-20: obstacle layout has obstacle cells")
     void tc20_obstacleLayoutHasRANDOM() {
         boolean[][] layout = GameEngine.getObstacleLayout();
         int count = 0;
-        for (boolean[] row : layout) for (boolean cell : row) if (cell) count++;
+        for (boolean[] row : layout)
+            for (boolean cell : row)
+                if (cell)
+                    count++;
         assertTrue(count > 0);
     }
 
@@ -284,7 +306,8 @@ class GameEngineTest {
                 engine.updateMovement();
                 head = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
             }
-            if (!engine.isGameOver()) eaten++;
+            if (!engine.isGameOver())
+                eaten++;
         }
 
         if (!engine.isGameOver() && engine.getSnakeLength() >= 5) {
@@ -303,12 +326,14 @@ class GameEngineTest {
             // We verify the mechanism exists but can't guarantee it triggers every run
         }
         // This test primarily validates that self-collision detection exists.
-        // The wall collision test (tc19_wallCollision) confirms game-over mechanics work.
+        // The wall collision test (tc19_wallCollision) confirms game-over mechanics
+        // work.
     }
 
     // ── TC-21: spawnFood ──────────────────────────────────────────────────────
 
-    @Test @DisplayName("TC-21: food position is within grid bounds")
+    @Test
+    @DisplayName("TC-21: food position is within grid bounds")
     void tc21_inBounds() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -319,7 +344,8 @@ class GameEngineTest {
         assertTrue(food[1] >= 0 && food[1] < GameEngine.GRID_SIZE);
     }
 
-    @Test @DisplayName("TC-21: food does not spawn on snake body")
+    @Test
+    @DisplayName("TC-21: food does not spawn on snake body")
     void tc21_notOnSnake() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -329,7 +355,8 @@ class GameEngineTest {
             assertFalse(seg[0] == food[0] && seg[1] == food[1]);
     }
 
-    @Test @DisplayName("TC-21: food does not spawn on obstacle (CROSS maze)")
+    @Test
+    @DisplayName("TC-21: food does not spawn on obstacle (CROSS maze)")
     void tc21_notOnCrossObstacle() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.CROSS);
@@ -338,7 +365,8 @@ class GameEngineTest {
         assertFalse(GameEngine.getObstacleLayout()[food[0]][food[1]]);
     }
 
-    @Test @DisplayName("TC-21: food does not spawn on obstacle (RANDOM maze)")
+    @Test
+    @DisplayName("TC-21: food does not spawn on obstacle (RANDOM maze)")
     void tc21_notOnRandomObstacle() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.OBSTACLES);
@@ -349,19 +377,40 @@ class GameEngineTest {
 
     // ── TC-22: updateHUD ──────────────────────────────────────────────────────
 
-    @Test @DisplayName("TC-22: HUD callback receives correct initial state")
+    @Test
+    @DisplayName("TC-22: HUD callback receives correct initial state")
     void tc22_hudCallback() {
-        
-        int[] score = {-1}; int[] time = {-1}; int[] len = {-1};
-        Difficulty[] diff = {null}; MazeType[] maze = {null};
+
+        int[] score = { -1 };
+        int[] time = { -1 };
+        int[] len = { -1 };
+        Difficulty[] diff = { null };
+        MazeType[] maze = { null };
 
         engine.setPanelCallback(new GameEngine.GamePanelCallback() {
-            @Override public void onRestart() {}
-            @Override public void onMenu() {}
-            @Override public void setCellColor(int r, int c, int i) {}
-            @Override public void onGameOver(int s) {}
-            @Override public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {
-                score[0] = s; time[0] = t; len[0] = l; diff[0] = d; maze[0] = m;
+            @Override
+            public void onRestart() {
+            }
+
+            @Override
+            public void onMenu() {
+            }
+
+            @Override
+            public void setCellColor(int r, int c, int i) {
+            }
+
+            @Override
+            public void onGameOver(int s) {
+            }
+
+            @Override
+            public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {
+                score[0] = s;
+                time[0] = t;
+                len[0] = l;
+                diff[0] = d;
+                maze[0] = m;
             }
         });
 
@@ -372,20 +421,33 @@ class GameEngineTest {
         assertEquals(0, score[0]);
         assertEquals(0, time[0]);
         assertEquals(1, len[0]);
-        assertEquals(Difficulty.HARD,    diff[0]);
+        assertEquals(Difficulty.HARD, diff[0]);
         assertEquals(MazeType.OBSTACLES, maze[0]);
     }
 
     @Test
     @DisplayName("TC-22 boundary: time 3599s formats as 59:59")
     void tc22_timeFormatBoundary() {
-        int[] capturedTime = {-1};
+        int[] capturedTime = { -1 };
         engine.setPanelCallback(new GameEngine.GamePanelCallback() {
-            @Override public void onRestart() {}
-            @Override public void onMenu() {}
-            @Override public void setCellColor(int r, int c, int i) {}
-            @Override public void onGameOver(int s) {}
-            @Override public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {
+            @Override
+            public void onRestart() {
+            }
+
+            @Override
+            public void onMenu() {
+            }
+
+            @Override
+            public void setCellColor(int r, int c, int i) {
+            }
+
+            @Override
+            public void onGameOver(int s) {
+            }
+
+            @Override
+            public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {
                 capturedTime[0] = t;
             }
         });
@@ -405,10 +467,10 @@ class GameEngineTest {
         assertEquals(0, capturedTime[0], "Initial time should be 0");
     }
 
-
     // ── TC-23: pauseGame ──────────────────────────────────────────────────────
 
-    @Test @DisplayName("TC-23: pauseGame toggles isPaused")
+    @Test
+    @DisplayName("TC-23: pauseGame toggles isPaused")
     void tc23_toggle() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -420,7 +482,8 @@ class GameEngineTest {
         assertFalse(engine.isPaused());
     }
 
-    @Test @DisplayName("TC-23: movement blocked while paused")
+    @Test
+    @DisplayName("TC-23: movement blocked while paused")
     void tc23_movementBlocked() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -428,12 +491,13 @@ class GameEngineTest {
         engine.pauseGame();
         int[] hBefore = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
         engine.updateMovement();
-        int[] hAfter  = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
+        int[] hAfter = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
         assertEquals(hBefore[0], hAfter[0]);
         assertEquals(hBefore[1], hAfter[1]);
     }
 
-    @Test @DisplayName("TC-23: pauseGame no-op after game over")
+    @Test
+    @DisplayName("TC-23: pauseGame no-op after game over")
     void tc23_pauseAfterGameOver() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -447,18 +511,19 @@ class GameEngineTest {
     @DisplayName("TC-23 boundary: pauseGame before initSession — no crash, initSession resets")
     void tc23_pauseBeforeInit() {
         assertDoesNotThrow(() -> engine.pauseGame(),
-            "pauseGame before initSession must not crash");
+                "pauseGame before initSession must not crash");
         // isPaused may toggle, but initSession resets it
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
         initForTest();
         assertFalse(engine.isPaused(),
-            "initSession must reset isPaused regardless of prior state");
+                "initSession must reset isPaused regardless of prior state");
     }
 
     // ── TC-24: processGameOver ────────────────────────────────────────────────
 
-    @Test @DisplayName("TC-24: processGameOver sets gameOver flag")
+    @Test
+    @DisplayName("TC-24: processGameOver sets gameOver flag")
     void tc24_setsFlag() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -469,7 +534,8 @@ class GameEngineTest {
         assertFalse(engine.isPaused());
     }
 
-    @Test @DisplayName("TC-24: processGameOver persists record to DB")
+    @Test
+    @DisplayName("TC-24: processGameOver persists record to DB")
     void tc24_persists() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -478,7 +544,8 @@ class GameEngineTest {
         assertEquals(1, db.queryPlayerHistory(testUserID).size());
     }
 
-    @Test @DisplayName("TC-24 boundary: score 0 still persisted")
+    @Test
+    @DisplayName("TC-24 boundary: score 0 still persisted")
     void tc24_zeroScore() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -489,7 +556,8 @@ class GameEngineTest {
         assertEquals(0, records.get(0).getScore());
     }
 
-    @Test @DisplayName("TC-24: double processGameOver — no duplicate save")
+    @Test
+    @DisplayName("TC-24: double processGameOver — no duplicate save")
     void tc24_noDuplicate() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -499,27 +567,31 @@ class GameEngineTest {
         assertEquals(1, db.queryPlayerHistory(testUserID).size());
     }
 
-    @Test @DisplayName("TC-24: score formula HARD = foodConsumed * 10 * 2.0")
+    @Test
+    @DisplayName("TC-24: score formula HARD = foodConsumed * 10 * 2.0")
     void tc24_scoreFormulaHard() {
         assertEquals(2.0, Difficulty.HARD.getMultiplier(), 0.001);
-        assertEquals(100, (int)(5 * 10 * Difficulty.HARD.getMultiplier()));
+        assertEquals(100, (int) (5 * 10 * Difficulty.HARD.getMultiplier()));
     }
 
     // ── Direction enum ────────────────────────────────────────────────────────
 
-    @Test @DisplayName("Direction.opposite: RIGHT ↔ LEFT")
+    @Test
+    @DisplayName("Direction.opposite: RIGHT ↔ LEFT")
     void direction_RL() {
-        assertEquals(Direction.LEFT,  Direction.RIGHT.opposite());
+        assertEquals(Direction.LEFT, Direction.RIGHT.opposite());
         assertEquals(Direction.RIGHT, Direction.LEFT.opposite());
     }
 
-    @Test @DisplayName("Direction.opposite: UP ↔ DOWN")
+    @Test
+    @DisplayName("Direction.opposite: UP ↔ DOWN")
     void direction_UD() {
         assertEquals(Direction.DOWN, Direction.UP.opposite());
-        assertEquals(Direction.UP,   Direction.DOWN.opposite());
+        assertEquals(Direction.UP, Direction.DOWN.opposite());
     }
 
-    @Test @DisplayName("setDirection rejects 180-degree reverse")
+    @Test
+    @DisplayName("setDirection rejects 180-degree reverse")
     void setDirection_rejectsReverse() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -529,7 +601,8 @@ class GameEngineTest {
         assertEquals(Direction.RIGHT, engine.getCurrentDirection());
     }
 
-    @Test @DisplayName("setDirection accepts perpendicular turn")
+    @Test
+    @DisplayName("setDirection accepts perpendicular turn")
     void setDirection_acceptsPerpendicular() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -540,33 +613,40 @@ class GameEngineTest {
 
     // ── Obstacle layout sanity ────────────────────────────────────────────────
 
-    @Test @DisplayName("Obstacle layout is 20x20 with obstacle cells")
+    @Test
+    @DisplayName("Obstacle layout is 20x20 with obstacle cells")
     void layout_valid() {
         boolean[][] layout = GameEngine.getObstacleLayout();
         assertEquals(GameEngine.GRID_SIZE, layout.length);
         assertEquals(GameEngine.GRID_SIZE, layout[0].length);
         int count = 0;
-        for (boolean[] row : layout) for (boolean c : row) if (c) count++;
+        for (boolean[] row : layout)
+            for (boolean c : row)
+                if (c)
+                    count++;
         assertTrue(count > 0);
     }
 
-    @Test @DisplayName("Snake start position is not on an obstacle")
+    @Test
+    @DisplayName("Snake start position is not on an obstacle")
     void layout_noConflictWithStart() {
         boolean[][] layout = GameEngine.getObstacleLayout();
-        assertFalse(layout[5][2],  "tail must not be on obstacle");
+        assertFalse(layout[5][2], "tail must not be on obstacle");
         assertFalse(layout[5][3], "body must not be on obstacle");
         assertFalse(layout[5][4], "head must not be on obstacle");
     }
 
     // ── isWaitingForFirstKey ──────────────────────────────────────────────────
 
-    @Test @DisplayName("isWaitingForFirstKey() is true right after initSession")
+    @Test
+    @DisplayName("isWaitingForFirstKey() is true right after initSession")
     void waitForFirstKey_trueAfterInit() {
         engine.initSession();
         assertTrue(engine.isWaitingForFirstKey());
     }
 
-    @Test @DisplayName("isWaitingForFirstKey() is false after clearWaitForTest()")
+    @Test
+    @DisplayName("isWaitingForFirstKey() is false after clearWaitForTest()")
     void waitForFirstKey_falseAfterClear() {
         engine.initSession();
         engine.clearWaitForTest();
@@ -575,7 +655,8 @@ class GameEngineTest {
 
     // ── handleKey ────────────────────────────────────────────────────────────
 
-    @Test @DisplayName("handleKey: arrow key clears waitingForFirstKey")
+    @Test
+    @DisplayName("handleKey: arrow key clears waitingForFirstKey")
     void handleKey_arrowClearsWaiting() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -585,21 +666,24 @@ class GameEngineTest {
         assertFalse(engine.isWaitingForFirstKey());
     }
 
-    @Test @DisplayName("handleKey: SPACE while waiting does not clear waitingForFirstKey")
+    @Test
+    @DisplayName("handleKey: SPACE while waiting does not clear waitingForFirstKey")
     void handleKey_spaceWhileWaitingIgnored() {
         engine.initSession();
         engine.handleKey(java.awt.event.KeyEvent.VK_SPACE);
         assertTrue(engine.isWaitingForFirstKey(), "SPACE should not start the game");
     }
 
-    @Test @DisplayName("handleKey: non-arrow key while waiting does nothing")
+    @Test
+    @DisplayName("handleKey: non-arrow key while waiting does nothing")
     void handleKey_nonArrowWhileWaitingIgnored() {
         engine.initSession();
         engine.handleKey(java.awt.event.KeyEvent.VK_P);
         assertTrue(engine.isWaitingForFirstKey());
     }
 
-    @Test @DisplayName("handleKey: SPACE toggles pause during active play")
+    @Test
+    @DisplayName("handleKey: SPACE toggles pause during active play")
     void handleKey_spaceTogglesPause() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -611,43 +695,76 @@ class GameEngineTest {
         assertFalse(engine.isPaused());
     }
 
-    @Test @DisplayName("handleKey: R key on game over fires onRestart callback")
+    @Test
+    @DisplayName("handleKey: R key on game over fires onRestart callback")
     void handleKey_rKeyOnGameOverFiresRestart() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
         initForTest();
-        boolean[] restartCalled = {false};
+        boolean[] restartCalled = { false };
         engine.setPanelCallback(new GameEngine.GamePanelCallback() {
-            @Override public void setCellColor(int r, int c, int i) {}
-            @Override public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {}
-            @Override public void onGameOver(int s) {}
-            @Override public void onRestart() { restartCalled[0] = true; }
-            @Override public void onMenu() {}
+            @Override
+            public void setCellColor(int r, int c, int i) {
+            }
+
+            @Override
+            public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {
+            }
+
+            @Override
+            public void onGameOver(int s) {
+            }
+
+            @Override
+            public void onRestart() {
+                restartCalled[0] = true;
+            }
+
+            @Override
+            public void onMenu() {
+            }
         });
         engine.processGameOver();
         engine.handleKey(java.awt.event.KeyEvent.VK_R);
         assertTrue(restartCalled[0], "onRestart callback must fire on R key after game over");
     }
 
-    @Test @DisplayName("handleKey: M key on game over fires onMenu callback")
+    @Test
+    @DisplayName("handleKey: M key on game over fires onMenu callback")
     void handleKey_mKeyOnGameOverFiresMenu() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
         initForTest();
-        boolean[] menuCalled = {false};
+        boolean[] menuCalled = { false };
         engine.setPanelCallback(new GameEngine.GamePanelCallback() {
-            @Override public void setCellColor(int r, int c, int i) {}
-            @Override public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {}
-            @Override public void onGameOver(int s) {}
-            @Override public void onRestart() {}
-            @Override public void onMenu() { menuCalled[0] = true; }
+            @Override
+            public void setCellColor(int r, int c, int i) {
+            }
+
+            @Override
+            public void updateHUD(int s, int t, int l, Difficulty d, MazeType m) {
+            }
+
+            @Override
+            public void onGameOver(int s) {
+            }
+
+            @Override
+            public void onRestart() {
+            }
+
+            @Override
+            public void onMenu() {
+                menuCalled[0] = true;
+            }
         });
         engine.processGameOver();
         engine.handleKey(java.awt.event.KeyEvent.VK_M);
         assertTrue(menuCalled[0], "onMenu callback must fire on M key after game over");
     }
 
-    @Test @DisplayName("handleKey: arrow key during game over has no movement effect")
+    @Test
+    @DisplayName("handleKey: arrow key during game over has no movement effect")
     void handleKey_arrowDuringGameOverIgnored() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -660,7 +777,8 @@ class GameEngineTest {
 
     // ── Direction queue ───────────────────────────────────────────────────────
 
-    @Test @DisplayName("Direction queue: enqueued UP applied on next updateMovement")
+    @Test
+    @DisplayName("Direction queue: enqueued UP applied on next updateMovement")
     void dirQueue_upApplied() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -672,7 +790,8 @@ class GameEngineTest {
         assertEquals(Direction.UP, engine.getCurrentDirection());
     }
 
-    @Test @DisplayName("Direction queue: reverse direction rejected (RIGHT → LEFT)")
+    @Test
+    @DisplayName("Direction queue: reverse direction rejected (RIGHT → LEFT)")
     void dirQueue_reverseRejected() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -685,32 +804,36 @@ class GameEngineTest {
 
     // ── Score formula with maze multiplier ────────────────────────────────────
 
-    @Test @DisplayName("Score formula: CROSS maze multiplier is 2.0")
+    @Test
+    @DisplayName("Score formula: CROSS maze multiplier is 2.0")
     void scoreFormula_crossMazeMultiplier() {
         assertEquals(2.0, MazeType.CROSS.getMultiplier(), 0.001);
         // food=3, NORMAL(1.5), CROSS(2.0) → 3*10*1.5*2.0 = 90
-        int expected = (int)(3 * 10 * Difficulty.NORMAL.getMultiplier() * MazeType.CROSS.getMultiplier());
+        int expected = (int) (3 * 10 * Difficulty.NORMAL.getMultiplier() * MazeType.CROSS.getMultiplier());
         assertEquals(90, expected);
     }
 
-    @Test @DisplayName("Score formula: RANDOM maze multiplier is 3.0")
+    @Test
+    @DisplayName("Score formula: RANDOM maze multiplier is 3.0")
     void scoreFormula_randomMazeMultiplier() {
         assertEquals(3.0, MazeType.OBSTACLES.getMultiplier(), 0.001);
         // food=2, EASY(1.0), RANDOM(3.0) → 2*10*1.0*3.0 = 60
-        int expected = (int)(2 * 10 * Difficulty.EASY.getMultiplier() * MazeType.OBSTACLES.getMultiplier());
+        int expected = (int) (2 * 10 * Difficulty.EASY.getMultiplier() * MazeType.OBSTACLES.getMultiplier());
         assertEquals(60, expected);
     }
 
-    @Test @DisplayName("Score formula: EMPTY maze multiplier is 1.0 (no bonus)")
+    @Test
+    @DisplayName("Score formula: EMPTY maze multiplier is 1.0 (no bonus)")
     void scoreFormula_emptyMazeMultiplier() {
         assertEquals(1.0, MazeType.EMPTY.getMultiplier(), 0.001);
-        int expected = (int)(5 * 10 * Difficulty.NORMAL.getMultiplier() * MazeType.EMPTY.getMultiplier());
+        int expected = (int) (5 * 10 * Difficulty.NORMAL.getMultiplier() * MazeType.EMPTY.getMultiplier());
         assertEquals(75, expected);
     }
 
     // ── isObstacleCell ────────────────────────────────────────────────────────
 
-    @Test @DisplayName("isObstacleCell: CROSS maze has obstacles at horizontal bar")
+    @Test
+    @DisplayName("isObstacleCell: CROSS maze has obstacles at horizontal bar")
     void obstacleCell_crossHorizontalBar() {
         engine.setMap(MazeType.CROSS);
         engine.initSession();
@@ -719,7 +842,8 @@ class GameEngineTest {
         assertTrue(engine.isObstacleCell(10, 10));
     }
 
-    @Test @DisplayName("isObstacleCell: CROSS maze has obstacles at vertical bar")
+    @Test
+    @DisplayName("isObstacleCell: CROSS maze has obstacles at vertical bar")
     void obstacleCell_crossVerticalBar() {
         engine.setMap(MazeType.CROSS);
         engine.initSession();
@@ -728,30 +852,34 @@ class GameEngineTest {
         assertTrue(engine.isObstacleCell(12, 10));
     }
 
-    @Test @DisplayName("isObstacleCell: EMPTY maze has no obstacles anywhere")
+    @Test
+    @DisplayName("isObstacleCell: EMPTY maze has no obstacles anywhere")
     void obstacleCell_emptyNoObstacles() {
         engine.setMap(MazeType.EMPTY);
         engine.initSession();
         for (int r = 0; r < GameEngine.GRID_SIZE; r++)
             for (int c = 0; c < GameEngine.GRID_SIZE; c++)
                 assertFalse(engine.isObstacleCell(r, c),
-                    "EMPTY maze must have no obstacle at [" + r + "][" + c + "]");
+                        "EMPTY maze must have no obstacle at [" + r + "][" + c + "]");
     }
 
-    @Test @DisplayName("isObstacleCell: RANDOM maze has exactly 10 obstacles")
+    @Test
+    @DisplayName("isObstacleCell: RANDOM maze has exactly 10 obstacles")
     void obstacleCell_randomHasTenObstacles() {
         engine.setMap(MazeType.OBSTACLES);
         engine.initSession();
         int count = 0;
         for (int r = 0; r < GameEngine.GRID_SIZE; r++)
             for (int c = 0; c < GameEngine.GRID_SIZE; c++)
-                if (engine.isObstacleCell(r, c)) count++;
+                if (engine.isObstacleCell(r, c))
+                    count++;
         assertEquals(10, count, "RANDOM maze must have exactly 10 obstacles");
     }
 
     // ── setDirection edge cases ───────────────────────────────────────────────
 
-    @Test @DisplayName("setDirection: ignored when game is over")
+    @Test
+    @DisplayName("setDirection: ignored when game is over")
     void setDirection_ignoredOnGameOver() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -759,20 +887,22 @@ class GameEngineTest {
         engine.processGameOver();
         engine.setDirection(Direction.UP);
         assertEquals(Direction.RIGHT, engine.getCurrentDirection(),
-            "Direction must not change after game over");
+                "Direction must not change after game over");
     }
 
-    @Test @DisplayName("setDirection: NONE direction is ignored")
+    @Test
+    @DisplayName("setDirection: NONE direction is ignored")
     void setDirection_noneIgnored() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
         initForTest();
         engine.setDirection(Direction.NONE);
         assertEquals(Direction.RIGHT, engine.getCurrentDirection(),
-            "NONE direction must not change current direction");
+                "NONE direction must not change current direction");
     }
 
-    @Test @DisplayName("setDirection: ignored when paused")
+    @Test
+    @DisplayName("setDirection: ignored when paused")
     void setDirection_ignoredWhenPaused() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
@@ -780,19 +910,21 @@ class GameEngineTest {
         engine.pauseGame();
         engine.setDirection(Direction.UP);
         assertEquals(Direction.RIGHT, engine.getCurrentDirection(),
-            "setDirection must be ignored when paused");
+                "setDirection must be ignored when paused");
     }
 
     // ── MazeType enum ─────────────────────────────────────────────────────────
 
-    @Test @DisplayName("MazeType.fromId: 0→EMPTY, 1→CROSS, 2→RANDOM")
+    @Test
+    @DisplayName("MazeType.fromId: 0→EMPTY, 1→CROSS, 2→RANDOM")
     void mazeType_fromIdKnownValues() {
-        assertEquals(MazeType.EMPTY,  MazeType.fromId(0));
-        assertEquals(MazeType.CROSS,  MazeType.fromId(1));
+        assertEquals(MazeType.EMPTY, MazeType.fromId(0));
+        assertEquals(MazeType.CROSS, MazeType.fromId(1));
         assertEquals(MazeType.OBSTACLES, MazeType.fromId(2));
     }
 
-    @Test @DisplayName("MazeType.fromId: unknown id defaults to EMPTY")
+    @Test
+    @DisplayName("MazeType.fromId: unknown id defaults to EMPTY")
     void mazeType_fromIdUnknownDefaultsToEmpty() {
         assertEquals(MazeType.EMPTY, MazeType.fromId(99));
         assertEquals(MazeType.EMPTY, MazeType.fromId(-1));
@@ -800,7 +932,8 @@ class GameEngineTest {
 
     // ── Direction.NONE ────────────────────────────────────────────────────────
 
-    @Test @DisplayName("Direction.NONE.opposite() returns NONE")
+    @Test
+    @DisplayName("Direction.NONE.opposite() returns NONE")
     void direction_noneOppositeIsNone() {
         assertEquals(Direction.NONE, Direction.NONE.opposite());
     }

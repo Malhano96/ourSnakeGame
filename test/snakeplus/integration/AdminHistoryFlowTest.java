@@ -11,7 +11,7 @@ import java.util.List;
  * Owner: Olivier (Part 7 — History/Admin)
  *
  * Flow: AdminPanel → SessionManager.getCurrentRole() == ADMIN
- *   → Administrator.viewGlobalHistory(db) → db.queryGlobalHistory()
+ * → Administrator.viewGlobalHistory(db) → db.queryGlobalHistory()
  */
 @DisplayName("ITC-06: Admin Queries All History")
 class AdminHistoryFlowTest {
@@ -33,13 +33,14 @@ class AdminHistoryFlowTest {
         int p2 = db.createUser("p2", PasswordUtil.hash("Player2x", s3), s3, UserRole.PLAYER);
         db.saveGameRecord(new GameRecord("r1", p1, 100, 60, 5, 10, Difficulty.EASY, MazeType.EMPTY, now, now, ""));
         db.saveGameRecord(new GameRecord("r2", p2, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
-        db.saveGameRecord(new GameRecord("r3", adminId, 150, 70, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        db.saveGameRecord(
+                new GameRecord("r3", adminId, 150, 70, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
     }
 
     @AfterEach
-    void tearDown() { 
-        SessionManager.getInstance().logout(); 
-        db.close(); 
+    void tearDown() {
+        SessionManager.getInstance().logout();
+        db.close();
 
     }
 
@@ -73,7 +74,8 @@ class AdminHistoryFlowTest {
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         for (int i = 0; i < 1000; i++) {
             int userId = (i % 3) + 1; // Distribute across 3 users
-            db.saveGameRecord(new GameRecord("perf-r" + i, userId, 100 + i, 60 + (i % 60), 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+            db.saveGameRecord(new GameRecord("perf-r" + i, userId, 100 + i, 60 + (i % 60), 5, 10, Difficulty.NORMAL,
+                    MazeType.EMPTY, now, now, ""));
         }
 
         // Measure query performance

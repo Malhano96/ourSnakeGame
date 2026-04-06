@@ -9,11 +9,11 @@ import java.awt.*;
  * A3 Section 15.3, UC-08.
  *
  * Key display logic:
- *   - CENTER: 20x20 grid of cells
- *   - EAST: HUD side panel with Player Name, Difficulty, Maze Type,
- *           Score, Time, Snake Length (TC-22)
- *   - Game over overlay with score + Play Again / Main Menu
- *   - Pause overlay
+ * - CENTER: 20x20 grid of cells
+ * - EAST: HUD side panel with Player Name, Difficulty, Maze Type,
+ * Score, Time, Snake Length (TC-22)
+ * - Game over overlay with score + Play Again / Main Menu
+ * - Pause overlay
  *
  * Behavioral tests in ITC-03 (GameSetupFlowTest).
  *
@@ -63,7 +63,7 @@ class GamePanelTest {
         panel.startGame();
         // The board/grid should be a JPanel in BorderLayout.CENTER
         assertNotNull(TestUtil.findComponent(panel, javax.swing.JPanel.class),
-            "GamePanel should contain a grid panel");
+                "GamePanel should contain a grid panel");
     }
 
     @Test
@@ -72,7 +72,7 @@ class GamePanelTest {
         panel.startGame();
         // HUD should have at least one JLabel showing score/time/etc.
         assertNotNull(TestUtil.findComponent(panel, javax.swing.JLabel.class),
-            "GamePanel should contain HUD labels");
+                "GamePanel should contain HUD labels");
     }
 
     @Test

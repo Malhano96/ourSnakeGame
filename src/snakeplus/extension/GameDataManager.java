@@ -20,14 +20,13 @@ public class GameDataManager {
     private List<Direction> moveList;
     private LocalDateTime timestampStart;
 
-
     public GameDataManager(DatabaseManager db) { // db constructor
-        this.db = db; 
+        this.db = db;
     }
 
     /** Initialize tracking when game starts. TC-25. */
     public void startTracking() {
-        
+
         this.timestampStart = LocalDateTime.now();
         this.runID = getTimeStamp();
 
@@ -35,7 +34,7 @@ public class GameDataManager {
         SessionManager session = SessionManager.getInstance();
         this.userID = session.getCurrentUserID();
 
-        //initialize move list
+        // initialize move list
         this.moveList = new ArrayList<>();
 
         // star timer
@@ -44,27 +43,30 @@ public class GameDataManager {
 
     /** Generate unique run identifier. TC-26. */
     public String getTimeStamp() {
-        return LocalDateTime.now().toString().replace(":", "-") + "_" + System.currentTimeMillis(); // LocalDateTime.now() returns an LocalDateTime object (not an int), therefore, need toString(). Low chance a game is started/ended at the same time as another, but math.random added to mitigate any duplicate
+        // LocalDateTime.now() returns an LocalDateTime object (not an int), therefore,
+        // need toString(). Low chance a game is started/ended at the same time as
+        // another, but math.random added to mitigate any duplicate
+        return LocalDateTime.now().toString().replace(":", "-") + "_" + System.currentTimeMillis();
     }
 
     /** Record a move during gameplay. */
     public void recordMove(Direction direction) {
         if (direction != null && moveList != null) { // Ensure a valid move is selected
-        moveList.add(direction); // append to a list based on the direction input identified from GameEngine
+            moveList.add(direction); // append to a list based on the direction input identified from GameEngine
         }
     }
-
 
     /**
      * Backwards-compatible finalization for methods that don't pass duration.
      * Uses tracking start time if available.
-     */ 
+     */
     public boolean finalizeGameData(int finalScore, int snakeLength, int foodConsumed,
-                                 Difficulty difficulty, MazeType mazeType) {
+            Difficulty difficulty, MazeType mazeType) {
         int durationSeconds = 0;
         if (this.startTimeMillis > 0) {
             durationSeconds = (int) ((System.currentTimeMillis() - this.startTimeMillis) / 1000L);
-            if (durationSeconds < 0) durationSeconds = 0;
+            if (durationSeconds < 0)
+                durationSeconds = 0;
         }
         return finalizeGameData(finalScore, snakeLength, foodConsumed, difficulty, mazeType, durationSeconds);
     }
@@ -73,51 +75,49 @@ public class GameDataManager {
      * Stop tracking, assemble GameRecord, call db.saveGameRecord(). TC-27.
      * Called by GameEngine.processGameOver().
      */
-    public boolean finalizeGameData(int finalScore, int snakeLength, int foodConsumed, 
-                              Difficulty difficulty, MazeType mazeType, int durationSeconds) {
-    
-    // Enforce safe save if tracking was never started
-    if (moveList == null) {
-        moveList = new ArrayList<>();
-    }
+    public boolean finalizeGameData(int finalScore, int snakeLength, int foodConsumed,
+            Difficulty difficulty, MazeType mazeType, int durationSeconds) {
 
-    if (timestampStart == null) {
-        timestampStart = LocalDateTime.now();
-    }
-
-    // USE the durationSeconds passed from GamePanel instead of calculating
-    int duration = durationSeconds;  // ← CHANGE THIS
-    
-    // create end timestamp
-    LocalDateTime timestampEnd = LocalDateTime.now();
-
-    // convert move list into comma-separated string
-    StringBuilder moveStringBuilder = new StringBuilder();
-    for (int i = 0; i < moveList.size(); i++) {
-        moveStringBuilder.append(moveList.get(i));
-        if (i < moveList.size() - 1) {
-            moveStringBuilder.append(",");
+        // Enforce safe save if tracking was never started
+        if (moveList == null) {
+            moveList = new ArrayList<>();
         }
+
+        if (timestampStart == null) {
+            timestampStart = LocalDateTime.now();
+        }
+
+        // USE the durationSeconds passed from GamePanel instead of calculating
+        int duration = durationSeconds; // ← CHANGE THIS
+
+        // create end timestamp
+        LocalDateTime timestampEnd = LocalDateTime.now();
+
+        // convert move list into comma-separated string
+        StringBuilder moveStringBuilder = new StringBuilder();
+        for (int i = 0; i < moveList.size(); i++) {
+            moveStringBuilder.append(moveList.get(i));
+            if (i < moveList.size() - 1) {
+                moveStringBuilder.append(",");
+            }
+        }
+        String moveListString = moveStringBuilder.toString();
+
+        // construct GameRecord
+        GameRecord record = new GameRecord(
+                runID,
+                userID,
+                finalScore,
+                duration, // Now using the passed durationSeconds
+                snakeLength,
+                foodConsumed,
+                difficulty,
+                mazeType,
+                timestampStart,
+                timestampEnd,
+                moveListString);
+
+        // save to DB
+        return db.saveGameRecord(record);
     }
-    String moveListString = moveStringBuilder.toString();
-
-    // construct GameRecord
-    GameRecord record = new GameRecord(
-        runID,
-        userID,
-        finalScore,
-        duration,  // Now using the passed durationSeconds
-        snakeLength,
-        foodConsumed,
-        difficulty,
-        mazeType,
-        timestampStart,
-        timestampEnd,
-        moveListString
-    );
-
-    // save to DB
-    return db.saveGameRecord(record);
 }
-}
-

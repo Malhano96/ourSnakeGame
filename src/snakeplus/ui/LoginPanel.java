@@ -13,27 +13,27 @@ import snakeplus.extension.User;
  * Test cases: ITC-02, ITC-07
  *
  * Visual design matches the perfect reference version:
- *   - Full-screen diagonal gradient background (green-400 → indigo-500)
- *   - Centred white card with rounded border
- *   - 🐍 SnakePlus logo, "Login" subtitle
- *   - Username + Password input fields
- *   - Green "Login" primary button
- *   - Blue link that switches to SignUpPanel
- *   - Red wrapping error label (shows "Invalid Credentials" on any failure)
+ * - Full-screen diagonal gradient background (green-400 → indigo-500)
+ * - Centred white card with rounded border
+ * - 🐍 SnakePlus logo, "Login" subtitle
+ * - Username + Password input fields
+ * - Green "Login" primary button
+ * - Blue link that switches to SignUpPanel
+ * - Red wrapping error label (shows "Invalid Credentials" on any failure)
  */
 public class LoginPanel extends JPanel {
 
-    private final MainFrame    frame;
+    private final MainFrame frame;
     private final DatabaseManager db;
 
     // Kept as instance fields so reset() can wipe them
-    private JTextField     userField;
+    private JTextField userField;
     private JPasswordField passField;
-    private JTextArea      errorArea;
+    private JTextArea errorArea;
 
     public LoginPanel(MainFrame frame) {
         this.frame = frame;
-        this.db    = new DatabaseManager("snakeplus_data/snakeplus.db");
+        this.db = new DatabaseManager("snakeplus_data/snakeplus.db");
         setLayout(new GridBagLayout());
         buildUI();
     }
@@ -44,7 +44,7 @@ public class LoginPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setPaint(new GradientPaint(0, 0, UiHelper.BG_START,
-                                      getWidth(), getHeight(), UiHelper.BG_END));
+                getWidth(), getHeight(), UiHelper.BG_END));
         g2.fillRect(0, 0, getWidth(), getHeight());
     }
 
@@ -59,9 +59,9 @@ public class LoginPanel extends JPanel {
         card.setPreferredSize(new Dimension(360, 490));
 
         // Logo row
-        JLabel icon  = UiHelper.centred("\uD83D\uDC0D", 30, Font.PLAIN,  UiHelper.BTN_GREEN);
-        JLabel title = UiHelper.centred("SnakePlus",    28, Font.BOLD,   UiHelper.TEXT_DARK);
-        JLabel sub   = UiHelper.centred("Login",        20, Font.BOLD,   UiHelper.TEXT_DARK);
+        JLabel icon = UiHelper.centred("\uD83D\uDC0D", 30, Font.PLAIN, UiHelper.BTN_GREEN);
+        JLabel title = UiHelper.centred("SnakePlus", 28, Font.BOLD, UiHelper.TEXT_DARK);
+        JLabel sub = UiHelper.centred("Login", 20, Font.BOLD, UiHelper.TEXT_DARK);
 
         // Input fields
         userField = UiHelper.inputField();
@@ -80,7 +80,7 @@ public class LoginPanel extends JPanel {
         errorArea.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
 
         // Buttons
-        JButton loginBtn  = UiHelper.primaryBtn("Login");
+        JButton loginBtn = UiHelper.primaryBtn("Login");
         loginBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         loginBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         loginBtn.addActionListener(e -> handleLogin());
@@ -90,13 +90,20 @@ public class LoginPanel extends JPanel {
         signupLnk.addActionListener(e -> frame.showCard("signup"));
 
         // Assemble
-        card.add(icon);                              card.add(Box.createVerticalStrut(2));
-        card.add(title);                             card.add(Box.createVerticalStrut(4));
-        card.add(sub);                               card.add(Box.createVerticalStrut(24));
-        card.add(UiHelper.fieldBlock("Username", userField)); card.add(Box.createVerticalStrut(14));
-        card.add(UiHelper.fieldBlock("Password", passField)); card.add(Box.createVerticalStrut(10));
-        card.add(errorArea);                         card.add(Box.createVerticalStrut(4));
-        card.add(loginBtn);                          card.add(Box.createVerticalStrut(14));
+        card.add(icon);
+        card.add(Box.createVerticalStrut(2));
+        card.add(title);
+        card.add(Box.createVerticalStrut(4));
+        card.add(sub);
+        card.add(Box.createVerticalStrut(24));
+        card.add(UiHelper.fieldBlock("Username", userField));
+        card.add(Box.createVerticalStrut(14));
+        card.add(UiHelper.fieldBlock("Password", passField));
+        card.add(Box.createVerticalStrut(10));
+        card.add(errorArea);
+        card.add(Box.createVerticalStrut(4));
+        card.add(loginBtn);
+        card.add(Box.createVerticalStrut(14));
         card.add(signupLnk);
 
         add(card);
@@ -112,19 +119,19 @@ public class LoginPanel extends JPanel {
     // ── core login logic — covers ITC-02 (happy path) and ITC-07 (failures) ──
     /**
      * ITC-02 happy path:
-     *   1. Reads username + password.
-     *   2. Calls User.login() → verifies credentials via DatabaseManager,
-     *      instantiates correct subclass, calls SessionManager.login().
-     *   3. Navigates to "menu" on success.
+     * 1. Reads username + password.
+     * 2. Calls User.login() → verifies credentials via DatabaseManager,
+     * instantiates correct subclass, calls SessionManager.login().
+     * 3. Navigates to "menu" on success.
      *
      * ITC-07 failure path (all show same generic message per spec):
-     *   - Empty fields
-     *   - Non-existent username
-     *   - Incorrect password
-     *   → Shows "Invalid Credentials", SessionManager stays unauthenticated.
+     * - Empty fields
+     * - Non-existent username
+     * - Incorrect password
+     * → Shows "Invalid Credentials", SessionManager stays unauthenticated.
      */
     private void handleLogin() {
-        setError(" ");  // clear previous error
+        setError(" "); // clear previous error
 
         String username = userField.getText().trim();
         String password = new String(passField.getPassword()).trim();
@@ -161,6 +168,7 @@ public class LoginPanel extends JPanel {
     // ── helper: set / clear the error label ──────────────────────────────────
     private void setError(String msg) {
         errorArea.setText((msg == null || msg.isBlank()) ? " " : msg);
-        if (errorArea.getParent() != null) errorArea.getParent().revalidate();
+        if (errorArea.getParent() != null)
+            errorArea.getParent().revalidate();
     }
 }

@@ -12,14 +12,14 @@ import org.junit.platform.suite.api.Suite;
  */
 @Suite
 @SelectClasses({
-    SignUpFlowTest.class,
-    LoginFlowTest.class,
-    InvalidLoginFlowTest.class,
-    GameSetupFlowTest.class,
-    GameOverDataFlowTest.class,
-    PlayerHistoryFlowTest.class,
-    AdminHistoryFlowTest.class,
-    DBFailureFlowTest.class
+        SignUpFlowTest.class,
+        LoginFlowTest.class,
+        InvalidLoginFlowTest.class,
+        GameSetupFlowTest.class,
+        GameOverDataFlowTest.class,
+        PlayerHistoryFlowTest.class,
+        AdminHistoryFlowTest.class,
+        DBFailureFlowTest.class
 })
 public class IntegrationTestSuite {
 }

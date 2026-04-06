@@ -37,7 +37,6 @@ package snakeplus.extension;
  *   - verify("wrongpass", salt, hash("password", salt)) must return false
  */
 
-
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -71,4 +70,3 @@ public class PasswordUtil {
         return hash(password, salt).equals(storedHash);
     }
 }
-

@@ -43,10 +43,14 @@ import snakeplus.extension.SessionManager;
 public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
     @Override
-    public void onRestart() { startGame(); }
+    public void onRestart() {
+        startGame();
+    }
 
     @Override
-    public void onMenu() { frame.showCard("menu"); }
+    public void onMenu() {
+        frame.showCard("menu");
+    }
 
     private static final int GRID_SIZE = GameEngine.GRID_SIZE;
 
@@ -148,7 +152,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         scorePanel.add(scoreLabel);
 
         JButton restartBtn = UiHelper.smallBtn("Restart", new Color(59, 130, 246));
-        restartBtn.addActionListener(e -> startGame());        
+        restartBtn.addActionListener(e -> startGame());
         JButton menuBtn = UiHelper.smallBtn("Menu", new Color(107, 114, 128));
         menuBtn.addActionListener(e -> {
             stopTimers();
@@ -195,7 +199,8 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if (engine != null) engine.handleKey(e.getKeyCode());
+                if (engine != null)
+                    engine.handleKey(e.getKeyCode());
             }
         });
     }
@@ -253,7 +258,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         return panel;
     }
 
-
     /**
      * Called when the game panel is shown - ensures keyboard focus is on the game
      * board
@@ -303,11 +307,12 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            if (engine == null) return;        // no session yet — blank board
+            if (engine == null)
+                return; // no session yet — blank board
 
             Graphics2D g2 = (Graphics2D) g;
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                                RenderingHints.VALUE_ANTIALIAS_ON);
+                    RenderingHints.VALUE_ANTIALIAS_ON);
 
             // ── Background ────────────────────────────────────────────
             g2.setColor(new Color(245, 248, 243));
@@ -335,9 +340,9 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
                 for (int r = 0; r < GRID; r++)
                     for (int c = 0; c < GRID; c++)
                         if (engine.isObstacleCell(r, c))
-                            g2.fillRect(OFF + c * CELL + 1,      // x = col
-                                        OFF + r * CELL + 1,      // y = row
-                                        CELL - 2, CELL - 2);
+                            g2.fillRect(OFF + c * CELL + 1, // x = col
+                                    OFF + r * CELL + 1, // y = row
+                                    CELL - 2, CELL - 2);
             }
 
             // ── Snake ─────────────────────────────────────────────────
@@ -345,18 +350,18 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
             // Board draws: x = seg[1] (col), y = seg[0] (row)
             g2.setColor(new Color(34, 197, 94));
             for (int[] seg : engine.getSnakeBody())
-                g2.fillRoundRect(OFF + seg[1] * CELL + 1,    // x = col
-                                OFF + seg[0] * CELL + 1,    // y = row
-                                CELL - 2, CELL - 2, 4, 4);
+                g2.fillRoundRect(OFF + seg[1] * CELL + 1, // x = col
+                        OFF + seg[0] * CELL + 1, // y = row
+                        CELL - 2, CELL - 2, 4, 4);
 
             // ── Food ──────────────────────────────────────────────────
             // Same swap: food[0] = row → y, food[1] = col → x
             int[] fp = engine.getFoodPos();
             if (fp != null) {
                 g2.setColor(new Color(239, 68, 68));
-                g2.fillOval(OFF + fp[1] * CELL + 3,          // x = col
-                            OFF + fp[0] * CELL + 3,          // y = row
-                            CELL - 6, CELL - 6);
+                g2.fillOval(OFF + fp[1] * CELL + 3, // x = col
+                        OFF + fp[0] * CELL + 3, // y = row
+                        CELL - 6, CELL - 6);
             }
 
             // ── Overlays (mutually exclusive, priority order) ─────────
@@ -370,7 +375,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
                 drawCentred(g2, "Game Over!", OFF + BOARD_PX / 2 - 30);
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 16));
                 drawCentred(g2, "Final Score: " + engine.getCurrentScore(),
-                            OFF + BOARD_PX / 2 + 4);
+                        OFF + BOARD_PX / 2 + 4);
                 g2.setFont(new Font("Segoe UI", Font.PLAIN, 12));
                 drawCentred(g2, "R = Restart   M = Menu", OFF + BOARD_PX / 2 + 28);
             }
@@ -424,7 +429,8 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         addKeyListener(new java.awt.event.KeyAdapter() {
             @Override
             public void keyPressed(java.awt.event.KeyEvent e) {
-                if (engine != null) engine.handleKey(e.getKeyCode());
+                if (engine != null)
+                    engine.handleKey(e.getKeyCode());
             }
         });
 
@@ -450,7 +456,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         setFocusable(true);
         playerLabel.setText(name != null ? name : "---");
         SwingUtilities.invokeLater(this::requestFocusInWindow);
-        
+
         engine.initSession();
     }
 
@@ -475,7 +481,8 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
                     + difficulty.name().substring(1).toLowerCase());
         if (mazeType != null)
             mazeLabel.setText(mazeType == MazeType.EMPTY ? "Empty" : "Obstacles");
-        if (board != null) board.repaint();   // ← THIS LINE
+        if (board != null)
+            board.repaint(); // ← THIS LINE
     }
 
     @Override

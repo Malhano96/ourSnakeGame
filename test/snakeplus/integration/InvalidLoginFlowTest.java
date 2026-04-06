@@ -12,30 +12,30 @@ import static org.junit.jupiter.api.Assertions.*;
  * ITC-07 — Invalid Login Error Handling (Integration Test)
  *
  * Components under test:
- *   LoginPanel → User.login() → DatabaseManager.verifyUser() →
- *   DatabaseManager.verifyStatus() → SessionManager → Error Handling System
+ * LoginPanel → User.login() → DatabaseManager.verifyUser() →
+ * DatabaseManager.verifyStatus() → SessionManager → Error Handling System
  *
  * Owner: Part 4 (Majed)
  *
  * A3 spec objective:
- *   Ensure the system correctly handles and reports invalid login attempts
- *   across all layers.
+ * Ensure the system correctly handles and reports invalid login attempts
+ * across all layers.
  *
  * Pre-conditions:
- *   - A user with username "existinguser" exists in the database.
- *   - DatabaseManager is connected (in-memory SQLite).
+ * - A user with username "existinguser" exists in the database.
+ * - DatabaseManager is connected (in-memory SQLite).
  *
  * Expected outcome for ALL failure paths:
- *   - User.login() returns false
- *   - SessionManager.isLoggedIn() remains false (login() is never called)
- *   - The error message shown to the user is "Invalid Credentials"
- *     (LoginPanel shows this generic message — A3 spec requirement)
+ * - User.login() returns false
+ * - SessionManager.isLoggedIn() remains false (login() is never called)
+ * - The error message shown to the user is "Invalid Credentials"
+ * (LoginPanel shows this generic message — A3 spec requirement)
  */
 @DisplayName("ITC-07: Invalid Login Error Handling Flow")
 class InvalidLoginFlowTest {
 
     private static final String EXISTING_USER = "existinguser";
-    private static final String VALID_PASS    = "Pass123Word"; // meets all InputValidator rules
+    private static final String VALID_PASS = "Pass123Word"; // meets all InputValidator rules
 
     private DatabaseManager db;
 
@@ -56,25 +56,25 @@ class InvalidLoginFlowTest {
     }
 
     // =========================================================================
-    //  ITC-07 — Main scenario: wrong password
+    // ITC-07 — Main scenario: wrong password
     // =========================================================================
 
     /**
      * ITC-07 Steps 1–7: existing user submits wrong password.
      *
      * A3 spec steps:
-     *   1. Enter "existinguser" in username field
-     *   2. Enter "WrongPassword" in password field
-     *   3. Click Login
-     *   4. User.login() calls DatabaseManager.verifyUser() with hashed wrong password
-     *   5. verifyUser() returns authentication failure
-     *   6. Error propagates to LoginPanel
-     *   7. SessionManager.login() is NEVER called — session stays unauthenticated
+     * 1. Enter "existinguser" in username field
+     * 2. Enter "WrongPassword" in password field
+     * 3. Click Login
+     * 4. User.login() calls DatabaseManager.verifyUser() with hashed wrong password
+     * 5. verifyUser() returns authentication failure
+     * 6. Error propagates to LoginPanel
+     * 7. SessionManager.login() is NEVER called — session stays unauthenticated
      *
      * Expected:
-     *   - login() returns false
-     *   - SessionManager.isLoggedIn() == false
-     *   - No navigation to main menu (validated by return value)
+     * - login() returns false
+     * - SessionManager.isLoggedIn() == false
+     * - No navigation to main menu (validated by return value)
      */
     @Test
     @DisplayName("ITC-07: Wrong password — login fails, session stays unauthenticated")
@@ -84,15 +84,15 @@ class InvalidLoginFlowTest {
 
         // Assert: login must fail
         assertFalse(result,
-            "User.login() must return false when password is incorrect");
+                "User.login() must return false when password is incorrect");
 
         // Assert: ITC-07 step 7 — SessionManager.login() was never called
         assertFalse(SessionManager.getInstance().isLoggedIn(),
-            "SessionManager.isLoggedIn() must remain false after failed login");
+                "SessionManager.isLoggedIn() must remain false after failed login");
     }
 
     // =========================================================================
-    //  ITC-07 — Boundary: empty fields
+    // ITC-07 — Boundary: empty fields
     // =========================================================================
 
     /**
@@ -130,7 +130,7 @@ class InvalidLoginFlowTest {
     }
 
     // =========================================================================
-    //  ITC-07 — Boundary: non-existent username
+    // ITC-07 — Boundary: non-existent username
     // =========================================================================
 
     /**
@@ -143,13 +143,13 @@ class InvalidLoginFlowTest {
     void testNonExistentUsernameFailsLogin() {
         boolean result = User.login("ghostuser99", "SomePass1A", db);
         assertFalse(result,
-            "login() must return false when username is not in the database");
+                "login() must return false when username is not in the database");
         assertFalse(SessionManager.getInstance().isLoggedIn(),
-            "Session must stay unauthenticated for non-existent username");
+                "Session must stay unauthenticated for non-existent username");
     }
 
     // =========================================================================
-    //  ITC-07 — Independent paths
+    // ITC-07 — Independent paths
     // =========================================================================
 
     /**
@@ -161,12 +161,12 @@ class InvalidLoginFlowTest {
     void testMultipleFailuresKeepSessionClean() {
         User.login(EXISTING_USER, "WrongOne1A", db);
         User.login(EXISTING_USER, "WrongTwo2B", db);
-        User.login("nope",         "WrongThree3C", db);
+        User.login("nope", "WrongThree3C", db);
 
         assertFalse(SessionManager.getInstance().isLoggedIn(),
-            "Session must remain unauthenticated after multiple failed attempts");
+                "Session must remain unauthenticated after multiple failed attempts");
         assertNull(SessionManager.getInstance().getCurrentUserName(),
-            "getCurrentUserName() must be null after all failed attempts");
+                "getCurrentUserName() must be null after all failed attempts");
     }
 
     /**
@@ -184,9 +184,9 @@ class InvalidLoginFlowTest {
         // Succeed second
         boolean success = User.login(EXISTING_USER, VALID_PASS, db);
         assertTrue(success,
-            "login() must succeed with correct credentials after a prior failure");
+                "login() must succeed with correct credentials after a prior failure");
         assertTrue(SessionManager.getInstance().isLoggedIn(),
-            "Session must be authenticated after a successful login");
+                "Session must be authenticated after a successful login");
         assertEquals(EXISTING_USER, SessionManager.getInstance().getCurrentUserName());
     }
 
@@ -201,7 +201,7 @@ class InvalidLoginFlowTest {
         String almostRight = VALID_PASS + "x";
         boolean result = User.login(EXISTING_USER, almostRight, db);
         assertFalse(result,
-            "login() must return false when password differs by even one character");
+                "login() must return false when password differs by even one character");
         assertFalse(SessionManager.getInstance().isLoggedIn());
     }
 
@@ -214,7 +214,7 @@ class InvalidLoginFlowTest {
         // Lowercase the valid password — must fail
         boolean result = User.login(EXISTING_USER, VALID_PASS.toLowerCase(), db);
         assertFalse(result,
-            "login() must return false when password case does not match");
+                "login() must return false when password case does not match");
         assertFalse(SessionManager.getInstance().isLoggedIn());
     }
 
@@ -234,7 +234,7 @@ class InvalidLoginFlowTest {
         // either way SessionManager should be consistent.
         if (!result) {
             assertFalse(SessionManager.getInstance().isLoggedIn(),
-                "Session must be unauthenticated when login returns false");
+                    "Session must be unauthenticated when login returns false");
         }
         // If it succeeds, the system treats usernames case-insensitively (document it)
     }

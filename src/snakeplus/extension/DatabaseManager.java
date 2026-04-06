@@ -12,8 +12,10 @@ import java.util.List;
 
 /**
  * All database operations in one class.
- * Combines A3 Section 14.3: PlayerDBLayer + GameRecordDBLayer + DatabaseConnectionManager.
- * Owner: Part 1 (connection + schema), Part 2 (user methods), Part 6/7 (game record methods).
+ * Combines A3 Section 14.3: PlayerDBLayer + GameRecordDBLayer +
+ * DatabaseConnectionManager.
+ * Owner: Part 1 (connection + schema), Part 2 (user methods), Part 6/7 (game
+ * record methods).
  *
  * Test cases: TC-09, TC-10, TC-12 to TC-15, ITC-08
  */
@@ -47,8 +49,11 @@ public class DatabaseManager {
     }
 
     private boolean isConnected() {
-        try { return connection != null && !connection.isClosed(); }
-        catch (SQLException e) { return false; }
+        try {
+            return connection != null && !connection.isClosed();
+        } catch (SQLException e) {
+            return false;
+        }
     }
 
     public boolean checkConnection() {
@@ -76,39 +81,36 @@ public class DatabaseManager {
     private void initSchema() {
         // Column names match schema.sql + timestamp_end for Design Change
         String createUsers = """
-            CREATE TABLE IF NOT EXISTS users (
-                user_id       INTEGER PRIMARY KEY AUTOINCREMENT,
-                username      TEXT    NOT NULL UNIQUE,
-                password_hash TEXT    NOT NULL,
-                salt          TEXT    NOT NULL,
-                role          TEXT    NOT NULL DEFAULT 'PLAYER'
-            )""";
+                CREATE TABLE IF NOT EXISTS users (
+                    user_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username      TEXT    NOT NULL UNIQUE,
+                    password_hash TEXT    NOT NULL,
+                    salt          TEXT    NOT NULL,
+                    role          TEXT    NOT NULL DEFAULT 'PLAYER'
+                )""";
         String createGames = """
-            CREATE TABLE IF NOT EXISTS game_records (
-                run_id         TEXT    PRIMARY KEY,
-                user_id        INTEGER NOT NULL,
-                score          INTEGER NOT NULL DEFAULT 0,
-                duration       INTEGER NOT NULL DEFAULT 0,
-                snake_length   INTEGER NOT NULL DEFAULT 0,
-                food_consumed  INTEGER NOT NULL DEFAULT 0,
-                difficulty     TEXT    NOT NULL DEFAULT 'NORMAL',
-                maze_type      TEXT    NOT NULL DEFAULT 'EMPTY',
-                timestamp      TEXT    NOT NULL,
-                timestamp_end  TEXT,
-                move_list      TEXT,
-                FOREIGN KEY (user_id) REFERENCES users(user_id)
-            )""";
-        String createIndex =
-            "CREATE INDEX IF NOT EXISTS idx_game_records_user ON game_records(user_id)";
+                CREATE TABLE IF NOT EXISTS game_records (
+                    run_id         TEXT    PRIMARY KEY,
+                    user_id        INTEGER NOT NULL,
+                    score          INTEGER NOT NULL DEFAULT 0,
+                    duration       INTEGER NOT NULL DEFAULT 0,
+                    snake_length   INTEGER NOT NULL DEFAULT 0,
+                    food_consumed  INTEGER NOT NULL DEFAULT 0,
+                    difficulty     TEXT    NOT NULL DEFAULT 'NORMAL',
+                    maze_type      TEXT    NOT NULL DEFAULT 'EMPTY',
+                    timestamp      TEXT    NOT NULL,
+                    timestamp_end  TEXT,
+                    move_list      TEXT,
+                    FOREIGN KEY (user_id) REFERENCES users(user_id)
+                )""";
+        String createIndex = "CREATE INDEX IF NOT EXISTS idx_game_records_user ON game_records(user_id)";
         try (Statement st = connection.createStatement()) {
             st.execute(createUsers);
             st.execute(createGames);
             st.execute(createIndex);
 
-
             // NEW: Migrate old RANDOM values to OBSTACLES
             st.execute("UPDATE game_records SET maze_type = 'OBSTACLES' WHERE maze_type = 'RANDOM'");
-
 
         } catch (SQLException e) {
             System.err.println("[DB] Schema init error: " + e.getMessage());
@@ -119,8 +121,10 @@ public class DatabaseManager {
 
     /** A3 Section 14.3: confirm username/password match. TC-09, TC-10. */
     public boolean verifyUser(String username, String passwordHash) {
-        if (!isConnected() || username == null || passwordHash == null) return false;
-        if (username.isEmpty() || passwordHash.isEmpty()) return false;
+        if (!isConnected() || username == null || passwordHash == null)
+            return false;
+        if (username.isEmpty() || passwordHash.isEmpty())
+            return false;
         String sql = "SELECT password_hash FROM users WHERE username = ?";
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, username);
@@ -137,7 +141,8 @@ public class DatabaseManager {
 
     /** A3 Section 14.3: return role for a verified user. */
     public UserRole verifyStatus(String username) {
-        if (!isConnected()) return null;
+        if (!isConnected())
+            return null;
         String sql = "SELECT role FROM users WHERE username = ?";
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, username);
@@ -153,7 +158,8 @@ public class DatabaseManager {
     }
 
     public boolean checkUsernameExists(String username) {
-        if (!isConnected()) return false;
+        if (!isConnected())
+            return false;
         String sql = "SELECT 1 FROM users WHERE username = ?";
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, username);
@@ -168,8 +174,10 @@ public class DatabaseManager {
 
     /** Insert new user. Returns userID or -1 on failure. */
     public int createUser(String username, String passwordHash, String salt, UserRole role) {
-        if (!isConnected()) return -1;
-        if (checkUsernameExists(username)) return -1;
+        if (!isConnected())
+            return -1;
+        if (checkUsernameExists(username))
+            return -1;
         String sql = "INSERT INTO users (username, password_hash, salt, role) VALUES (?, ?, ?, ?)";
         try (PreparedStatement pstmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             pstmt.setString(1, username);
@@ -192,7 +200,8 @@ public class DatabaseManager {
     }
 
     public boolean updateRole(int userID, UserRole newRole) {
-        if (!isConnected()) return false;
+        if (!isConnected())
+            return false;
         String sql = "UPDATE users SET role = ? WHERE user_id = ?";
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, newRole.name());
@@ -205,7 +214,8 @@ public class DatabaseManager {
     }
 
     public int getUserID(String username) {
-        if (!isConnected()) return -1;
+        if (!isConnected())
+            return -1;
         String sql = "SELECT user_id FROM users WHERE username = ?";
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, username);
@@ -220,15 +230,18 @@ public class DatabaseManager {
         return -1;
     }
 
-    // Had to add this method to get username by ID for the admin view. Not in A3 but seems necessary.
+    // Had to add this method to get username by ID for the admin view. Not in A3
+    // but seems necessary.
     // Change documented in the project deliverable.
     public String getUsernameByID(int userID) {
-        if (!isConnected()) return null;
+        if (!isConnected())
+            return null;
         String sql = "SELECT username FROM users WHERE user_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, userID);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return rs.getString("username");
+                if (rs.next())
+                    return rs.getString("username");
             }
         } catch (SQLException e) {
             System.err.println("[DB] Error getting username: " + e.getMessage());
@@ -237,7 +250,8 @@ public class DatabaseManager {
     }
 
     public String getSalt(String username) {
-        if (!isConnected()) return null;
+        if (!isConnected())
+            return null;
         String sql = "SELECT salt FROM users WHERE username = ?";
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, username);
@@ -256,12 +270,13 @@ public class DatabaseManager {
 
     /** A3 Section 14.3: persist a completed game. TC-27, ITC-04. */
     public boolean saveGameRecord(GameRecord record) {
-        if (!isConnected() || record == null) return false;
+        if (!isConnected() || record == null)
+            return false;
         String sql = """
-            INSERT INTO game_records
-                (run_id, user_id, score, duration, snake_length, food_consumed,
-                 difficulty, maze_type, timestamp, timestamp_end, move_list)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""";
+                INSERT INTO game_records
+                    (run_id, user_id, score, duration, snake_length, food_consumed,
+                     difficulty, maze_type, timestamp, timestamp_end, move_list)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, record.getRunID());
             ps.setInt(2, record.getUserID());
@@ -272,11 +287,14 @@ public class DatabaseManager {
             ps.setString(7, record.getDifficulty().name());
             ps.setString(8, record.getMazeType().name());
             ps.setString(9, record.getTimestampStart() != null
-                ? record.getTimestampStart().toString() : LocalDateTime.now().toString());
+                    ? record.getTimestampStart().toString()
+                    : LocalDateTime.now().toString());
             ps.setString(10, record.getTimestampEnd() != null
-                ? record.getTimestampEnd().toString() : "");
+                    ? record.getTimestampEnd().toString()
+                    : "");
             ps.setString(11, record.getMoveList() != null
-                ? record.getMoveList() : "");
+                    ? record.getMoveList()
+                    : "");
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
@@ -287,14 +305,16 @@ public class DatabaseManager {
 
     /** A3 Section 14.3: player's own history. TC-12, TC-13, ITC-05. */
     public List<GameRecord> queryPlayerHistory(int userID) {
-        if (!isConnected()) return List.of();
+        if (!isConnected())
+            return List.of();
         String sql = "SELECT * FROM game_records WHERE user_id = ? ORDER BY timestamp DESC";
         return queryRecords(sql, userID);
     }
 
     /** A3 Section 14.3: all records (admin). TC-14, TC-15, ITC-06. */
     public List<GameRecord> queryGlobalHistory() {
-        if (!isConnected()) return List.of();
+        if (!isConnected())
+            return List.of();
         String sql = "SELECT * FROM game_records ORDER BY score DESC";
         return queryRecords(sql, -1);
     }
@@ -309,18 +329,17 @@ public class DatabaseManager {
                 while (rs.next()) {
                     String tsEnd = rs.getString("timestamp_end");
                     list.add(new GameRecord(
-                        rs.getString("run_id"),
-                        rs.getInt("user_id"),
-                        rs.getInt("score"),
-                        rs.getInt("duration"),
-                        rs.getInt("snake_length"),
-                        rs.getInt("food_consumed"),
-                        Difficulty.valueOf(rs.getString("difficulty")),
-                        MazeType.valueOf(rs.getString("maze_type")),
-                        LocalDateTime.parse(rs.getString("timestamp")),
-                        (tsEnd != null && !tsEnd.isEmpty()) ? LocalDateTime.parse(tsEnd) : null,
-                        rs.getString("move_list")
-                    ));
+                            rs.getString("run_id"),
+                            rs.getInt("user_id"),
+                            rs.getInt("score"),
+                            rs.getInt("duration"),
+                            rs.getInt("snake_length"),
+                            rs.getInt("food_consumed"),
+                            Difficulty.valueOf(rs.getString("difficulty")),
+                            MazeType.valueOf(rs.getString("maze_type")),
+                            LocalDateTime.parse(rs.getString("timestamp")),
+                            (tsEnd != null && !tsEnd.isEmpty()) ? LocalDateTime.parse(tsEnd) : null,
+                            rs.getString("move_list")));
                 }
             }
         } catch (SQLException e) {

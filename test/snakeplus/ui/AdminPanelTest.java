@@ -11,10 +11,10 @@ import javax.swing.*;
  * A3 Section 15.3, UC-07.
  *
  * Key display logic:
- *   - Same table as HistoryPanel + Player Name column
- *   - Filter by player, difficulty, maze type, date
- *   - Only accessible when SessionManager.getCurrentRole() == ADMIN
- *   - Shows ALL records (not filtered by user)
+ * - Same table as HistoryPanel + Player Name column
+ * - Filter by player, difficulty, maze type, date
+ * - Only accessible when SessionManager.getCurrentRole() == ADMIN
+ * - Shows ALL records (not filtered by user)
  *
  * Behavioral tests in ITC-06 (AdminHistoryFlowTest).
  *
@@ -36,7 +36,8 @@ class AdminPanelTest {
 
     @AfterEach
     void tearDown() {
-        if (frame != null) frame.dispose();
+        if (frame != null)
+            frame.dispose();
         SessionManager.getInstance().logout();
     }
 
@@ -100,7 +101,8 @@ class AdminPanelTest {
             }
             if (child instanceof java.awt.Container container) {
                 JButton found = findButtonByText(container, text);
-                if (found != null) return found;
+                if (found != null)
+                    return found;
             }
         }
         return null;

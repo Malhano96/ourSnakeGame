@@ -45,7 +45,7 @@ class SessionManagerTest {
         assertEquals(UserRole.PLAYER, s.getCurrentRole());
         assertNotNull(s.getLoginTimestamp());
         assertTrue(s.getLoginTimestamp().isBefore(LocalDateTime.now()) ||
-                   s.getLoginTimestamp().isEqual(LocalDateTime.now()));
+                s.getLoginTimestamp().isEqual(LocalDateTime.now()));
     }
 
     @Test

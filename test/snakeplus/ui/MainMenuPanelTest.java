@@ -2,20 +2,17 @@ package snakeplus.ui;
 
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
-import snakeplus.extension.*;
 import javax.swing.*;
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Display logic tests for MainMenuPanel.
  * A3 Section 15.3, UC-03.
  *
  * Key display logic:
- *   - Player sees: New Game, Game Difficulty, Maze Type, History, Exit
- *   - Admin sees: all of above + Admin Panel button
- *   - Role check via SessionManager.getCurrentRole()
+ * - Player sees: New Game, Game Difficulty, Maze Type, History, Exit
+ * - Admin sees: all of above + Admin Panel button
+ * - Role check via SessionManager.getCurrentRole()
  *
  * Owner: Majed (Part 4 — Auth UI)
  */
@@ -58,7 +55,8 @@ class MainMenuPanelTest {
         for (Component c : panel.getComponents()) {
             if (c instanceof JPanel) {
                 for (Component inner : ((JPanel) c).getComponents()) {
-                    if (inner instanceof JButton) count++;
+                    if (inner instanceof JButton)
+                        count++;
                 }
             }
         }
@@ -77,7 +75,8 @@ class MainMenuPanelTest {
         for (Component c : panel.getComponents()) {
             if (c instanceof JPanel) {
                 for (Component inner : ((JPanel) c).getComponents()) {
-                    if (inner instanceof JButton) count++;
+                    if (inner instanceof JButton)
+                        count++;
                 }
             }
         }
@@ -87,11 +86,11 @@ class MainMenuPanelTest {
 
     // ── Utility ──────────────────────────────────────────────────────────────
     // static List<JButton> findAllButtons(Container parent) {
-    //     List<JButton> buttons = new ArrayList<>();
-    //     for (Component c : parent.getComponents()) {
-    //         if (c instanceof JButton) buttons.add((JButton) c);
-    //         if (c instanceof Container) buttons.addAll(findAllButtons((Container) c));
-    //     }
-    //     return buttons;
+    // List<JButton> buttons = new ArrayList<>();
+    // for (Component c : parent.getComponents()) {
+    // if (c instanceof JButton) buttons.add((JButton) c);
+    // if (c instanceof Container) buttons.addAll(findAllButtons((Container) c));
+    // }
+    // return buttons;
     // }
 }

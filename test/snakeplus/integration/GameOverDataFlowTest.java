@@ -11,8 +11,8 @@ import java.util.List;
  * Owner: Rémi (Part 6 — Data Pipeline)
  *
  * Flow: GameEngine.processGameOver()
- *   → GameDataManager.finalizeGameData(score, length)
- *   → db.saveGameRecord(GameRecord) → SQLite
+ * → GameDataManager.finalizeGameData(score, length)
+ * → db.saveGameRecord(GameRecord) → SQLite
  *
  * Score formula: (foodConsumed * 10) * difficulty.getMultiplier()
  */
@@ -24,14 +24,14 @@ class GameOverDataFlowTest {
 
     @BeforeEach
     void setUp() {
-        
+
         db = new DatabaseManager(":memory:");
-        //add salt to encode password
+        // add salt to encode password
         String salt = PasswordUtil.generateSalt();
 
-        testUserID = db.createUser("testUser",PasswordUtil.hash("testPassword", salt), salt, UserRole.PLAYER);
+        testUserID = db.createUser("testUser", PasswordUtil.hash("testPassword", salt), salt, UserRole.PLAYER);
 
-        SessionManager.getInstance().login(testUserID,"testUser",UserRole.PLAYER);
+        SessionManager.getInstance().login(testUserID, "testUser", UserRole.PLAYER);
 
     }
 
@@ -41,8 +41,8 @@ class GameOverDataFlowTest {
         db.close();
     }
 
-
-    //helper to move the snake, since length and foodCount are private and don't have setters
+    // helper to move the snake, since length and foodCount are private and don't
+    // have setters
     private void moveTo(GameEngine engine, int targetRow, int targetCol) {
         int[] head = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
 
@@ -58,7 +58,6 @@ class GameOverDataFlowTest {
             head = engine.getSnakeBody().get(engine.getSnakeBody().size() - 1);
         }
     }
-
 
     @Test
     @DisplayName("ITC-04: Game over saves correct record to DB")
@@ -88,7 +87,7 @@ class GameOverDataFlowTest {
 
         // Verify score matches what actually happened, not what we hoped
         int actualFood = record.getFoodConsumed();
-        int expectedScore = (int)(actualFood * 10 * Difficulty.HARD.getMultiplier());
+        int expectedScore = (int) (actualFood * 10 * Difficulty.HARD.getMultiplier());
 
         assertEquals(expectedScore, record.getScore());
         assertEquals(Difficulty.HARD, record.getDifficulty());
@@ -108,16 +107,16 @@ class GameOverDataFlowTest {
 
         engine.initSession();
 
-        //no move or food eating, end game as soon as it starts
+        // no move or food eating, end game as soon as it starts
         engine.processGameOver();
 
         List<GameRecord> records = db.queryPlayerHistory(testUserID);
-        
-        //check if a record was made
+
+        // check if a record was made
         assertEquals(1, records.size());
 
         GameRecord record = records.get(0);
-        
+
         // verify score
         assertEquals(0, record.getScore());
         assertEquals(0, record.getFoodConsumed());
@@ -130,8 +129,8 @@ class GameOverDataFlowTest {
         GameDataManager gdm = new GameDataManager(db);
         GameEngine engine = new GameEngine(gdm);
 
-        engine.setDifficulty(Difficulty.EASY);   // multiplier = 1.0
-        engine.setMap(MazeType.CROSS);            // multiplier = 2.0
+        engine.setDifficulty(Difficulty.EASY); // multiplier = 1.0
+        engine.setMap(MazeType.CROSS); // multiplier = 2.0
         engine.initSession();
         engine.clearWaitForTest();
 
@@ -151,9 +150,9 @@ class GameOverDataFlowTest {
         GameRecord record = records.get(0);
         int actualFood = record.getFoodConsumed();
         // score = foodConsumed * 10 * difficulty(1.0) * maze(2.0)
-        int expectedScore = (int)(actualFood * 10 * Difficulty.EASY.getMultiplier() * MazeType.CROSS.getMultiplier());
+        int expectedScore = (int) (actualFood * 10 * Difficulty.EASY.getMultiplier() * MazeType.CROSS.getMultiplier());
         assertEquals(expectedScore, record.getScore(),
-            "Score must apply both difficulty and maze multipliers");
+                "Score must apply both difficulty and maze multipliers");
         assertEquals(MazeType.CROSS, record.getMazeType());
     }
 
@@ -172,6 +171,6 @@ class GameOverDataFlowTest {
         List<GameRecord> records = db.queryPlayerHistory(testUserID);
         assertEquals(1, records.size());
         assertTrue(records.get(0).getDuration() >= 0,
-            "Duration must be zero or positive");
+                "Duration must be zero or positive");
     }
 }
