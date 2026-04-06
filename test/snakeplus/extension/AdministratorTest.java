@@ -13,9 +13,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * Assertions based on A3 SPEC.
  * DEPENDENCY: DatabaseManager for setRole tests.
  * Actual signatures:
- *   Administrator.setRole(int targetUserID, UserRole role, DatabaseManager db) → boolean
- *   Administrator.editGameConfig(String key, Object value) → boolean
- *   Administrator.viewGlobalHistory(DatabaseManager db) → List<GameRecord>
+ * Administrator.setRole(int targetUserID, UserRole role, DatabaseManager db) →
+ * boolean
+ * Administrator.editGameConfig(String key, Object value) → boolean
+ * Administrator.viewGlobalHistory(DatabaseManager db) → List<GameRecord>
  */
 @DisplayName("Administrator — Role Management, Config")
 class AdministratorTest {
@@ -48,10 +49,10 @@ class AdministratorTest {
     }
 
     // =========================================================================
-    //  TC-07 — Set user role
-    //  A3 Section 18, page 93
-    //  Spec: admin can change another user's role via DatabaseManager.
-    //        Non-admin denied. DB reflects the change.
+    // TC-07 — Set user role
+    // A3 Section 18, page 93
+    // Spec: admin can change another user's role via DatabaseManager.
+    // Non-admin denied. DB reflects the change.
     // =========================================================================
 
     @Test
@@ -60,7 +61,7 @@ class AdministratorTest {
         boolean result = admin.setRole(targetUserID, UserRole.ADMIN, db);
         assertTrue(result, "Admin must be able to change a user's role");
         assertEquals(UserRole.ADMIN, db.verifyStatus("targetUser"),
-            "DB must reflect the updated role");
+                "DB must reflect the updated role");
     }
 
     @Test
@@ -88,7 +89,7 @@ class AdministratorTest {
     void tc07_dbFailure() {
         db.close();
         assertDoesNotThrow(() -> admin.setRole(targetUserID, UserRole.ADMIN, db),
-            "DB failure must not crash");
+                "DB failure must not crash");
     }
 
     @Test
@@ -99,13 +100,13 @@ class AdministratorTest {
         boolean result = admin.setRole(targetUserID, UserRole.PLAYER, db);
         assertTrue(result, "Admin must be able to demote a user");
         assertEquals(UserRole.PLAYER, db.verifyStatus("targetUser"),
-            "DB must reflect demotion to PLAYER");
+                "DB must reflect demotion to PLAYER");
     }
     // =========================================================================
-    //  TC-08 — Edit game configuration
-    //  A3 Section 18, page 94
-    //  Spec: admin can modify global game parameters.
-    //        Invalid key returns false. Zero/negative rejected.
+    // TC-08 — Edit game configuration
+    // A3 Section 18, page 94
+    // Spec: admin can modify global game parameters.
+    // Invalid key returns false. Zero/negative rejected.
     // =========================================================================
 
     @Test
@@ -126,13 +127,13 @@ class AdministratorTest {
     @DisplayName("TC-08 boundary: multiplier 0.0 rejected")
     void tc08_zeroMultiplier() {
         assertFalse(admin.editGameConfig("speedMultiplier", 0.0),
-            "Zero multiplier must be rejected");
+                "Zero multiplier must be rejected");
     }
 
     @Test
     @DisplayName("TC-08 boundary: negative multiplier rejected")
     void tc08_negativeMultiplierRejected() {
         assertFalse(admin.editGameConfig("speedMultiplier", -1.0),
-            "Negative multiplier must be rejected");
+                "Negative multiplier must be rejected");
     }
 }

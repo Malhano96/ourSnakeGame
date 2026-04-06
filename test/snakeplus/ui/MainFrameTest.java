@@ -90,9 +90,9 @@ class MainFrameTest {
     // ── Utility ──────────────────────────────────────────────────────────────
     private Component getVisibleCard() {
         for (Component c : frame.getContentPane().getComponents()) {
-            if (c.isVisible()) return c;
+            if (c.isVisible())
+                return c;
         }
         return null;
     }
 }
-

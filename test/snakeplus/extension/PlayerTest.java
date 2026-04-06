@@ -38,10 +38,10 @@ class PlayerTest {
     }
 
     // =========================================================================
-    //  TC-04 — View personal history
-    //  A3 Section 18, page 92
-    //  Spec: Player retrieves only their own records. Returns List<GameRecord>.
-    //        Empty list if no records. Never other players' records.
+    // TC-04 — View personal history
+    // A3 Section 18, page 92
+    // Spec: Player retrieves only their own records. Returns List<GameRecord>.
+    // Empty list if no records. Never other players' records.
     // =========================================================================
 
     @Test
@@ -50,9 +50,9 @@ class PlayerTest {
         LocalDateTime now = LocalDateTime.now();
         // Insert records for testUser
         GameRecord r1 = new GameRecord("run1", playerID, 100, 60, 5, 10,
-            Difficulty.NORMAL, MazeType.EMPTY, now, now, "");
+                Difficulty.NORMAL, MazeType.EMPTY, now, now, "");
         GameRecord r2 = new GameRecord("run2", playerID, 200, 90, 8, 20,
-            Difficulty.HARD, MazeType.OBSTACLES, now, now, "");
+                Difficulty.HARD, MazeType.OBSTACLES, now, now, "");
         db.saveGameRecord(r1);
         db.saveGameRecord(r2);
 
@@ -61,15 +61,15 @@ class PlayerTest {
         String hash2 = PasswordUtil.hash("Other123", salt2);
         int otherID = db.createUser("otherUser", hash2, salt2, UserRole.PLAYER);
         GameRecord r3 = new GameRecord("run3", otherID, 50, 30, 3, 5,
-            Difficulty.EASY, MazeType.OBSTACLES, now, now, "");
+                Difficulty.EASY, MazeType.OBSTACLES, now, now, "");
         db.saveGameRecord(r3);
 
         List<GameRecord> records = player.viewPersonalHistory(db);
         assertEquals(2, records.size(),
-            "Player must see exactly their own 2 records");
+                "Player must see exactly their own 2 records");
         for (GameRecord r : records) {
             assertEquals(playerID, r.getUserID(),
-                "Every returned record must belong to the logged-in player");
+                    "Every returned record must belong to the logged-in player");
         }
     }
 
@@ -82,15 +82,15 @@ class PlayerTest {
     }
 
     // =========================================================================
-    //  TC-05 — Select maze type
-    //  A3 Section 18, page 92
+    // TC-05 — Select maze type
+    // A3 Section 18, page 92
     // =========================================================================
 
     @Test
     @DisplayName("TC-05: Default maze is EMPTY")
     void tc05_defaultMaze() {
         assertEquals(MazeType.EMPTY, player.getActiveMaze(),
-            "Default maze must be EMPTY");
+                "Default maze must be EMPTY");
     }
 
     @Test
@@ -98,7 +98,7 @@ class PlayerTest {
     void tc05_selectObstacles() {
         player.selectMazeType(MazeType.OBSTACLES);
         assertEquals(MazeType.OBSTACLES, player.getActiveMaze(),
-            "Active maze must update to OBSTACLES");
+                "Active maze must update to OBSTACLES");
     }
 
     @Test
@@ -107,19 +107,19 @@ class PlayerTest {
         player.selectMazeType(MazeType.OBSTACLES);
         player.selectMazeType(MazeType.EMPTY);
         assertEquals(MazeType.EMPTY, player.getActiveMaze(),
-            "Maze must revert to EMPTY");
+                "Maze must revert to EMPTY");
     }
 
     // =========================================================================
-    //  TC-06 — Start game initialization
-    //  A3 Section 18, page 93
+    // TC-06 — Start game initialization
+    // A3 Section 18, page 93
     // =========================================================================
 
     @Test
     @DisplayName("TC-06: Default difficulty is NORMAL")
     void tc06_defaultDifficulty() {
         assertEquals(Difficulty.NORMAL, player.getActiveDifficulty(),
-            "Default difficulty must be NORMAL");
+                "Default difficulty must be NORMAL");
     }
 
     @Test
@@ -127,7 +127,7 @@ class PlayerTest {
     void tc06_selectHard() {
         player.selectDifficulty(Difficulty.HARD);
         assertEquals(Difficulty.HARD, player.getActiveDifficulty(),
-            "Difficulty must update to HARD");
+                "Difficulty must update to HARD");
     }
 
     @Test
@@ -135,7 +135,7 @@ class PlayerTest {
     void tc06_selectEasy() {
         player.selectDifficulty(Difficulty.EASY);
         assertEquals(Difficulty.EASY, player.getActiveDifficulty(),
-            "Difficulty must update to EASY");
+                "Difficulty must update to EASY");
     }
 
     @Test
@@ -144,6 +144,6 @@ class PlayerTest {
         player.selectDifficulty(Difficulty.HARD);
         player.selectMazeType(MazeType.OBSTACLES);
         assertDoesNotThrow(() -> player.startGame(db),
-            "startGame must not throw with valid settings");
+                "startGame must not throw with valid settings");
     }
 }

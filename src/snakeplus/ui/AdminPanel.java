@@ -12,25 +12,28 @@ import snakeplus.extension.SessionManager;
 import snakeplus.extension.UserRole;
 
 /**
- * Admin view — all players' game history with stats, filtering, and role management.
+ * Admin view — all players' game history with stats, filtering, and role
+ * management.
  * A3 Section 15.3, UC-07.
  * Owner: Part 7.
  * Test cases: TC-14, TC-15, ITC-06
  *
  * Visual design matches the perfect reference version exactly:
- *   - Light purple outer background  (245, 240, 255)
- *   - White card with rounded border
- *   - 👑 icon + "Admin Panel" + "All Players Score History"
- *   - Three stat tiles: Total Players | Total Games | Highest Score
- *   - Filters: search | Player | Difficulty | Maze | Sort | Order
- *   - Same styled table as HistoryPanel but with added "Player" column (purple, 👤)
- *   - "Manage Roles" + "Game Config" admin action buttons
- *   - "Back to Menu" purple button
+ * - Light purple outer background (245, 240, 255)
+ * - White card with rounded border
+ * - 👑 icon + "Admin Panel" + "All Players Score History"
+ * - Three stat tiles: Total Players | Total Games | Highest Score
+ * - Filters: search | Player | Difficulty | Maze | Sort | Order
+ * - Same styled table as HistoryPanel but with added "Player" column (purple,
+ * 👤)
+ * - "Manage Roles" + "Game Config" admin action buttons
+ * - "Back to Menu" purple button
  *
- * Extends HistoryPanel (adminMode = true) so all filter/sort/table logic is shared.
+ * Extends HistoryPanel (adminMode = true) so all filter/sort/table logic is
+ * shared.
  * This class overrides:
- *   - build()         — adds stat tiles and purple outer background
- *   - buildAdminControls() — adds action buttons row
+ * - build() — adds stat tiles and purple outer background
+ * - buildAdminControls() — adds action buttons row
  */
 public class AdminPanel extends HistoryPanel {
 
@@ -38,7 +41,7 @@ public class AdminPanel extends HistoryPanel {
     private JLabel totalPlayersLbl, totalGamesLbl, highScoreLbl;
 
     public AdminPanel(MainFrame frame) {
-        super(frame, true);   // adminMode = true
+        super(frame, true); // adminMode = true
     }
 
     // ── lifecycle ─────────────────────────────────────────────────────────────
@@ -78,9 +81,9 @@ public class AdminPanel extends HistoryPanel {
 
     /**
      * Called by HistoryPanel.build() to inject the admin-specific controls
-     * above the filter bar.  Returns a panel containing:
-     *   - Stat tiles (Total Players, Total Games, Highest Score)
-     *   - Action buttons (Manage Roles, Game Config)
+     * above the filter bar. Returns a panel containing:
+     * - Stat tiles (Total Players, Total Games, Highest Score)
+     * - Action buttons (Manage Roles, Game Config)
      */
     @Override
     protected JPanel buildAdminControls() {
@@ -94,20 +97,21 @@ public class AdminPanel extends HistoryPanel {
         int highScore = 0;
         for (GameRecord r : history) {
             playerIDs.add(r.getUserID());
-            if (r.getScore() > highScore) highScore = r.getScore();
+            if (r.getScore() > highScore)
+                highScore = r.getScore();
         }
 
         JPanel stats = new JPanel(new GridLayout(1, 3, 10, 0));
         stats.setBackground(Color.WHITE);
         totalPlayersLbl = statTile(stats, "Total Players",
-            String.valueOf(playerIDs.size()),
-            UiHelper.BG_LIGHTER_BLUE, UiHelper.BLUE);
+                String.valueOf(playerIDs.size()),
+                UiHelper.BG_LIGHTER_BLUE, UiHelper.BLUE);
         totalGamesLbl = statTile(stats, "Total Games",
-            String.valueOf(history.size()),
-            UiHelper.BG_LIGHTER_GREEN, UiHelper.GREEN);
+                String.valueOf(history.size()),
+                UiHelper.BG_LIGHTER_GREEN, UiHelper.GREEN);
         highScoreLbl = statTile(stats, "Highest Score",
-            String.valueOf(highScore),
-            UiHelper.BG_LIGHTER_PURPLE, UiHelper.PURPLE);
+                String.valueOf(highScore),
+                UiHelper.BG_LIGHTER_PURPLE, UiHelper.PURPLE);
 
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
         wrapper.add(stats);
@@ -129,7 +133,8 @@ public class AdminPanel extends HistoryPanel {
     // ── admin action dialogs ──────────────────────────────────────────────────
 
     /**
-     * Manage Roles dialog — lets admin pick a player and assign PLAYER or ADMIN role.
+     * Manage Roles dialog — lets admin pick a player and assign PLAYER or ADMIN
+     * role.
      * Uses UiHelper.listDialog() then UiHelper.radioDialog() for clean UX.
      */
     private void showRoleDialog() {
@@ -139,7 +144,8 @@ public class AdminPanel extends HistoryPanel {
         Set<String> usernames = new LinkedHashSet<>();
         for (GameRecord r : history) {
             String name = db.getUsernameByID(r.getUserID());
-            if (name != null) usernames.add(name);
+            if (name != null)
+                usernames.add(name);
         }
         if (usernames.isEmpty()) {
             JOptionPane.showMessageDialog(this, "No players found.");
@@ -151,49 +157,52 @@ public class AdminPanel extends HistoryPanel {
 
         // Step 1: pick user from scrollable list
         int userPicked = UiHelper.listDialog(owner,
-            "\uD83D\uDC51 Manage Roles", "Select a user:", userArray, 0);
-        if (userPicked < 0) return;
+                "\uD83D\uDC51 Manage Roles", "Select a user:", userArray, 0);
+        if (userPicked < 0)
+            return;
 
         // Step 2: pick role (pre-selected to current role)
-        String username   = userArray[userPicked];
-        int    uid        = db.getUserID(username);
-        UserRole current  = db.verifyStatus(username);
-        int    currentIdx = current == UserRole.ADMIN ? 1 : 0;
+        String username = userArray[userPicked];
+        int uid = db.getUserID(username);
+        UserRole current = db.verifyStatus(username);
+        int currentIdx = current == UserRole.ADMIN ? 1 : 0;
 
-        String[] roles = {"PLAYER", "ADMIN"};
+        String[] roles = { "PLAYER", "ADMIN" };
         int rolePicked = UiHelper.radioDialog(owner,
-            "\uD83D\uDC51 Set Role",
-            "Choose role for " + username + " (currently " + current + "):",
-            roles, currentIdx);
-        if (rolePicked < 0) return;
+                "\uD83D\uDC51 Set Role",
+                "Choose role for " + username + " (currently " + current + "):",
+                roles, currentIdx);
+        if (rolePicked < 0)
+            return;
 
         // Step 3: apply via Administrator.setRole()
         Administrator admin = new Administrator(
-            SessionManager.getInstance().getCurrentUserID(),
-            SessionManager.getInstance().getCurrentUserName(), "");
+                SessionManager.getInstance().getCurrentUserID(),
+                SessionManager.getInstance().getCurrentUserName(), "");
         boolean ok = admin.setRole(uid, UserRole.values()[rolePicked], db);
         JOptionPane.showMessageDialog(this,
-            ok ? "Role updated to " + roles[rolePicked] + "."
-               : "Failed to update role.");
+                ok ? "Role updated to " + roles[rolePicked] + "."
+                        : "Failed to update role.");
     }
 
     /**
      * Game Config dialog — lets admin adjust the speed multiplier setting.
      */
     private void showConfigDialog() {
-        JFrame owner  = (JFrame) SwingUtilities.getWindowAncestor(this);
-        String[] opts = {"1.0 \u2014 Slow", "1.5 \u2014 Normal", "2.0 \u2014 Fast"};
+        JFrame owner = (JFrame) SwingUtilities.getWindowAncestor(this);
+        String[] opts = { "1.0 \u2014 Slow", "1.5 \u2014 Normal", "2.0 \u2014 Fast" };
         int picked = UiHelper.radioDialog(owner,
-            "\u2699 Game Config", "Set global speed multiplier:", opts, 1);
-        if (picked < 0) return;
+                "\u2699 Game Config", "Set global speed multiplier:", opts, 1);
+        if (picked < 0)
+            return;
 
-        double[] values = {1.0, 1.5, 2.0};
+        double[] values = { 1.0, 1.5, 2.0 };
         Administrator admin = new Administrator(
-            SessionManager.getInstance().getCurrentUserID(),
-            SessionManager.getInstance().getCurrentUserName(), "");
+                SessionManager.getInstance().getCurrentUserID(),
+                SessionManager.getInstance().getCurrentUserName(), "");
         boolean ok = admin.editGameConfig("speedMultiplier", values[picked]);
         JOptionPane.showMessageDialog(this,
-            ok ? "Config updated." : "Invalid configuration.");
+                ok ? "Config updated." : "Invalid configuration.");
     }
 
     // ── stat tile factory ─────────────────────────────────────────────────────
@@ -204,7 +213,7 @@ public class AdminPanel extends HistoryPanel {
      * Matches AdminScreen.statTile() in the perfect reference exactly.
      */
     private JLabel statTile(JPanel parent, String header, String value,
-                             Color bg, Color fg) {
+            Color bg, Color fg) {
         JPanel tile = new JPanel();
         tile.setBackground(bg);
         tile.setBorder(new EmptyBorder(12, 12, 12, 12));

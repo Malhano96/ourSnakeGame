@@ -45,7 +45,7 @@ public class UiHelper {
     public static final Color PURPLE = new Color(126, 34, 206);
     public static final Color AMBER = new Color(245, 158, 11);
     public static final Color GRAY = new Color(107, 114, 128);
-    public static final Color CYAN = new Color(6, 182, 212);             // Dark cyan/teal
+    public static final Color CYAN = new Color(6, 182, 212); // Dark cyan/teal
 
     // Background gradients
     public static final Color BG_START = new Color(72, 199, 116);
@@ -58,10 +58,9 @@ public class UiHelper {
     public static final Color BG_LIGHT_PURPLE = new Color(243, 232, 255);
     public static final Color BG_LIGHT_AMBER = new Color(254, 243, 199);
     public static final Color BG_LIGHT_GRAY = new Color(243, 244, 246);
-    public static final Color BG_LIGHT_CYAN = new Color(207, 250, 254);  // Light cyan 
-    public static final Color BG_DARK_CYAN = new Color(8, 145, 178);     // Dark cyan 
+    public static final Color BG_LIGHT_CYAN = new Color(207, 250, 254); // Light cyan
+    public static final Color BG_DARK_CYAN = new Color(8, 145, 178); // Dark cyan
 
-    // Alternate lighter BG for alternating table rows
     // Alternate lighter BG for alternating table rows
     public static final Color BG_LIGHTER_RED = new Color(255, 240, 240);
     public static final Color BG_LIGHTER_GREEN = new Color(240, 255, 240);
@@ -98,7 +97,8 @@ public class UiHelper {
     public static final int BTN_HEIGHT = 75;
 
     public static Color tableRowBg(int row, boolean sel) {
-        if (sel) return TABLE_SELECT;
+        if (sel)
+            return TABLE_SELECT;
         return row % 2 == 0 ? Color.WHITE : TABLE_ALT_ROW;
     }
     // -------------------- Color badges --------------------
@@ -167,10 +167,10 @@ public class UiHelper {
     public static JLabel centred(String text, int size, int style, Color color) {
 
         JLabel lbl = new JLabel(text, SwingConstants.CENTER) {
-        @Override
-        public Dimension getPreferredSize() {
-            Dimension d = super.getPreferredSize();
-            return d;
+            @Override
+            public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                return d;
             }
         };
 
@@ -178,10 +178,11 @@ public class UiHelper {
         lbl.setForeground(color);
         lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        lbl.setBorder(new EmptyBorder(25, 0, 2, 0));//prevent top emojis clipping - increased for larger emojis
+        lbl.setBorder(new EmptyBorder(25, 0, 2, 0));// prevent top emojis clipping - increased for larger emojis
 
         return lbl;
     }
+
     /**
      * Creates a coloured info tile and adds it to {@code parent}.
      * Returns the value JLabel so updateHUD() can update it.
@@ -281,7 +282,11 @@ public class UiHelper {
                 FontMetrics fm = g2.getFontMetrics();
                 g2.drawString(label, 16, getHeight() / 2 + fm.getAscent() / 2 - 2);
             }
-            @Override public Dimension getPreferredSize() { return new Dimension(320, BTN_HEIGHT); }
+
+            @Override
+            public Dimension getPreferredSize() {
+                return new Dimension(320, BTN_HEIGHT);
+            }
         };
         btn.setBorderPainted(false);
         btn.setContentAreaFilled(false);

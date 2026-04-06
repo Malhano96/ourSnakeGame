@@ -1,6 +1,6 @@
 package snakeplus.ui;
 
-import static snakeplus.ui.TestUtil.findComponent;
+import static snakeplus.TestHelper.*;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.*;
 import snakeplus.extension.*;
@@ -11,12 +11,12 @@ import javax.swing.*;
  * A3 Section 15.3, UC-04, UC-06.
  *
  * Key display logic:
- *   - JTable with columns: Game ID, Date, Score, Difficulty,
- *     Maze Type, Duration, Snake Length
- *   - Filter/search controls
- *   - Sortable by column (NFR-01)
- *   - Shows only logged-in player's records (NFR-06)
- *   - "No game history found" when empty
+ * - JTable with columns: Game ID, Date, Score, Difficulty,
+ * Maze Type, Duration, Snake Length
+ * - Filter/search controls
+ * - Sortable by column (NFR-01)
+ * - Shows only logged-in player's records (NFR-06)
+ * - "No game history found" when empty
  *
  * Behavioral tests in ITC-05 (PlayerHistoryFlowTest).
  *
@@ -38,7 +38,8 @@ class HistoryPanelTest {
 
     @AfterEach
     void tearDown() {
-        if (frame != null) frame.dispose();
+        if (frame != null)
+            frame.dispose();
         SessionManager.getInstance().logout();
     }
 
@@ -93,31 +94,4 @@ class HistoryPanelTest {
         assertNotNull(findComponent(panel, JComboBox.class));
     }
 
-    private JButton findButtonByText(java.awt.Container parent, String text) {
-        for (java.awt.Component child : parent.getComponents()) {
-            if (child instanceof JButton btn) {
-                if (btn.getText() != null && btn.getText().toLowerCase().contains(text.toLowerCase())) {
-                    return btn;
-                }
-            }
-            if (child instanceof java.awt.Container container) {
-                JButton found = findButtonByText(container, text);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
-    private JLabel findLabelByText(java.awt.Container parent, String text) {
-        for (java.awt.Component child : parent.getComponents()) {
-            if (child instanceof JLabel label) {
-                if (text.equals(label.getText())) return label;
-            }
-            if (child instanceof java.awt.Container container) {
-                JLabel found = findLabelByText(container, text);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
 }

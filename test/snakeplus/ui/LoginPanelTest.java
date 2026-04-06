@@ -1,10 +1,9 @@
 package snakeplus.ui;
 
+import static snakeplus.TestHelper.*;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import javax.swing.*;
-import java.awt.*;
 
 /**
  * Display logic tests for LoginPanel.
@@ -78,31 +77,4 @@ class LoginPanelTest {
         assertTrue(errorArea.getText().isBlank() || errorArea.getText().equals(" "));
     }
 
-    // ── Utility: recursive component finder ──────────────────────────────────
-    @SuppressWarnings("unchecked")
-    static <T extends Component> T findComponent(Container parent, Class<T> type) {
-        for (Component c : parent.getComponents()) {
-            if (type.isInstance(c)) return (T) c;
-            if (c instanceof Container) {
-                T found = findComponent((Container) c, type);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
-    private JButton findButtonByText(Container parent, String text) {
-        for (Component c : parent.getComponents()) {
-            if (c instanceof JButton btn) {
-                if (btn.getText() != null && btn.getText().toLowerCase().contains(text.toLowerCase())) {
-                    return btn;
-                }
-            }
-            if (c instanceof Container container) {
-                JButton found = findButtonByText(container, text);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
 }

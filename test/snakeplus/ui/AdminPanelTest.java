@@ -1,6 +1,6 @@
 package snakeplus.ui;
 
-import static snakeplus.ui.TestUtil.findComponent;
+import static snakeplus.TestHelper.*;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.*;
 import snakeplus.extension.*;
@@ -11,10 +11,10 @@ import javax.swing.*;
  * A3 Section 15.3, UC-07.
  *
  * Key display logic:
- *   - Same table as HistoryPanel + Player Name column
- *   - Filter by player, difficulty, maze type, date
- *   - Only accessible when SessionManager.getCurrentRole() == ADMIN
- *   - Shows ALL records (not filtered by user)
+ * - Same table as HistoryPanel + Player Name column
+ * - Filter by player, difficulty, maze type, date
+ * - Only accessible when SessionManager.getCurrentRole() == ADMIN
+ * - Shows ALL records (not filtered by user)
  *
  * Behavioral tests in ITC-06 (AdminHistoryFlowTest).
  *
@@ -36,7 +36,8 @@ class AdminPanelTest {
 
     @AfterEach
     void tearDown() {
-        if (frame != null) frame.dispose();
+        if (frame != null)
+            frame.dispose();
         SessionManager.getInstance().logout();
     }
 
@@ -91,18 +92,4 @@ class AdminPanelTest {
         assertTrue(table.getRowCount() >= 0);
     }
 
-    private JButton findButtonByText(java.awt.Container parent, String text) {
-        for (java.awt.Component child : parent.getComponents()) {
-            if (child instanceof JButton btn) {
-                if (btn.getText() != null && btn.getText().toLowerCase().contains(text.toLowerCase())) {
-                    return btn;
-                }
-            }
-            if (child instanceof java.awt.Container container) {
-                JButton found = findButtonByText(container, text);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
 }

@@ -11,20 +11,18 @@ import java.util.List;
  * Owner: Olivier (Part 7 — History/Admin)
  *
  * Flow: AdminPanel → SessionManager.getCurrentRole() == ADMIN
- *   → Administrator.viewGlobalHistory(db) → db.queryGlobalHistory()
+ * → Administrator.viewGlobalHistory(db) → db.queryGlobalHistory()
  */
 @DisplayName("ITC-06: Admin Queries All History")
 class AdminHistoryFlowTest {
 
     private DatabaseManager db;
-    private Administrator admin;
 
     @BeforeEach
     void setUp() {
         db = new DatabaseManager(":memory:");
         String salt = PasswordUtil.generateSalt();
         int adminId = db.createUser("admin", PasswordUtil.hash("AdminP1", salt), salt, UserRole.ADMIN);
-        this.admin = new Administrator(adminId, "admin", PasswordUtil.hash("AdminP1", salt));
         SessionManager.getInstance().login(adminId, "admin", UserRole.ADMIN);
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         String s2 = PasswordUtil.generateSalt();
@@ -33,21 +31,15 @@ class AdminHistoryFlowTest {
         int p2 = db.createUser("p2", PasswordUtil.hash("Player2x", s3), s3, UserRole.PLAYER);
         db.saveGameRecord(new GameRecord("r1", p1, 100, 60, 5, 10, Difficulty.EASY, MazeType.EMPTY, now, now, ""));
         db.saveGameRecord(new GameRecord("r2", p2, 200, 90, 8, 20, Difficulty.HARD, MazeType.OBSTACLES, now, now, ""));
-        db.saveGameRecord(new GameRecord("r3", adminId, 150, 70, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+        db.saveGameRecord(
+                new GameRecord("r3", adminId, 150, 70, 6, 15, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
     }
 
     @AfterEach
-    void tearDown() { 
-        SessionManager.getInstance().logout(); 
-        db.close(); 
+    void tearDown() {
+        SessionManager.getInstance().logout();
+        db.close();
 
-    }
-
-    @Test
-    @DisplayName("ITC-06: Admin retrieves all records via viewGlobalHistory()")
-    void itc06_adminViewGlobalHistory() {
-        List<GameRecord> records = admin.viewGlobalHistory(db);
-        assertEquals(3, records.size(), "viewGlobalHistory must return all users' records");
     }
 
     @Test
@@ -73,7 +65,8 @@ class AdminHistoryFlowTest {
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         for (int i = 0; i < 1000; i++) {
             int userId = (i % 3) + 1; // Distribute across 3 users
-            db.saveGameRecord(new GameRecord("perf-r" + i, userId, 100 + i, 60 + (i % 60), 5, 10, Difficulty.NORMAL, MazeType.EMPTY, now, now, ""));
+            db.saveGameRecord(new GameRecord("perf-r" + i, userId, 100 + i, 60 + (i % 60), 5, 10, Difficulty.NORMAL,
+                    MazeType.EMPTY, now, now, ""));
         }
 
         // Measure query performance

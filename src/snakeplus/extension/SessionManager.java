@@ -16,12 +16,14 @@ public class SessionManager {
     private String currentUserName;
     private UserRole currentRole;
     private boolean authenticated = false;
-    private LocalDateTime loginTimestamp;    // A3 Section 14.5: when the current session started
+    private LocalDateTime loginTimestamp; // A3 Section 14.5: when the current session started
 
-    private SessionManager() {}
+    private SessionManager() {
+    }
 
     public static SessionManager getInstance() {
-        if (instance == null) instance = new SessionManager();
+        if (instance == null)
+            instance = new SessionManager();
         return instance;
     }
 
@@ -43,9 +45,23 @@ public class SessionManager {
         this.loginTimestamp = null;
     }
 
-    public int getCurrentUserID() { return currentUserID; }
-    public String getCurrentUserName() { return currentUserName; }
-    public UserRole getCurrentRole() { return currentRole; }
-    public boolean isLoggedIn() { return authenticated; }
-    public LocalDateTime getLoginTimestamp() { return loginTimestamp; }
+    public int getCurrentUserID() {
+        return currentUserID;
+    }
+
+    public String getCurrentUserName() {
+        return currentUserName;
+    }
+
+    public UserRole getCurrentRole() {
+        return currentRole;
+    }
+
+    public boolean isLoggedIn() {
+        return authenticated;
+    }
+
+    public LocalDateTime getLoginTimestamp() {
+        return loginTimestamp;
+    }
 }

@@ -13,20 +13,20 @@ import static org.junit.jupiter.api.Assertions.*;
  * ITC-02 — Valid User Login (Integration Test)
  *
  * Components under test:
- *   LoginPanel → User.login() → DatabaseManager.verifyUser() →
- *   DatabaseManager.verifyStatus() → User.createFromRole() →
- *   SessionManager → SQLite DB (in-memory)
+ * LoginPanel → User.login() → DatabaseManager.verifyUser() →
+ * DatabaseManager.verifyStatus() → User.createFromRole() →
+ * SessionManager → SQLite DB (in-memory)
  *
  * Owner: Part 4 (Majed)
  *
  * A3 spec objective:
- *   Ensure that a registered user with valid credentials can successfully
- *   log into the system.
+ * Ensure that a registered user with valid credentials can successfully
+ * log into the system.
  *
  * Pre-conditions:
- *   - A user with username "existinguser" and password "Pass123W" exists
- *     (created via User.register() in @BeforeEach — mirrors ITC-01 result).
- *   - DatabaseManager is connected (in-memory SQLite).
+ * - A user with username "existinguser" and password "Pass123W" exists
+ * (created via User.register() in @BeforeEach — mirrors ITC-01 result).
+ * - DatabaseManager is connected (in-memory SQLite).
  *
  * Note on password: A3 spec says "Pass123" but that has no uppercase letter
  * (only 7 chars total if you count letters). We use "Pass123W" which meets
@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LoginFlowTest {
 
     private static final String EXISTING_USER = "existinguser";
-    private static final String VALID_PASS    = "Pass123Word"; // meets all password rules
+    private static final String VALID_PASS = "Pass123Word"; // meets all password rules
 
     private DatabaseManager db;
 
@@ -48,7 +48,7 @@ class LoginFlowTest {
         // Pre-condition: register the user that ITC-02 tests login for
         boolean registered = User.register(EXISTING_USER, VALID_PASS, db);
         assertTrue(registered,
-            "Pre-condition failed: could not register '" + EXISTING_USER + "'");
+                "Pre-condition failed: could not register '" + EXISTING_USER + "'");
     }
 
     @AfterEach
@@ -58,26 +58,26 @@ class LoginFlowTest {
     }
 
     // =========================================================================
-    //  ITC-02 — Happy Path
+    // ITC-02 — Happy Path
     // =========================================================================
 
     /**
      * ITC-02 full happy path (Steps 1–9 from A3 spec).
      *
      * Steps replicated here:
-     *   1. Call User.login("existinguser", VALID_PASS, db)
-     *   2. DatabaseManager.verifyUser() checks hashed credentials → match
-     *   3. DatabaseManager.verifyStatus() → UserRole.PLAYER
-     *   4. User.createFromRole() instantiates a Player object
-     *   5. SessionManager.login() stores userID, role, timestamp
-     *   6. SessionManager.isLoggedIn() returns true
+     * 1. Call User.login("existinguser", VALID_PASS, db)
+     * 2. DatabaseManager.verifyUser() checks hashed credentials → match
+     * 3. DatabaseManager.verifyStatus() → UserRole.PLAYER
+     * 4. User.createFromRole() instantiates a Player object
+     * 5. SessionManager.login() stores userID, role, timestamp
+     * 6. SessionManager.isLoggedIn() returns true
      *
      * Expected outcomes (from A3 ITC-02):
-     *   - login() returns true
-     *   - SessionManager.isLoggedIn() returns true
-     *   - SessionManager.getCurrentUserName() == "existinguser"
-     *   - SessionManager.getCurrentRole() == PLAYER
-     *   - SessionManager.getCurrentUserID() >= 0
+     * - login() returns true
+     * - SessionManager.isLoggedIn() returns true
+     * - SessionManager.getCurrentUserName() == "existinguser"
+     * - SessionManager.getCurrentRole() == PLAYER
+     * - SessionManager.getCurrentUserID() >= 0
      */
     @Test
     @DisplayName("ITC-02: Successful login sets session correctly for PLAYER")
@@ -91,19 +91,19 @@ class LoginFlowTest {
         // Assert: session is authenticated (ITC-02 step 9)
         SessionManager session = SessionManager.getInstance();
         assertTrue(session.isLoggedIn(),
-            "SessionManager.isLoggedIn() must return true after successful login");
+                "SessionManager.isLoggedIn() must return true after successful login");
 
         // Assert: correct username stored
         assertEquals(EXISTING_USER, session.getCurrentUserName(),
-            "Session must store the correct username");
+                "Session must store the correct username");
 
         // Assert: correct role (A3: "redirected to Main Menu Player view")
         assertEquals(UserRole.PLAYER, session.getCurrentRole(),
-            "Session role must be PLAYER for a registered player account");
+                "Session role must be PLAYER for a registered player account");
 
         // Assert: userID is valid (not -1)
         assertTrue(session.getCurrentUserID() >= 0,
-            "SessionManager must store a valid userID (>= 0)");
+                "SessionManager must store a valid userID (>= 0)");
     }
 
     /**
@@ -122,13 +122,13 @@ class LoginFlowTest {
 
         // Second login
         assertTrue(User.login(EXISTING_USER, VALID_PASS, db),
-            "Login must succeed after explicit logout");
+                "Login must succeed after explicit logout");
         assertTrue(SessionManager.getInstance().isLoggedIn(),
-            "Session must be active after second login");
+                "Session must be active after second login");
     }
 
     // =========================================================================
-    //  ITC-02 — Boundary cases
+    // ITC-02 — Boundary cases
     // =========================================================================
 
     /**
@@ -141,7 +141,7 @@ class LoginFlowTest {
         boolean ok = User.login("", VALID_PASS, db);
         assertFalse(ok, "login() must return false when username is empty");
         assertFalse(SessionManager.getInstance().isLoggedIn(),
-            "Session must remain unauthenticated after failed login");
+                "Session must remain unauthenticated after failed login");
     }
 
     /**
@@ -180,7 +180,7 @@ class LoginFlowTest {
     }
 
     // =========================================================================
-    //  ITC-02 — Independent paths
+    // ITC-02 — Independent paths
     // =========================================================================
 
     /**
@@ -196,29 +196,30 @@ class LoginFlowTest {
 
         // verifyUser must succeed with the correct password
         assertTrue(db.verifyUser(EXISTING_USER,
-            snakeplus.extension.PasswordUtil.hash(VALID_PASS, salt)),
-            "verifyUser() must accept the correct hashed password");
+                snakeplus.extension.PasswordUtil.hash(VALID_PASS, salt)),
+                "verifyUser() must accept the correct hashed password");
 
         // verifyUser must fail with the plaintext password (not hashed)
         assertFalse(db.verifyUser(EXISTING_USER, VALID_PASS),
-            "verifyUser() must NOT accept the plaintext password directly");
+                "verifyUser() must NOT accept the plaintext password directly");
     }
 
     /**
      * Verify User.createFromRole() returns correct type.
-     * A3 ITC-02 step 7: "User.createFromRole() instantiates Player or Administrator"
+     * A3 ITC-02 step 7: "User.createFromRole() instantiates Player or
+     * Administrator"
      */
     @Test
     @DisplayName("ITC-02 IndPath: createFromRole returns Player for PLAYER role")
     void testCreateFromRoleReturnsPlayer() {
-        int    uid  = db.getUserID(EXISTING_USER);
+        int uid = db.getUserID(EXISTING_USER);
         String salt = db.getSalt(EXISTING_USER);
         String hash = snakeplus.extension.PasswordUtil.hash(VALID_PASS, salt);
 
         User u = User.createFromRole(uid, EXISTING_USER, hash, UserRole.PLAYER);
         assertNotNull(u, "createFromRole() must not return null");
         assertInstanceOf(snakeplus.extension.Player.class, u,
-            "createFromRole(PLAYER) must return a Player instance");
+                "createFromRole(PLAYER) must return a Player instance");
     }
 
     /**
@@ -230,7 +231,7 @@ class LoginFlowTest {
         User u = User.createFromRole(0, "adminuser", "hash", UserRole.ADMIN);
         assertNotNull(u, "createFromRole() must not return null");
         assertInstanceOf(snakeplus.extension.Administrator.class, u,
-            "createFromRole(ADMIN) must return an Administrator instance");
+                "createFromRole(ADMIN) must return an Administrator instance");
     }
 
     /**
@@ -245,10 +246,10 @@ class LoginFlowTest {
         User.logout();
 
         assertFalse(SessionManager.getInstance().isLoggedIn(),
-            "isLoggedIn() must be false after logout");
+                "isLoggedIn() must be false after logout");
         assertNull(SessionManager.getInstance().getCurrentUserName(),
-            "getCurrentUserName() must be null after logout");
+                "getCurrentUserName() must be null after logout");
         assertNull(SessionManager.getInstance().getCurrentRole(),
-            "getCurrentRole() must be null after logout");
+                "getCurrentRole() must be null after logout");
     }
 }

@@ -1,6 +1,5 @@
 package snakeplus.extension;
 
-import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -32,15 +31,10 @@ public class GameEngine {
 
     public static final int GRID_SIZE = 20;
 
-    private static final int COLOR_SNAKE = 0;
-    private static final int COLOR_EMPTY = 2;
-    private static final int COLOR_OBSTACLE = 3;
-
     private final LinkedList<Direction> dirQueue = new LinkedList<>();
     private boolean waitingForFirstKey;
     private long gameStartTime;
     private long gameEndTime;
-    private int tickCount;
     private Timer clockTimer; // separate 1-second timer for elapsed time
     // existing gameTimer stays for movement ticks
 
@@ -101,7 +95,6 @@ public class GameEngine {
      * Keeps GameEngine fully decoupled from Swing.
      */
     public interface GamePanelCallback {
-        void setCellColor(int row, int col, int colorIndex);
 
         void updateHUD(int score, int elapsedSeconds, int snakeBodyLen,
                 Difficulty difficulty, MazeType mazeType);
@@ -120,10 +113,6 @@ public class GameEngine {
         this.activeDifficulty = Difficulty.NORMAL;
         this.activeMaze = MazeType.EMPTY;
         this.currentDirection = Direction.RIGHT;
-    }
-
-    public GameEngine() {
-        this(null);
     }
 
     // ── Configuration (TC-16, TC-17) ──────────────────────────────────────────
@@ -165,7 +154,6 @@ public class GameEngine {
         gameStartTime = 0; // ← NEW from Majed
         currentScore = 0;
         elapsedTime = 0;
-        tickCount = 0;
         foodConsumed = 0;
         snakeLength = 1;
         dirQueue.clear(); // ← NEW from Majed
@@ -182,14 +170,11 @@ public class GameEngine {
             generateRandomObstacles();
         }
 
-        paintFullBoard();
         spawnFood();
         if (gameDataManager != null)
             gameDataManager.startTracking();
         updateHUD();
 
-        // DON'T start timers yet — wait for first key press
-        // (timers start in handleKey when waitingForFirstKey turns false)
     }
 
     // ── Game loop ─────────────────────────────────────────────────────────────
@@ -210,13 +195,10 @@ public class GameEngine {
         gameTimer = new Timer(delay, e -> gameTick());
         gameTimer.start();
 
-        clockTimer = new Timer(1000, e -> {
-            if (!isPaused && !gameOver) {
-                elapsedTime++;
-                updateHUD();
-            }
-        });
+        clockTimer = new Timer(1000, e -> { 
+            if (!isPaused && !gameOver) elapsedTime++; });
         clockTimer.start();
+
     }
 
     private void stopTimers() {
@@ -230,94 +212,49 @@ public class GameEngine {
         }
     }
 
-    public void handleKey(int keyCode) {
-        if (gameOver) {
-            // R and M are UI concerns — signal via callback
-            if (keyCode == KeyEvent.VK_R && panelCallback != null)
-                panelCallback.onRestart();
-            if (keyCode == KeyEvent.VK_M && panelCallback != null)
-                panelCallback.onMenu();
+    public void beginPlay(Direction initialDir) {
+        if (!waitingForFirstKey || gameOver)
             return;
+        waitingForFirstKey = false;
+        gameStartTime = System.currentTimeMillis();
+        if (initialDir != null)
+            currentDirection = initialDir;
+        dirQueue.clear();
+        startTimers();
+    }
+
+    public void requestRestart() {
+        if (panelCallback != null)
+            panelCallback.onRestart();
+    }
+
+    public void requestMenu() {
+        if (panelCallback != null)
+            panelCallback.onMenu();
+    }
+
+    public void enqueueDirection(Direction dir) {
+        if (dir == null)
+            return; // ignore invalid input
+
+        Direction last;
+        if (dirQueue.isEmpty()) {
+            last = currentDirection; // no queued move yet, compare with current heading
+        } else {
+            last = dirQueue.peekLast(); // compare with the last queued direction
         }
 
-        if (waitingForFirstKey) {
-            if (isArrowKey(keyCode)) {
-                waitingForFirstKey = false;
-                gameStartTime = System.currentTimeMillis();
-                applyDirection(keyCode);
-                dirQueue.clear();
-                startTimers();
-            }
-            return;
-        }
+        if (dir.opposite() == last)
+            return; // prevent immediate reversal into self
+        if (dir == last)
+            return; // avoid queuing the same direction twice
 
-        if (keyCode == KeyEvent.VK_SPACE) {
-            pauseGame();
-            return;
-        }
-
-        if (isArrowKey(keyCode)) {
-            enqueueDirection(keyCode);
-        }
+        if (dirQueue.size() < 4)
+            dirQueue.add(dir); // cap pending direction changes to 4
     }
 
-    private boolean isArrowKey(int code) {
-        return code == KeyEvent.VK_UP || code == KeyEvent.VK_DOWN
-                || code == KeyEvent.VK_LEFT || code == KeyEvent.VK_RIGHT;
-    }
-
-    private void applyDirection(int code) {
-        switch (code) {
-            case KeyEvent.VK_UP:
-                currentDirection = Direction.UP;
-                break;
-            case KeyEvent.VK_DOWN:
-                currentDirection = Direction.DOWN;
-                break;
-            case KeyEvent.VK_LEFT:
-                currentDirection = Direction.LEFT;
-                break;
-            case KeyEvent.VK_RIGHT:
-                currentDirection = Direction.RIGHT;
-                break;
-        }
-    }
-
-    private void enqueueDirection(int code) {
-    Direction dir = switch (code) {
-        case KeyEvent.VK_UP -> Direction.UP;
-        case KeyEvent.VK_DOWN -> Direction.DOWN;
-        case KeyEvent.VK_LEFT -> Direction.LEFT;
-        case KeyEvent.VK_RIGHT -> Direction.RIGHT;
-        default -> null;
-    };
-    if (dir == null) return;
-    
-    // Get the last queued direction, or current if queue is empty
-    Direction last = dirQueue.isEmpty() ? currentDirection : dirQueue.peekLast();
-    
-    // Rule 1: Cannot reverse direction (180° turn)
-    if (dir.opposite() == last) {
-        return;  // Ignore - would crash into itself
-    }
-    
-    // Rule 2: Don't queue the same direction twice in a row
-    if (dir == last) {
-        return;  // Ignore duplicate
-    }
-    
-    // Rule 3: Keep queue manageable (max 4 is plenty)
-    if (dirQueue.size() < 4) {
-        dirQueue.add(dir);
-    }
-    }
-
-
-
-
-
-
-    // Public test helper — clears the wait-for-first-key gate so updateMovement works in tests
+    // Public test helper — clears the wait-for-first-key gate so updateMovement
+    // works in tests
     public void clearWaitForTest() {
         waitingForFirstKey = false;
     }
@@ -325,74 +262,74 @@ public class GameEngine {
     // ── Movement (TC-19) ──────────────────────────────────────────────────────
 
     public void updateMovement() {
-    if (isPaused || gameOver || waitingForFirstKey)
-        return;
+        if (isPaused || gameOver || waitingForFirstKey)
+            return;
 
-    // Apply queued direction
-    if (!dirQueue.isEmpty()) {
-        Direction next = dirQueue.poll();
-        if (next.opposite() != currentDirection) {
-            currentDirection = next;
+        // Apply queued direction
+        if (!dirQueue.isEmpty()) {
+            Direction next = dirQueue.poll();
+            if (next.opposite() != currentDirection) {
+                currentDirection = next;
+            }
         }
-    }
 
-    int[] head = snakeBody.get(snakeBody.size() - 1);
-    int newRow = head[0], newCol = head[1];
+        int[] head = snakeBody.get(snakeBody.size() - 1);
+        int newRow = head[0], newCol = head[1];
 
-    switch (currentDirection) {
-        case RIGHT: newCol++; break;
-        case LEFT:  newCol--; break;
-        case UP:    newRow--; break;
-        case DOWN:  newRow++; break;
-    }
+        switch (currentDirection) {
+            case RIGHT:
+                newCol++;
+                break;
+            case LEFT:
+                newCol--;
+                break;
+            case UP:
+                newRow--;
+                break;
+            case DOWN:
+                newRow++;
+                break;
+            default:
+                break;
+        }
 
-    // Wall collision check
-    if (newRow < 0 || newRow >= GRID_SIZE || newCol < 0 || newCol >= GRID_SIZE) {
-        processGameOver();
-        return;
-    }
-
-    int[] newHead = new int[] { newRow, newCol };
-
-    // FIX: Check collision BEFORE adding the head
-    // Check if new head position is an obstacle OR self-collision
-    if (isObstacleCell(newRow, newCol)) {
-        processGameOver();
-        return;
-    }
-    
-    // Check self-collision (would hit existing body)
-    for (int[] seg : snakeBody) {
-        if (seg[0] == newRow && seg[1] == newCol) {
+        // Wall collision check
+        if (newRow < 0 || newRow >= GRID_SIZE || newCol < 0 || newCol >= GRID_SIZE) {
             processGameOver();
             return;
         }
+
+        int[] newHead = new int[] { newRow, newCol };
+
+        // FIX: Check collision BEFORE adding the head
+        // Check if new head position is an obstacle OR self-collision
+        if (isObstacleCell(newRow, newCol)) {
+            processGameOver();
+            return;
+        }
+
+        // Check self-collision (would hit existing body)
+        for (int[] seg : snakeBody) {
+            if (seg[0] == newRow && seg[1] == newCol) {
+                processGameOver();
+                return;
+            }
+        }
+
+        // NOW add the head safely
+        snakeBody.add(newHead);
+
+        if (snakeEatsFood()) {
+            foodConsumed++;
+            currentScore = (int) (foodConsumed * 10 * getMultiplier() * getMazeMultiplier());
+            snakeLength++;
+            recordMove();
+            spawnFood();
+        } else {
+            recordMove();
+            snakeBody.remove(0);
+        }
     }
-
-    // NOW add the head safely
-    snakeBody.add(newHead);
-
-    if (snakeEatsFood()) {
-        foodConsumed++;
-        currentScore = (int) (foodConsumed * 10 * getMultiplier() * getMazeMultiplier());
-        snakeLength++;
-        recordMove();
-        spawnFood();
-    } else {
-        recordMove();
-        snakeBody.remove(0);
-    }
-}
-
-    
-
-
-
-
-
-
-
-
 
     private double getMazeMultiplier() {
         return activeMaze.getMultiplier();
@@ -417,13 +354,15 @@ public class GameEngine {
     // ── Collision detection (TC-20) ───────────────────────────────────────────
 
     public boolean checkCollisions() {
-        if (snakeBody == null || snakeBody.isEmpty()) return false;
+        if (snakeBody == null || snakeBody.isEmpty())
+            return false;
         int[] head = snakeBody.get(snakeBody.size() - 1);
         int hr = head[0], hc = head[1];
         // Self-collision
         for (int i = 0; i < snakeBody.size() - 1; i++) {
             int[] seg = snakeBody.get(i);
-            if (seg[0] == hr && seg[1] == hc) return true;
+            if (seg[0] == hr && seg[1] == hc)
+                return true;
         }
         // Obstacle collision
         return isObstacleCell(hr, hc);
@@ -432,14 +371,18 @@ public class GameEngine {
     // ── Food spawning (TC-21) ─────────────────────────────────────────────────
 
     public void spawnFood() {
-        if (snakeBody == null) return;
+        if (snakeBody == null)
+            return;
         List<int[]> valid = new ArrayList<>();
         for (int r = 0; r < GRID_SIZE; r++)
             for (int c = 0; c < GRID_SIZE; c++)
                 if (!isObstacleCell(r, c) && !isSnakeCell(r, c))
-                    valid.add(new int[]{r, c});
-        if (valid.isEmpty()) { processGameOver(); return; }
-        foodPos = valid.get((int)(Math.random() * valid.size()));
+                    valid.add(new int[] { r, c });
+        if (valid.isEmpty()) {
+            processGameOver();
+            return;
+        }
+        foodPos = valid.get((int) (Math.random() * valid.size()));
     }
 
     // ── Obstacle support (R10) ─────────────────────────────────────────────────
@@ -453,7 +396,6 @@ public class GameEngine {
         }
         return false;
     }
-
 
     // ── HUD (TC-22) ───────────────────────────────────────────────────────────
 
@@ -478,13 +420,10 @@ public class GameEngine {
                 gameTimer.stop();
         }
 
-     
         // Force board repaint to show/hide pause overlay
-    if (panelCallback != null) {
-        panelCallback.updateHUD(currentScore, elapsedTime, snakeLength, activeDifficulty, activeMaze);
-    }
-
-
+        if (panelCallback != null) {
+            panelCallback.updateHUD(currentScore, elapsedTime, snakeLength, activeDifficulty, activeMaze);
+        }
 
     }
 
@@ -526,23 +465,6 @@ public class GameEngine {
             currentDirection = dir;
     }
 
-    // ── Board painting ────────────────────────────────────────────────────────
-
-    private void paintFullBoard() {
-        if (panelCallback == null)
-            return;
-        for (int r = 0; r < GRID_SIZE; r++)
-            for (int c = 0; c < GRID_SIZE; c++)
-                panelCallback.setCellColor(r, c, COLOR_EMPTY);
-        if (activeMaze == MazeType.OBSTACLES || activeMaze == MazeType.CROSS)
-            for (int r = 0; r < GRID_SIZE; r++)
-                for (int c = 0; c < GRID_SIZE; c++)
-                    if (CROSS_LAYOUT[r][c])
-                        panelCallback.setCellColor(r, c, COLOR_OBSTACLE);
-        for (int[] seg : snakeBody)
-            panelCallback.setCellColor(seg[0], seg[1], COLOR_SNAKE);
-    }
-
     // ── Getters ───────────────────────────────────────────────────────────────
 
     public boolean isPaused() {
@@ -554,9 +476,11 @@ public class GameEngine {
     }
 
     private boolean isSnakeCell(int row, int col) {
-        for (int[] seg : snakeBody) if (seg[0] == row && seg[1] == col) return true;
-    return false;
-}
+        for (int[] seg : snakeBody)
+            if (seg[0] == row && seg[1] == col)
+                return true;
+        return false;
+    }
 
     public int getCurrentScore() {
         return currentScore;

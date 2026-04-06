@@ -10,8 +10,8 @@ import snakeplus.extension.*;
  * Owner: Youcef (Part 5 — GameEngine)
  *
  * Flow: MainMenu → Player.selectDifficulty(Difficulty)
- *   → Player.selectMazeType(MazeType) → Player.startGame()
- *   → GameEngine.initSession()
+ * → Player.selectMazeType(MazeType) → Player.startGame()
+ * → GameEngine.initSession()
  */
 @DisplayName("ITC-03: Game Setup Flow")
 class GameSetupFlowTest {

@@ -42,6 +42,11 @@ public class Player extends User {
         return engine;
     }
 
-    public Difficulty getActiveDifficulty() { return activeDifficulty; }
-    public MazeType getActiveMaze() { return activeMaze; }
+    public Difficulty getActiveDifficulty() {
+        return activeDifficulty;
+    }
+
+    public MazeType getActiveMaze() {
+        return activeMaze;
+    }
 }

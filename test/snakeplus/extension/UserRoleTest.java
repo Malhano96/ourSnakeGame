@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class UserRoleTest {
 
     // =========================================================================
-    //  TC-11 — createFromRole returns correct subclass
-    //  A3 Section 18, page 96, Issue 7 resolution.
+    // TC-11 — createFromRole returns correct subclass
+    // A3 Section 18, page 96, Issue 7 resolution.
     // =========================================================================
 
     @Test
@@ -26,9 +26,9 @@ class UserRoleTest {
         User u = User.createFromRole(1, "testUser", "hash", UserRole.PLAYER);
         assertNotNull(u, "createFromRole must not return null for PLAYER");
         assertTrue(u instanceof Player,
-            "PLAYER role must produce a Player instance");
+                "PLAYER role must produce a Player instance");
         assertFalse(u instanceof Administrator,
-            "PLAYER role must NOT produce an Administrator instance");
+                "PLAYER role must NOT produce an Administrator instance");
     }
 
     @Test
@@ -37,7 +37,7 @@ class UserRoleTest {
         User u = User.createFromRole(1, "adminUser", "hash", UserRole.ADMIN);
         assertNotNull(u, "createFromRole must not return null for ADMIN");
         assertTrue(u instanceof Administrator,
-            "ADMIN role must produce an Administrator instance");
+                "ADMIN role must produce an Administrator instance");
     }
 
     @Test
@@ -55,11 +55,11 @@ class UserRoleTest {
             User u = User.createFromRole(1, "user", "hash", null);
             assertNotNull(u, "Null role must not silently return null");
             assertTrue(u instanceof Player,
-                "Null role should default to Player if no exception");
+                    "Null role should default to Player if no exception");
         } catch (Exception e) {
             assertTrue(e instanceof NullPointerException
                     || e instanceof IllegalArgumentException,
-                "Exception for null role must be NullPointerException or IllegalArgumentException");
+                    "Exception for null role must be NullPointerException or IllegalArgumentException");
         }
     }
 
@@ -71,20 +71,20 @@ class UserRoleTest {
         SessionManager.getInstance().logout();
 
         assertTrue(User.login("flowUser", "SecureP1", db),
-            "Login must succeed for registered user");
+                "Login must succeed for registered user");
         assertTrue(SessionManager.getInstance().isLoggedIn(),
-            "Session must be authenticated");
+                "Session must be authenticated");
         assertEquals(UserRole.PLAYER, SessionManager.getInstance().getCurrentRole(),
-            "Registered user defaults to PLAYER role");
+                "Registered user defaults to PLAYER role");
         assertEquals("flowUser", SessionManager.getInstance().getCurrentUserName(),
-            "Session must store correct username");
+                "Session must store correct username");
 
         SessionManager.getInstance().logout();
         db.close();
     }
 
     // =========================================================================
-    //  SessionManager loginTimestamp — A3 Section 14.5
+    // SessionManager loginTimestamp — A3 Section 14.5
     // =========================================================================
 
     @Test
@@ -95,15 +95,15 @@ class UserRoleTest {
         SessionManager.getInstance().logout();
 
         assertNull(SessionManager.getInstance().getLoginTimestamp(),
-            "Timestamp must be null before login");
+                "Timestamp must be null before login");
 
         User.login("tsUser", "SecureP1", db);
         assertNotNull(SessionManager.getInstance().getLoginTimestamp(),
-            "Timestamp must be set after login");
+                "Timestamp must be set after login");
 
         SessionManager.getInstance().logout();
         assertNull(SessionManager.getInstance().getLoginTimestamp(),
-            "Timestamp must be null after logout");
+                "Timestamp must be null after logout");
 
         db.close();
     }

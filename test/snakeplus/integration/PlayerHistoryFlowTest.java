@@ -11,7 +11,7 @@ import java.util.List;
  * Owner: Olivier (Part 7 — History/Admin)
  *
  * Flow: HistoryPanel → SessionManager.getCurrentUserID()
- *   → Player.viewPersonalHistory(db) → db.queryPlayerHistory(userID)
+ * → Player.viewPersonalHistory(db) → db.queryPlayerHistory(userID)
  *
  * Key: player sees ONLY own records.
  */
@@ -22,7 +22,6 @@ class PlayerHistoryFlowTest {
     private Player player;
     private int playerID;
     private int otherID;
-
 
     @BeforeEach
     void setUp() {
@@ -46,11 +45,10 @@ class PlayerHistoryFlowTest {
         db.saveGameRecord(new GameRecord("r3", other, 300, 120, 10, 30, Difficulty.EASY, MazeType.EMPTY, now, now, ""));
     }
 
-
     @AfterEach
-    void tearDown() { 
-        SessionManager.getInstance().logout(); 
-        db.close(); 
+    void tearDown() {
+        SessionManager.getInstance().logout();
+        db.close();
     }
 
     @Test
@@ -83,18 +81,17 @@ class PlayerHistoryFlowTest {
         // Add enough records so player has well over 100 total
         for (int i = 0; i < 110; i++) {
             db.saveGameRecord(new GameRecord(
-                "perf_" + i,
-                playerID,
-                50 + i,
-                30 + i,
-                5 + (i % 10),
-                10 + (i % 20),
-                Difficulty.NORMAL,
-                MazeType.EMPTY,
-                now,
-                now,
-                ""
-            ));
+                    "perf_" + i,
+                    playerID,
+                    50 + i,
+                    30 + i,
+                    5 + (i % 10),
+                    10 + (i % 20),
+                    Difficulty.NORMAL,
+                    MazeType.EMPTY,
+                    now,
+                    now,
+                    ""));
         }
 
         long start = System.currentTimeMillis();

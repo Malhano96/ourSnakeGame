@@ -6,17 +6,19 @@ import java.util.List;
 
 /**
  * Unit tests for GameDataManager.
- * Covers: TC-25 (startTracking), TC-26 (getTimeStamp), TC-27 (finalizeGameData).
+ * Covers: TC-25 (startTracking), TC-26 (getTimeStamp), TC-27
+ * (finalizeGameData).
  * A3 Section 18, pages 110-113.
  *
  * Owner: Rémi (Part 6 — Data Pipeline)
  *
  * Actual signatures:
- *   GameDataManager(DatabaseManager db)   — constructor
- *   startTracking() → void
- *   getTimeStamp() → String
- *   recordMove(Direction) → void
- *   finalizeGameData(int finalScore, int snakeLength, int foodConsumed, Difficulty difficulty, MazeType mazeType, int durationSeconds) → void
+ * GameDataManager(DatabaseManager db) — constructor
+ * startTracking() → void
+ * getTimeStamp() → String
+ * recordMove(Direction) → void
+ * finalizeGameData(int finalScore, int snakeLength, int foodConsumed,
+ * Difficulty difficulty, MazeType mazeType, int durationSeconds) → void
  */
 @DisplayName("GameDataManager — Tracking, Timestamp, Finalize")
 class GameDataManagerTest {
@@ -42,8 +44,8 @@ class GameDataManagerTest {
     }
 
     // =========================================================================
-    //  TC-25 — startTracking initializes runtime data collection
-    //  A3 Section 18, pages 110-111
+    // TC-25 — startTracking initializes runtime data collection
+    // A3 Section 18, pages 110-111
     // =========================================================================
 
     @Test
@@ -70,8 +72,8 @@ class GameDataManagerTest {
     }
 
     // =========================================================================
-    //  TC-26 — getTimeStamp generates unique run identifier
-    //  A3 Section 18, pages 111-112
+    // TC-26 — getTimeStamp generates unique run identifier
+    // A3 Section 18, pages 111-112
     // =========================================================================
 
     @Test
@@ -92,8 +94,8 @@ class GameDataManagerTest {
     }
 
     // =========================================================================
-    //  TC-27 — finalizeGameData assembles and persists GameRecord
-    //  A3 Section 18, pages 112-113
+    // TC-27 — finalizeGameData assembles and persists GameRecord
+    // A3 Section 18, pages 112-113
     // =========================================================================
 
     @Test
@@ -108,8 +110,6 @@ class GameDataManagerTest {
         assertEquals(120, records.get(0).getScore());
         assertEquals(7, records.get(0).getSnakeLength());
     }
-
-   
 
     @Test
     @DisplayName("TC-27 path: finalize without startTracking no crash")

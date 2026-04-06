@@ -16,8 +16,6 @@ import snakeplus.extension.MazeType;
  * Cards: "login", "signup", "menu", "difficulty", "maze", "game", "history",
  * "admin"
  *
- * Cards: "login", "signup", "menu", "game", "history", "admin"
- *
  * Updated by Part 4 (Majed): stores screen references so showCard() can
  * call lifecycle hooks (reset / refresh) on each navigation.
  *
@@ -128,7 +126,8 @@ public class MainFrame extends JFrame {
         }
 
         private void build() {
-            removeAll(); btns.clear();
+            removeAll();
+            btns.clear();
             JPanel card = makeCard(360, 480);
 
             card.add(Box.createVerticalStrut(2));// --------------------
@@ -201,7 +200,8 @@ public class MainFrame extends JFrame {
         }
 
         private void build() {
-            removeAll(); btns.clear();
+            removeAll();
+            btns.clear();
             JPanel card = makeCard(360, 480);
 
             card.add(centredLbl("\uD83E\uDDE9", 28, Font.PLAIN, new Color(99, 102, 241)));
@@ -213,7 +213,7 @@ public class MainFrame extends JFrame {
 
             Object[][] opts = {
                     { MazeType.EMPTY, "Empty", "\u2B1C", "Classic open field" },
-                    { MazeType.CROSS, "Cross", "\u2795", "Fixed cross" },    // HEAVY PLUS SIGN EMOJI!!
+                    { MazeType.CROSS, "Cross", "\u2795", "Fixed cross" }, // HEAVY PLUS SIGN EMOJI!!
                     { MazeType.OBSTACLES, "Obstacles", "\uD83C\uDFB2", "Random blocks" }, // FULL DICE EMOJI!!!
             };
             for (Object[] o : opts) {

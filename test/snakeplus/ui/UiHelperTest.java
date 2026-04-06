@@ -99,8 +99,10 @@ class UiHelperTest {
         for (Component c : components) {
             if (c instanceof JLabel) {
                 String text = ((JLabel) c).getText();
-                if ("Test Title".equals(text)) hasTitle = true;
-                if ("Test Subtitle".equals(text)) hasSubtitle = true;
+                if ("Test Title".equals(text))
+                    hasTitle = true;
+                if ("Test Subtitle".equals(text))
+                    hasSubtitle = true;
             }
         }
         assertTrue(hasTitle, "Should contain title label");
@@ -170,7 +172,7 @@ class UiHelperTest {
     @Test
     @DisplayName("styledCb() creates combo box with correct styling")
     void styledComboBox() {
-        String[] items = {"Option 1", "Option 2"};
+        String[] items = { "Option 1", "Option 2" };
         JComboBox<String> cb = UiHelper.styledCb(items);
 
         assertEquals(new Font("Segoe UI", Font.PLAIN, 13), cb.getFont());
@@ -197,13 +199,14 @@ class UiHelperTest {
     @Test
     @DisplayName("docListener() creates document listener that runs on changes")
     void docListener() {
-        final boolean[] called = {false};
+        final boolean[] called = { false };
         Runnable action = () -> called[0] = true;
 
         var listener = UiHelper.docListener(action);
         assertNotNull(listener);
 
-        // Test that the runnable is called (we can't easily test the listener methods directly)
+        // Test that the runnable is called (we can't easily test the listener methods
+        // directly)
         action.run();
         assertTrue(called[0]);
     }
@@ -222,9 +225,8 @@ class UiHelperTest {
     @DisplayName("buildTable() creates table with correct styling")
     void buildTableStyling() {
         javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(
-            new Object[][]{{"Data1", "Data2"}},
-            new Object[]{"Col1", "Col2"}
-        );
+                new Object[][] { { "Data1", "Data2" } },
+                new Object[] { "Col1", "Col2" });
         JTable table = UiHelper.buildTable(model);
 
         assertEquals(new Font("Segoe UI", Font.PLAIN, 13), table.getFont());
@@ -236,9 +238,8 @@ class UiHelperTest {
     @DisplayName("buildAdminTable() creates admin table variant")
     void buildAdminTable() {
         javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(
-            new Object[][]{{"Player1", "Data1", "Data2", "Data3", "Data4", "Data5", "Data6"}},
-            new Object[]{"Player", "Col1", "Col2", "Col3", "Col4", "Col5", "Col6"}
-        );
+                new Object[][] { { "Player1", "Data1", "Data2", "Data3", "Data4", "Data5", "Data6" } },
+                new Object[] { "Player", "Col1", "Col2", "Col3", "Col4", "Col5", "Col6" });
         JTable table = UiHelper.buildAdminTable(model);
 
         assertNotNull(table);

@@ -41,9 +41,9 @@ class UserTest {
     }
 
     // =========================================================================
-    //  TC-01 — Valid user login
-    //  A3 Section 18, page 90
-    //  Spec: returns true, SessionManager updated, correct subclass.
+    // TC-01 — Valid user login
+    // A3 Section 18, page 90
+    // Spec: returns true, SessionManager updated, correct subclass.
     // =========================================================================
 
     @Test
@@ -55,7 +55,7 @@ class UserTest {
             assertFalse(result, "Login must return false when DB is closed");
         });
         assertFalse(SessionManager.getInstance().isLoggedIn(),
-            "Session must stay unauthenticated on DB failure");
+                "Session must stay unauthenticated on DB failure");
     }
 
     @Test
@@ -64,31 +64,31 @@ class UserTest {
         boolean result = User.login("testUser", "Pass1234", db);
         assertTrue(result, "Login with valid credentials must return true");
         assertTrue(SessionManager.getInstance().isLoggedIn(),
-            "Session must be authenticated after login");
+                "Session must be authenticated after login");
         assertEquals(UserRole.PLAYER, SessionManager.getInstance().getCurrentRole(),
-            "Role must be PLAYER");
+                "Role must be PLAYER");
         assertTrue(SessionManager.getInstance().getCurrentUserID() > 0,
-            "UserID must be positive after login");
+                "UserID must be positive after login");
         assertEquals("testUser", SessionManager.getInstance().getCurrentUserName(),
-            "Session must store correct username");
+                "Session must store correct username");
     }
 
     @Test
     @DisplayName("TC-01 path: wrong password returns false")
     void tc01_wrongPassword() {
         assertFalse(User.login("testUser", "wrongPass1", db),
-            "Wrong password must return false");
+                "Wrong password must return false");
         assertFalse(SessionManager.getInstance().isLoggedIn(),
-            "Session must stay unauthenticated");
+                "Session must stay unauthenticated");
     }
 
     @Test
     @DisplayName("TC-01 path: admin login sets role ADMIN")
     void tc01_adminLogin() {
         assertTrue(User.login("adminUser", "AdminP1", db),
-            "Admin login must succeed");
+                "Admin login must succeed");
         assertEquals(UserRole.ADMIN, SessionManager.getInstance().getCurrentRole(),
-            "Role must be ADMIN");
+                "Role must be ADMIN");
     }
 
     @Test
@@ -127,9 +127,9 @@ class UserTest {
     }
 
     // =========================================================================
-    //  TC-02 — User logout
-    //  A3 Section 18, page 91
-    //  Spec: terminates session, isLoggedIn() becomes false.
+    // TC-02 — User logout
+    // A3 Section 18, page 91
+    // Spec: terminates session, isLoggedIn() becomes false.
     // =========================================================================
 
     @Test
@@ -140,45 +140,45 @@ class UserTest {
 
         User.logout();
         assertFalse(SessionManager.getInstance().isLoggedIn(),
-            "isLoggedIn must be false after logout");
+                "isLoggedIn must be false after logout");
         assertEquals(-1, SessionManager.getInstance().getCurrentUserID(),
-            "UserID must reset to -1");
+                "UserID must reset to -1");
         assertNull(SessionManager.getInstance().getCurrentRole(),
-            "Role must be null after logout");
+                "Role must be null after logout");
         assertNull(SessionManager.getInstance().getCurrentUserName(),
-            "Username must be null after logout");
+                "Username must be null after logout");
     }
 
     @Test
     @DisplayName("TC-02 path: logout with no active session — no crash")
     void tc02_logoutNoSession() {
         assertDoesNotThrow(() -> User.logout(),
-            "Logout without session must not throw");
+                "Logout without session must not throw");
         assertFalse(SessionManager.getInstance().isLoggedIn());
     }
 
     // =========================================================================
-    //  TC-03 — New user registration
-    //  A3 Section 18, page 91
-    //  Spec: 3-20 alphanumeric username, 8+ password with upper/lower/digit.
-    //        Returns true. User can then log in.
+    // TC-03 — New user registration
+    // A3 Section 18, page 91
+    // Spec: 3-20 alphanumeric username, 8+ password with upper/lower/digit.
+    // Returns true. User can then log in.
     // =========================================================================
 
     @Test
     @DisplayName("TC-03: Valid registration succeeds and user can log in")
     void tc03_validRegistration() {
         assertTrue(User.register("newplayer", "SecureP1", db),
-            "Valid registration must return true");
+                "Valid registration must return true");
         SessionManager.getInstance().logout();
         assertTrue(User.login("newplayer", "SecureP1", db),
-            "Newly registered user must be able to log in");
+                "Newly registered user must be able to log in");
     }
 
     @Test
     @DisplayName("TC-03 path: duplicate username fails")
     void tc03_duplicate() {
         assertFalse(User.register("testUser", "AnotherP1", db),
-            "Duplicate username must be rejected");
+                "Duplicate username must be rejected");
     }
 
     @Test

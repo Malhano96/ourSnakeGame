@@ -22,43 +22,41 @@ import static snakeplus.ui.UiHelper.docListener;
  * Test cases: TC-04, TC-12, TC-13, ITC-05
  *
  * Visual design matches the perfect reference version exactly:
- *   - Light indigo outer background  (238, 242, 255)
- *   - White card with rounded border, padding
- *   - 📊 icon + "Game History" title + "{username}'s past games" subtitle
- *   - Count label  "X of Y games"
- *   - Search field with 🔍 icon
- *   - 4 filter controls in a grid: Difficulty | Maze | Sort | Order
- *   - Scrollable JTable with alternating rows + colour badges
- *   - Empty-state label when no results
- *   - "Back to Menu" indigo button
+ * - Light indigo outer background (238, 242, 255)
+ * - White card with rounded border, padding
+ * - 📊 icon + "Game History" title + "{username}'s past games" subtitle
+ * - Count label "X of Y games"
+ * - Search field with 🔍 icon
+ * - 4 filter controls in a grid: Difficulty | Maze | Sort | Order
+ * - Scrollable JTable with alternating rows + colour badges
+ * - Empty-state label when no results
+ * - "Back to Menu" indigo button
  */
 public class HistoryPanel extends JPanel {
 
     // Shared date formatter for display
-    protected static final DateTimeFormatter DATE_FMT =
-        DateTimeFormatter.ofPattern("M/d/yyyy, h:mm:ss a");
+    protected static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("M/d/yyyy, h:mm:ss a");
 
-    protected final MainFrame   frame;
-    private final boolean       adminMode;
+    protected final MainFrame frame;
+    private final boolean adminMode;
 
     // Raw data — filled by refresh()
-    protected List<GameRecord>  history = new ArrayList<>();
+    protected List<GameRecord> history = new ArrayList<>();
 
     // Live filter controls — recreated on every build()
-    private JTextField          searchField;
-    private JComboBox<String>   diffCb, mazeCb, sortCb;
-    protected JComboBox<String> playerCb;   // protected so AdminPanel can access
-    private JButton             orderBtn;
-    private boolean             sortAsc = false;
+    private JTextField searchField;
+    private JComboBox<String> diffCb, mazeCb, sortCb;
+    protected JComboBox<String> playerCb; // protected so AdminPanel can access
+    private JButton orderBtn;
+    private boolean sortAsc = false;
 
     // Output widgets — updated by filter()
-    private JLabel              countLbl;
-    private DefaultTableModel   model;
-    private JScrollPane         tableScroll;
-    private JLabel              emptyLbl;
+    private JLabel countLbl;
+    private DefaultTableModel model;
+    private JScrollPane tableScroll;
+    private JLabel emptyLbl;
 
-
-    private JPanel              centerPanel;
+    private JPanel centerPanel;
 
     // ── constructors ──────────────────────────────────────────────────────────
 
@@ -69,7 +67,7 @@ public class HistoryPanel extends JPanel {
 
     /** Shared constructor used by AdminPanel as well. */
     public HistoryPanel(MainFrame frame, boolean adminMode) {
-        this.frame     = frame;
+        this.frame = frame;
         this.adminMode = adminMode;
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
@@ -104,14 +102,14 @@ public class HistoryPanel extends JPanel {
         // Outer background panel — indigo-50 tint (perfect: 238,242,255)
         JPanel outer = new JPanel(new BorderLayout());
         outer.setBackground(UiHelper.BG_LIGHTER_BLUE);
-        outer.setBorder(new EmptyBorder(5, 16, 5, 16)); 
+        outer.setBorder(new EmptyBorder(5, 16, 5, 16));
 
         // White card
         JPanel card = new JPanel(new BorderLayout(0, 12));
         card.setBackground(Color.WHITE);
         card.setBorder(new CompoundBorder(
-            new LineBorder(UiHelper.BG_LIGHT_BLUE, 1, true),
-            new EmptyBorder(5, 14, 5, 14)));
+                new LineBorder(UiHelper.BG_LIGHT_BLUE, 1, true),
+                new EmptyBorder(5, 14, 5, 14)));
         if (adminMode) {
             // card size fills the frame naturally
         }
@@ -124,15 +122,17 @@ public class HistoryPanel extends JPanel {
         JLabel histIcon = new JLabel(adminMode ? "\uD83D\uDC51" : "\uD83D\uDCCA", SwingConstants.CENTER);
         histIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, adminMode ? 32 : 28));
         histIcon.setAlignmentX(Component.CENTER_ALIGNMENT);
-        histIcon.setBorder(new javax.swing.border.EmptyBorder(adminMode ? 4 : 6, 0, 0, 0)); // Extra top padding for emoji
+        // Extra top padding for emoji
+        histIcon.setBorder(new javax.swing.border.EmptyBorder(adminMode ? 4 : 6, 0, 0, 0)); 
 
         JLabel title = UiHelper.centred(adminMode ? "Admin Panel" : "Game History", 24, Font.BOLD, UiHelper.TEXT_DARK);
 
         String uname = SessionManager.getInstance().getCurrentUserName();
-        if (uname == null) uname = "";
+        if (uname == null)
+            uname = "";
         JLabel sub = UiHelper.centred(adminMode ? "All Players Score History"
-                                                 : uname + "'s past games",
-                                       13, Font.PLAIN, UiHelper.TEXT_GRAY);
+                : uname + "'s past games",
+                13, Font.PLAIN, UiHelper.TEXT_GRAY);
 
         countLbl = UiHelper.centred("", 11, Font.PLAIN, UiHelper.TEXT_GRAY);
 
@@ -146,13 +146,13 @@ public class HistoryPanel extends JPanel {
 
         // ── Filter block ──────────────────────────────────────────────────────
         searchField = new PlaceholderTextField(
-            adminMode ? "Search by player, date, score, difficulty, or maze type..."
-                      : "Search by date, score, difficulty, or maze type...");
+                adminMode ? "Search by player, date, score, difficulty, or maze type..."
+                        : "Search by date, score, difficulty, or maze type...");
 
-        diffCb   = UiHelper.styledCb(new String[]{"All Difficulties", "EASY", "NORMAL", "HARD"});
-        mazeCb   = UiHelper.styledCb(new String[]{"All Mazes", "EMPTY", "CROSS", "OBSTACLES"});
-        sortCb   = UiHelper.styledCb(new String[]{"Sort by Date", "Sort by Score",
-                                                    "Sort by Time", "Sort by Length"});
+        diffCb = UiHelper.styledCb(new String[] { "All Difficulties", "EASY", "NORMAL", "HARD" });
+        mazeCb = UiHelper.styledCb(new String[] { "All Mazes", "EMPTY", "CROSS", "OBSTACLES" });
+        sortCb = UiHelper.styledCb(new String[] { "Sort by Date", "Sort by Score",
+                "Sort by Time", "Sort by Length" });
         orderBtn = new JButton("\u2193 Descending");
         orderBtn.addActionListener(e -> {
             sortAsc = !sortAsc;
@@ -177,21 +177,25 @@ public class HistoryPanel extends JPanel {
 
         if (adminMode) {
             // Build player dropdown from loaded history
-            playerCb = UiHelper.styledCb(new String[]{"All Players"});
+            playerCb = UiHelper.styledCb(new String[] { "All Players" });
             java.util.Set<String> seen = new java.util.LinkedHashSet<>();
             for (GameRecord r : history) {
                 String name = frame.getDb().getUsernameByID(r.getUserID());
-                if (name != null && seen.add(name)) playerCb.addItem(name);
+                if (name != null && seen.add(name))
+                    playerCb.addItem(name);
             }
             playerCb.addActionListener(e -> filter());
 
             JPanel r1 = new JPanel(new GridLayout(1, 3, 8, 0));
             r1.setBackground(Color.WHITE);
-            r1.add(playerCb); r1.add(diffCb); r1.add(mazeCb);
+            r1.add(playerCb);
+            r1.add(diffCb);
+            r1.add(mazeCb);
 
             JPanel r2 = new JPanel(new GridLayout(1, 2, 8, 0));
             r2.setBackground(Color.WHITE);
-            r2.add(sortCb); r2.add(orderBtn);
+            r2.add(sortCb);
+            r2.add(orderBtn);
 
             filterBlock.add(r1);
             filterBlock.add(Box.createVerticalStrut(6));
@@ -199,7 +203,10 @@ public class HistoryPanel extends JPanel {
         } else {
             JPanel fr = new JPanel(new GridLayout(1, 4, 8, 0));
             fr.setBackground(Color.WHITE);
-            fr.add(diffCb); fr.add(mazeCb); fr.add(sortCb); fr.add(orderBtn);
+            fr.add(diffCb);
+            fr.add(mazeCb);
+            fr.add(sortCb);
+            fr.add(orderBtn);
             filterBlock.add(fr);
         }
 
@@ -211,11 +218,14 @@ public class HistoryPanel extends JPanel {
 
         // ── Table ─────────────────────────────────────────────────────────────
         String[] cols = adminMode
-            ? new String[]{"Player", "Date", "Score", "Time", "Length", "Difficulty", "Maze Type"}
-            : new String[]{"Date",   "Score", "Time", "Length", "Difficulty", "Maze Type"};
+                ? new String[] { "Player", "Date", "Score", "Time", "Length", "Difficulty", "Maze Type" }
+                : new String[] { "Date", "Score", "Time", "Length", "Difficulty", "Maze Type" };
 
         model = new DefaultTableModel(cols, 0) {
-            @Override public boolean isCellEditable(int r, int c) { return false; }
+            @Override
+            public boolean isCellEditable(int r, int c) {
+                return false;
+            }
         };
         JTable table;
         if (adminMode) {
@@ -237,27 +247,15 @@ public class HistoryPanel extends JPanel {
         emptyLbl.setPreferredSize(new Dimension(0, 200));
         emptyLbl.setVisible(false);
 
-        // THIS IS MY BACKUP CODE...DO NOT DELETE!!!!!!!!!!!!
-        /*JPanel centerPanel = new JPanel(new BorderLayout());
-        centerPanel.setBackground(Color.WHITE);
-        centerPanel.add(tableScroll, BorderLayout.CENTER);
-        centerPanel.add(emptyLbl,    BorderLayout.SOUTH);*/
-        // THIS IS MY BACKUP CODE...DO NOT DELETE!!!!!!!!!!!!
-
-        centerPanel = new JPanel(new CardLayout());  // Note: assigning to field, not local variable
+        centerPanel = new JPanel(new CardLayout()); // Note: assigning to field, not local variable
         centerPanel.setBackground(Color.WHITE);
         centerPanel.add(tableScroll, "TABLE");
         centerPanel.add(emptyLbl, "EMPTY");
 
-
-
-
-
-
         // ── Back button ───────────────────────────────────────────────────────
         JButton back = UiHelper.primaryBtn(
-            "Back to Menu",
-            adminMode ? UiHelper.PURPLE : UiHelper.BTN_BLUE);
+                "Back to Menu",
+                adminMode ? UiHelper.PURPLE : UiHelper.BTN_BLUE);
         back.setAlignmentX(Component.CENTER_ALIGNMENT);
         back.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         back.addActionListener(e -> frame.showCard("menu"));
@@ -274,15 +272,15 @@ public class HistoryPanel extends JPanel {
             JPanel mid = new JPanel(new BorderLayout(0, 8));
             mid.setBackground(Color.WHITE);
             mid.add(adminControls, BorderLayout.NORTH);
-            mid.add(filterBlock,   BorderLayout.SOUTH);
+            mid.add(filterBlock, BorderLayout.SOUTH);
             northBlock.add(mid, BorderLayout.SOUTH);
         } else {
             northBlock.add(filterBlock, BorderLayout.SOUTH);
         }
 
-        card.add(northBlock,  BorderLayout.NORTH);
+        card.add(northBlock, BorderLayout.NORTH);
         card.add(centerPanel, BorderLayout.CENTER);
-        card.add(back,        BorderLayout.SOUTH);
+        card.add(back, BorderLayout.SOUTH);
 
         outer.add(card, BorderLayout.CENTER);
         add(outer, BorderLayout.CENTER);
@@ -308,43 +306,48 @@ public class HistoryPanel extends JPanel {
      * Matches filter() logic in the perfect reference exactly.
      */
     protected void filter() {
-        if (model == null) return;
+        if (model == null)
+            return;
 
-        String q  = searchField  != null ? searchField.getText().toLowerCase() : "";
-        String df = diffCb       != null ? (String) diffCb.getSelectedItem()   : null;
-        String mf = mazeCb       != null ? (String) mazeCb.getSelectedItem()   : null;
-        String sf = sortCb       != null ? (String) sortCb.getSelectedItem()   : null;
-        String pf = playerCb     != null ? (String) playerCb.getSelectedItem() : null;
+        String q = searchField != null ? searchField.getText().toLowerCase() : "";
+        String df = diffCb != null ? (String) diffCb.getSelectedItem() : null;
+        String mf = mazeCb != null ? (String) mazeCb.getSelectedItem() : null;
+        String sf = sortCb != null ? (String) sortCb.getSelectedItem() : null;
+        String pf = playerCb != null ? (String) playerCb.getSelectedItem() : null;
 
         List<GameRecord> f = new ArrayList<>(history);
 
         // Text search
         if (!q.isEmpty()) {
             f.removeIf(r -> {
-                String date  = r.getTimestampStart() != null
-                    ? r.getTimestampStart().format(DATE_FMT).toLowerCase() : "";
+                String date = r.getTimestampStart() != null
+                        ? r.getTimestampStart().format(DATE_FMT).toLowerCase()
+                        : "";
                 String score = String.valueOf(r.getScore());
-                String diff  = r.getDifficulty() != null
-                    ? r.getDifficulty().name().toLowerCase() : "";
-                String maze  = r.getMazeType() != null
-                    ? r.getMazeType().name().toLowerCase() : "";
+                String diff = r.getDifficulty() != null
+                        ? r.getDifficulty().name().toLowerCase()
+                        : "";
+                String maze = r.getMazeType() != null
+                        ? r.getMazeType().name().toLowerCase()
+                        : "";
                 String uname = frame.getDb().getUsernameByID(r.getUserID());
-                if (uname == null) uname = "";
+                if (uname == null)
+                    uname = "";
                 return !date.contains(q) && !score.contains(q)
-                    && !diff.contains(q) && !maze.contains(q)
-                    && !uname.toLowerCase().contains(q);
+                        && !diff.contains(q) && !maze.contains(q)
+                        && !uname.toLowerCase().contains(q);
             });
         }
 
         // Difficulty filter
         if (df != null && !df.startsWith("All"))
             f.removeIf(r -> r.getDifficulty() == null
-                || !r.getDifficulty().name().equalsIgnoreCase(df));
+                    || !r.getDifficulty().name().equalsIgnoreCase(df));
 
         // Maze filter
         if (mf != null && !mf.startsWith("All"))
             f.removeIf(r -> r.getMazeType() == null
-                || !r.getMazeType().name().equalsIgnoreCase(mf));
+                    || !r.getMazeType().name().equalsIgnoreCase(mf));
 
         // Player filter (admin only)
         if (adminMode && pf != null && !pf.startsWith("All")) {
@@ -357,12 +360,14 @@ public class HistoryPanel extends JPanel {
             int cmp = 0;
             if (sf == null || sf.equals("Sort by Date")) {
                 cmp = a.getTimestampStart() != null && b.getTimestampStart() != null
-                    ? a.getTimestampStart().compareTo(b.getTimestampStart()) : 0;
-            } else switch (sf) {
-                case "Sort by Score"  -> cmp = Integer.compare(a.getScore(),       b.getScore());
-                case "Sort by Time"   -> cmp = Integer.compare(a.getDuration(),    b.getDuration());
-                case "Sort by Length" -> cmp = Integer.compare(a.getSnakeLength(), b.getSnakeLength());
-            }
+                        ? a.getTimestampStart().compareTo(b.getTimestampStart())
+                        : 0;
+            } else
+                switch (sf) {
+                    case "Sort by Score" -> cmp = Integer.compare(a.getScore(), b.getScore());
+                    case "Sort by Time" -> cmp = Integer.compare(a.getDuration(), b.getDuration());
+                    case "Sort by Length" -> cmp = Integer.compare(a.getSnakeLength(), b.getSnakeLength());
+                }
             return sortAsc ? cmp : -cmp;
         });
 
@@ -370,22 +375,26 @@ public class HistoryPanel extends JPanel {
         model.setRowCount(0);
         for (GameRecord r : f) {
             String date = r.getTimestampStart() != null
-                ? r.getTimestampStart().format(DATE_FMT) : "";
+                    ? r.getTimestampStart().format(DATE_FMT)
+                    : "";
             String time = UiHelper.formatTime(r.getDuration());
             String diff = r.getDifficulty() != null
-                ? UiHelper.cap(r.getDifficulty().name()) : "";
+                    ? UiHelper.cap(r.getDifficulty().name())
+                    : "";
             String maze = r.getMazeType() != null
-                ? UiHelper.cap(r.getMazeType().name()) : "";
+                    ? UiHelper.cap(r.getMazeType().name())
+                    : "";
 
             if (adminMode) {
                 String uname = frame.getDb().getUsernameByID(r.getUserID());
-                if (uname == null) uname = "?";
-                model.addRow(new Object[]{
-                    uname, date, r.getScore(), time, r.getSnakeLength(), diff, maze
+                if (uname == null)
+                    uname = "?";
+                model.addRow(new Object[] {
+                        uname, date, r.getScore(), time, r.getSnakeLength(), diff, maze
                 });
             } else {
-                model.addRow(new Object[]{
-                    date, r.getScore(), time, r.getSnakeLength(), diff, maze
+                model.addRow(new Object[] {
+                        date, r.getScore(), time, r.getSnakeLength(), diff, maze
                 });
             }
         }
@@ -394,24 +403,12 @@ public class HistoryPanel extends JPanel {
         if (countLbl != null)
             countLbl.setText(f.size() + " of " + history.size() + " games");
 
-        // Empty state
-        // THIS IS MY BACKUP CODE...DO NOT DELETE!!!!!!!!!!!!
-        /*if (emptyLbl != null) {
-            emptyLbl.setText(history.isEmpty()
-                ? "No game history found."
-                : "No results match your filters.");
-            emptyLbl.setVisible(f.isEmpty());
-        }
-        if (tableScroll != null)
-            tableScroll.setVisible(!f.isEmpty());*/
-
-
         // Empty state - using CardLayout
         if (emptyLbl != null && centerPanel != null) {
             emptyLbl.setText(history.isEmpty()
-                ? "No game history found."
-                : "No results match your filters.");
-            
+                    ? "No game history found."
+                    : "No results match your filters.");
+
             CardLayout cl = (CardLayout) centerPanel.getLayout();
             if (f.isEmpty()) {
                 cl.show(centerPanel, "EMPTY");
@@ -419,8 +416,6 @@ public class HistoryPanel extends JPanel {
                 cl.show(centerPanel, "TABLE");
             }
         }
-
-
 
     }
 }
