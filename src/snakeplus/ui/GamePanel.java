@@ -6,7 +6,8 @@ import javax.swing.*;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
-import snakeplus.core.SquarePanel;
+
+import snakeplus.core.KeyboardListener;
 import snakeplus.extension.Difficulty;
 import snakeplus.extension.GameDataManager;
 import snakeplus.extension.GameEngine;
@@ -35,7 +36,7 @@ import snakeplus.extension.SessionManager;
  * GRID_SIZE = 20, CELL_SIZE = 22
  *
  * Keyboard:
- * Arrow keys — queue direction (max 2 ahead, no 180° reversal)
+ * Arrow keys — queue direction (max 4 ahead, no 180° reversal)
  * Space — toggle pause
  * R — restart (game over state)
  * M — menu (game over state)
@@ -54,9 +55,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
     private static final int GRID_SIZE = GameEngine.GRID_SIZE;
 
-    // ── Grid ──────────────────────────────────────────────────────────────────
-    private final SquarePanel[][] grid = new SquarePanel[GRID_SIZE][GRID_SIZE];
-
     // ── Overlays ──────────────────────────────────────────────────────────────
     private JPanel gameOverOverlay;
     private JPanel pauseOverlay;
@@ -71,9 +69,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     private static final int GRID = GRID_SIZE;
     private static final int CELL = 22;
     private static final int BOARD_PX = GRID * CELL; // 440
-
-    // Swing timers
-    private javax.swing.Timer gameTimer, clockTimer;
 
     // UI widgets updated during play
     private JLabel scoreLabel, timeLabel, lengthLabel, diffLabel, mazeLabel, playerLabel;
@@ -99,10 +94,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
 
     // ── layout construction ───────────────────────────────────────────────────
 
-    /**
-     * Builds the full panel layout once.
-     * Matches GameEngine.buildLayout() + buildSidePanel() in the perfect reference.
-     */
     private void buildLayout() {
         removeAll();
         setBackground(Color.WHITE);
@@ -155,7 +146,7 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         restartBtn.addActionListener(e -> startGame());
         JButton menuBtn = UiHelper.smallBtn("Menu", new Color(107, 114, 128));
         menuBtn.addActionListener(e -> {
-            stopTimers();
+            engine.processGameOver();
             frame.showCard("menu");
         });
 
@@ -194,15 +185,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         add(north, BorderLayout.NORTH);
         add(mainArea, BorderLayout.CENTER);
 
-        // Key listener on this panel
-        setFocusable(true);
-        addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if (engine != null)
-                    engine.handleKey(e.getKeyCode());
-            }
-        });
     }
 
     /**
@@ -267,17 +249,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         // Also make sure the board panel itself doesn't steal focus
         if (board != null) {
             board.setFocusable(false);
-        }
-    }
-
-    private void stopTimers() {
-        if (gameTimer != null) {
-            gameTimer.stop();
-            gameTimer = null;
-        }
-        if (clockTimer != null) {
-            clockTimer.stop();
-            clockTimer = null;
         }
     }
 
@@ -420,20 +391,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
             this.engine.processGameOver();
         }
 
-        // Remove old keyboard listeners
-        for (java.awt.event.KeyListener kl : getKeyListeners()) {
-            removeKeyListener(kl);
-        }
-
-        // Add fresh forwarding listener
-        addKeyListener(new java.awt.event.KeyAdapter() {
-            @Override
-            public void keyPressed(java.awt.event.KeyEvent e) {
-                if (engine != null)
-                    engine.handleKey(e.getKeyCode());
-            }
-        });
-
         hideGameOver();
 
         // Read settings from MainMenuPanel
@@ -447,6 +404,13 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         this.engine.setDifficulty(diff);
         this.engine.setMap(maze);
         this.engine.setPanelCallback(this);
+
+        // Keyboard listener — attach AFTER engine is built.
+        // Remove any listener from a previous session first.
+        for (KeyListener kl : getKeyListeners()) {
+            removeKeyListener(kl);
+        }
+        addKeyListener(new KeyboardListener(this.engine));
 
         // Update player name label
         String name = SessionManager.getInstance().getCurrentUserName();
@@ -501,10 +465,6 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
     }
 
     // ── Getters for tests ─────────────────────────────────────────────────────
-
-    public SquarePanel[][] getGrid() {
-        return grid;
-    }
 
     public JPanel getGameOverOverlay() {
         return gameOverOverlay;

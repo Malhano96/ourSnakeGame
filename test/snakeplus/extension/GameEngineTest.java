@@ -1,7 +1,13 @@
 package snakeplus.extension;
 
 import org.junit.jupiter.api.*;
+
+import snakeplus.core.KeyboardListener;
+
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.awt.RenderingHints.Key;
+import java.awt.event.KeyEvent;
 import java.util.List;
 
 /**
@@ -653,51 +659,56 @@ class GameEngineTest {
         assertFalse(engine.isWaitingForFirstKey());
     }
 
-    // ── handleKey ────────────────────────────────────────────────────────────
+    // ── KeyboardListener ────────────────────────────────────────────────────────────
 
     @Test
-    @DisplayName("handleKey: arrow key clears waitingForFirstKey")
-    void handleKey_arrowClearsWaiting() {
+    @DisplayName("KeyboardListener: arrow key clears waitingForFirstKey")
+    void KeyboardListener_arrowClearsWaiting() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
         engine.initSession();
         assertTrue(engine.isWaitingForFirstKey());
-        engine.handleKey(java.awt.event.KeyEvent.VK_RIGHT);
+        KeyboardListener kl = new KeyboardListener(engine);
+        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_RIGHT, KeyEvent.CHAR_UNDEFINED));
         assertFalse(engine.isWaitingForFirstKey());
     }
 
     @Test
-    @DisplayName("handleKey: SPACE while waiting does not clear waitingForFirstKey")
-    void handleKey_spaceWhileWaitingIgnored() {
+    @DisplayName("KeyboardListener: SPACE while waiting does not clear waitingForFirstKey")
+    void KeyboardListener_spaceWhileWaitingIgnored() {
         engine.initSession();
-        engine.handleKey(java.awt.event.KeyEvent.VK_SPACE);
+        KeyboardListener kl = new KeyboardListener(engine);
+        // should be no-op but ensures we test the pause path, not the clearWait path
+        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_SPACE, ' '));
         assertTrue(engine.isWaitingForFirstKey(), "SPACE should not start the game");
     }
 
     @Test
-    @DisplayName("handleKey: non-arrow key while waiting does nothing")
-    void handleKey_nonArrowWhileWaitingIgnored() {
+    @DisplayName("KeyboardListener: non-arrow key while waiting does nothing")
+    void KeyboardListener_nonArrowWhileWaitingIgnored() {
         engine.initSession();
-        engine.handleKey(java.awt.event.KeyEvent.VK_P);
+        KeyboardListener kl = new KeyboardListener(engine);
+        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_P, 'P'));
         assertTrue(engine.isWaitingForFirstKey());
     }
 
     @Test
-    @DisplayName("handleKey: SPACE toggles pause during active play")
-    void handleKey_spaceTogglesPause() {
+    @DisplayName("KeyboardListener: SPACE toggles pause during active play")
+    void KeyboardListener_spaceTogglesPause() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
         initForTest();
         assertFalse(engine.isPaused());
-        engine.handleKey(java.awt.event.KeyEvent.VK_SPACE);
+        KeyboardListener kl = new KeyboardListener(engine);
+        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_SPACE, ' '));
         assertTrue(engine.isPaused());
-        engine.handleKey(java.awt.event.KeyEvent.VK_SPACE);
+        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_SPACE, ' '));
         assertFalse(engine.isPaused());
     }
 
     @Test
-    @DisplayName("handleKey: R key on game over fires onRestart callback")
-    void handleKey_rKeyOnGameOverFiresRestart() {
+    @DisplayName("KeyboardListener: R key on game over fires onRestart callback")
+    void KeyboardListener_rKeyOnGameOverFiresRestart() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
         initForTest();
@@ -725,13 +736,14 @@ class GameEngineTest {
             }
         });
         engine.processGameOver();
-        engine.handleKey(java.awt.event.KeyEvent.VK_R);
+        KeyboardListener kl = new KeyboardListener(engine);
+        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_R, 'R'));
         assertTrue(restartCalled[0], "onRestart callback must fire on R key after game over");
     }
 
     @Test
-    @DisplayName("handleKey: M key on game over fires onMenu callback")
-    void handleKey_mKeyOnGameOverFiresMenu() {
+    @DisplayName("KeyboardListener: M key on game over fires onMenu callback")
+    void KeyboardListener_mKeyOnGameOverFiresMenu() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
         initForTest();
@@ -759,19 +771,21 @@ class GameEngineTest {
             }
         });
         engine.processGameOver();
-        engine.handleKey(java.awt.event.KeyEvent.VK_M);
+        KeyboardListener kl = new KeyboardListener(engine);
+        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_M, 'M'));
         assertTrue(menuCalled[0], "onMenu callback must fire on M key after game over");
     }
 
     @Test
-    @DisplayName("handleKey: arrow key during game over has no movement effect")
-    void handleKey_arrowDuringGameOverIgnored() {
+    @DisplayName("KeyboardListener: arrow key during game over has no movement effect")
+    void KeyboardListener_arrowDuringGameOverIgnored() {
         engine.setDifficulty(Difficulty.NORMAL);
         engine.setMap(MazeType.EMPTY);
         initForTest();
         engine.processGameOver();
         // Arrow keys after game over must not change direction or crash
-        assertDoesNotThrow(() -> engine.handleKey(java.awt.event.KeyEvent.VK_UP));
+        KeyboardListener kl = new KeyboardListener(engine);
+        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_UP, KeyEvent.CHAR_UNDEFINED));
         assertTrue(engine.isGameOver());
     }
 
@@ -784,8 +798,9 @@ class GameEngineTest {
         engine.setMap(MazeType.EMPTY);
         initForTest();
         assertEquals(Direction.RIGHT, engine.getCurrentDirection());
-        // Enqueue UP via handleKey (not clearWait path — queue path)
-        engine.handleKey(java.awt.event.KeyEvent.VK_UP);
+        // Enqueue UP via KeyboardListener (not clearWait path — queue path)
+        KeyboardListener kl = new KeyboardListener(engine);
+        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_UP, KeyEvent.CHAR_UNDEFINED));
         engine.updateMovement();
         assertEquals(Direction.UP, engine.getCurrentDirection());
     }
@@ -797,7 +812,8 @@ class GameEngineTest {
         engine.setMap(MazeType.EMPTY);
         initForTest();
         // Currently RIGHT — trying to enqueue LEFT (reverse) must be ignored
-        engine.handleKey(java.awt.event.KeyEvent.VK_LEFT);
+        KeyboardListener kl = new KeyboardListener(engine);
+        kl.keyPressed(new java.awt.event.KeyEvent(new java.awt.Component() {}, 0, 0, 0, java.awt.event.KeyEvent.VK_LEFT, KeyEvent.CHAR_UNDEFINED));
         engine.updateMovement();
         assertEquals(Direction.RIGHT, engine.getCurrentDirection());
     }

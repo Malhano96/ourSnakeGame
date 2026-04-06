@@ -1,6 +1,5 @@
 package snakeplus.extension;
 
-import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -188,8 +187,6 @@ public class GameEngine {
             gameDataManager.startTracking();
         updateHUD();
 
-        // DON'T start timers yet — wait for first key press
-        // (timers start in handleKey when waitingForFirstKey turns false)
     }
 
     // ── Game loop ─────────────────────────────────────────────────────────────
@@ -210,13 +207,10 @@ public class GameEngine {
         gameTimer = new Timer(delay, e -> gameTick());
         gameTimer.start();
 
-        clockTimer = new Timer(1000, e -> {
-            if (!isPaused && !gameOver) {
-                elapsedTime++;
-                updateHUD();
-            }
-        });
+        clockTimer = new Timer(1000, e -> { 
+            if (!isPaused && !gameOver) elapsedTime++; });
         clockTimer.start();
+
     }
 
     private void stopTimers() {
@@ -230,87 +224,45 @@ public class GameEngine {
         }
     }
 
-    public void handleKey(int keyCode) {
-        if (gameOver) {
-            // R and M are UI concerns — signal via callback
-            if (keyCode == KeyEvent.VK_R && panelCallback != null)
-                panelCallback.onRestart();
-            if (keyCode == KeyEvent.VK_M && panelCallback != null)
-                panelCallback.onMenu();
+    public void beginPlay(Direction initialDir) {
+        if (!waitingForFirstKey || gameOver)
             return;
-        }
-
-        if (waitingForFirstKey) {
-            if (isArrowKey(keyCode)) {
-                waitingForFirstKey = false;
-                gameStartTime = System.currentTimeMillis();
-                applyDirection(keyCode);
-                dirQueue.clear();
-                startTimers();
-            }
-            return;
-        }
-
-        if (keyCode == KeyEvent.VK_SPACE) {
-            pauseGame();
-            return;
-        }
-
-        if (isArrowKey(keyCode)) {
-            enqueueDirection(keyCode);
-        }
+        waitingForFirstKey = false;
+        gameStartTime = System.currentTimeMillis();
+        if (initialDir != null)
+            currentDirection = initialDir;
+        dirQueue.clear();
+        startTimers();
     }
 
-    private boolean isArrowKey(int code) {
-        return code == KeyEvent.VK_UP || code == KeyEvent.VK_DOWN
-                || code == KeyEvent.VK_LEFT || code == KeyEvent.VK_RIGHT;
+    public void requestRestart() {
+        if (panelCallback != null)
+            panelCallback.onRestart();
     }
 
-    private void applyDirection(int code) {
-        switch (code) {
-            case KeyEvent.VK_UP:
-                currentDirection = Direction.UP;
-                break;
-            case KeyEvent.VK_DOWN:
-                currentDirection = Direction.DOWN;
-                break;
-            case KeyEvent.VK_LEFT:
-                currentDirection = Direction.LEFT;
-                break;
-            case KeyEvent.VK_RIGHT:
-                currentDirection = Direction.RIGHT;
-                break;
-        }
+    public void requestMenu() {
+        if (panelCallback != null)
+            panelCallback.onMenu();
     }
 
-    private void enqueueDirection(int code) {
-        Direction dir = switch (code) {
-            case KeyEvent.VK_UP -> Direction.UP;
-            case KeyEvent.VK_DOWN -> Direction.DOWN;
-            case KeyEvent.VK_LEFT -> Direction.LEFT;
-            case KeyEvent.VK_RIGHT -> Direction.RIGHT;
-            default -> null;
-        };
+    public void enqueueDirection(Direction dir) {
         if (dir == null)
-            return;
+            return; // ignore invalid input
 
-        // Get the last queued direction, or current if queue is empty
-        Direction last = dirQueue.isEmpty() ? currentDirection : dirQueue.peekLast();
-
-        // Rule 1: Cannot reverse direction (180° turn)
-        if (dir.opposite() == last) {
-            return; // Ignore - would crash into itself
+        Direction last;
+        if (dirQueue.isEmpty()) {
+            last = currentDirection; // no queued move yet, compare with current heading
+        } else {
+            last = dirQueue.peekLast(); // compare with the last queued direction
         }
 
-        // Rule 2: Don't queue the same direction twice in a row
-        if (dir == last) {
-            return; // Ignore duplicate
-        }
+        if (dir.opposite() == last)
+            return; // prevent immediate reversal into self
+        if (dir == last)
+            return; // avoid queuing the same direction twice
 
-        // Rule 3: Keep queue manageable (max 4 is plenty)
-        if (dirQueue.size() < 4) {
-            dirQueue.add(dir);
-        }
+        if (dirQueue.size() < 4)
+            dirQueue.add(dir); // cap pending direction changes to 4
     }
 
     // Public test helper — clears the wait-for-first-key gate so updateMovement
@@ -348,6 +300,8 @@ public class GameEngine {
                 break;
             case DOWN:
                 newRow++;
+                break;
+            default:
                 break;
         }
 
