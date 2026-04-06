@@ -407,55 +407,56 @@ public class UiHelper {
 
     // --------------------- Dialogs --------------------
 
-    /**
-     * Reusable radio-button selection dialog.
-     * Returns selected index, or -1 if cancelled.
-     */
     public static int radioDialog(JFrame parent, String title, String subtitle, String[] options, int currentIndex) {
         JDialog dialog = new JDialog(parent, title, true);
-        dialog.setResizable(false);
+        dialog.setResizable(true);
 
         JPanel panel = dialogPanel(title, subtitle);
 
-        ButtonGroup group = new ButtonGroup();
-        JRadioButton[] radios = new JRadioButton[options.length];
-        int maxTextWidth = 0;
+        // Use buttons instead of radios for better styling
+        JButton[] buttons = new JButton[options.length];
         for (int i = 0; i < options.length; i++) {
-            radios[i] = new JRadioButton(options[i], i == currentIndex);
-            radios[i].setFont(new Font("Segoe UI", Font.PLAIN, 14));
-            radios[i].setBackground(Color.WHITE);
-            group.add(radios[i]);
-            panel.add(radios[i]);
-            panel.add(Box.createVerticalStrut(6));
-            maxTextWidth = Math.max(maxTextWidth,
-                    radios[i].getFontMetrics(radios[i].getFont()).stringWidth(options[i]));
+            String text = options[i];
+            String emoji = "";
+            if (text.equals("PLAYER")) {
+                text = "Player";
+                emoji = "\uD83C\uDFAE"; // Game controller emoji
+            } else if (text.equals("ADMIN")) {
+                text = "Admin";
+                emoji = "\uD83D\uDC51"; // Crown emoji
+            }
+            buttons[i] = menuButton(text, emoji);
+            buttons[i].setMaximumSize(new Dimension(Integer.MAX_VALUE, BTN_HEIGHT));
+            buttons[i].setAlignmentX(Component.CENTER_ALIGNMENT);
         }
 
-        panel.add(Box.createVerticalStrut(12));
-        JButton ok = primaryBtn("Save");
-        ok.setAlignmentX(Component.CENTER_ALIGNMENT);
-        ok.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setBackground(Color.WHITE);
+        buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
+        for (JButton btn : buttons) {
+            buttonPanel.add(btn);
+            buttonPanel.add(Box.createVerticalStrut(8));
+        }
+
+        panel.add(buttonPanel);
 
         final int[] result = { -1 };
-        ok.addActionListener(e -> {
-            for (int i = 0; i < radios.length; i++) {
-                if (radios[i].isSelected()) {
-                    result[0] = i;
-                    break;
-                }
-            }
-            dialog.dispose();
-        });
-        panel.add(ok);
+        for (int i = 0; i < buttons.length; i++) {
+            int idx = i;
+            buttons[i].addActionListener(e -> {
+                result[0] = idx;
+                dialog.dispose();
+            });
+        }
 
         dialog.setContentPane(panel);
-        int width = Math.max(300, maxTextWidth + 100);
-        int height = 130 + options.length * 45;
-        dialog.setSize(width, height);
+        dialog.setSize(420, 90 + options.length * (BTN_HEIGHT + 8));
+        dialog.setMinimumSize(new Dimension(350, 150));
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
         return result[0];
     }
+
 
     public static int listDialog(JFrame parent, String title, String subtitle, String[] options, int currentIndex) {
         JDialog dialog = new JDialog(parent, title, true);
@@ -469,7 +470,7 @@ public class UiHelper {
         list.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
 
         JScrollPane scroll = new JScrollPane(list);
-        scroll.setPreferredSize(new Dimension(300, 180));
+        scroll.setPreferredSize(new Dimension(420, 300));
         scroll.setBorder(new LineBorder(GRAY_BORDER, 1));
         panel.add(scroll);
 
@@ -495,8 +496,10 @@ public class UiHelper {
         });
 
         panel.add(ok);
+        panel.add(Box.createVerticalStrut(12));
         dialog.setContentPane(panel);
-        dialog.setSize(380, 340);
+        dialog.setMinimumSize(new Dimension(460, 460));
+        dialog.setSize(460, 560);
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
         return result[0];

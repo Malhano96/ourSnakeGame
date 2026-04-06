@@ -97,7 +97,7 @@ public class AdminPanel extends HistoryPanel {
             if (r.getScore() > highScore) highScore = r.getScore();
         }
 
-        JPanel stats = new JPanel(new GridLayout(1, 3, 12, 0));
+        JPanel stats = new JPanel(new GridLayout(1, 3, 10, 0));
         stats.setBackground(Color.WHITE);
         totalPlayersLbl = statTile(stats, "Total Players",
             String.valueOf(playerIDs.size()),
@@ -109,22 +109,18 @@ public class AdminPanel extends HistoryPanel {
             String.valueOf(highScore),
             UiHelper.BG_LIGHTER_PURPLE, UiHelper.PURPLE);
 
-        stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
+        stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
         wrapper.add(stats);
         wrapper.add(Box.createVerticalStrut(12));
 
         // ── Action buttons ────────────────────────────────────────────────────
-        JPanel actionRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel actionRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         actionRow.setBackground(Color.WHITE);
 
-        JButton roleBtn = UiHelper.primaryBtn("👑 Manage Roles", UiHelper.PURPLE);
+        JButton roleBtn = UiHelper.primaryBtn("Manage Roles", UiHelper.PURPLE);
         roleBtn.addActionListener(e -> showRoleDialog());
 
-        JButton configBtn = UiHelper.primaryBtn("⚙ Game Config", UiHelper.GRAY);
-        configBtn.addActionListener(e -> showConfigDialog());
-
         actionRow.add(roleBtn);
-        actionRow.add(configBtn);
         wrapper.add(actionRow);
 
         return wrapper;
