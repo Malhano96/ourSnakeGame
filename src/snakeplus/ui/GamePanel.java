@@ -470,9 +470,14 @@ public class GamePanel extends JPanel implements GameEngine.GamePanelCallback {
         lengthLabel.setText(String.valueOf(snakeLen));
         int m = elapsedSeconds / 60, s = elapsedSeconds % 60;
         timeLabel.setText(String.format("%d:%02d", m, s));
-        if (difficulty != null)
-            diffLabel.setText(difficulty.name().charAt(0)
-                    + difficulty.name().substring(1).toLowerCase());
+        if (difficulty != null) {
+            String diffDisplay = switch (difficulty) {
+                case EASY -> "Easy";
+                case NORMAL -> "Medium";
+                case HARD -> "Hard";
+            };
+            diffLabel.setText(diffDisplay);
+        }
         if (mazeType != null) {
         switch (mazeType) {
             case EMPTY:
