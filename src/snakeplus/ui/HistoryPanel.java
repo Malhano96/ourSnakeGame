@@ -104,16 +104,16 @@ public class HistoryPanel extends JPanel {
         // Outer background panel — indigo-50 tint (perfect: 238,242,255)
         JPanel outer = new JPanel(new BorderLayout());
         outer.setBackground(UiHelper.BG_LIGHTER_BLUE);
-        outer.setBorder(new EmptyBorder(20, 30, 20, 30));
+        outer.setBorder(new EmptyBorder(5, 16, 5, 16)); 
 
         // White card
         JPanel card = new JPanel(new BorderLayout(0, 12));
         card.setBackground(Color.WHITE);
         card.setBorder(new CompoundBorder(
             new LineBorder(UiHelper.BG_LIGHT_BLUE, 1, true),
-            new EmptyBorder(20, 20, 20, 20)));
+            new EmptyBorder(5, 14, 5, 14)));
         if (adminMode) {
-            card.setPreferredSize(new Dimension(1000, 800));
+            // card size fills the frame naturally
         }
 
         // ── Title block ───────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ public class HistoryPanel extends JPanel {
         JLabel histIcon = new JLabel(adminMode ? "\uD83D\uDC51" : "\uD83D\uDCCA", SwingConstants.CENTER);
         histIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, adminMode ? 32 : 28));
         histIcon.setAlignmentX(Component.CENTER_ALIGNMENT);
-        histIcon.setBorder(new javax.swing.border.EmptyBorder(adminMode ? 8 : 12, 0, 0, 0)); // Extra top padding for emoji
+        histIcon.setBorder(new javax.swing.border.EmptyBorder(adminMode ? 4 : 6, 0, 0, 0)); // Extra top padding for emoji
 
         JLabel title = UiHelper.centred(adminMode ? "Admin Panel" : "Game History", 24, Font.BOLD, UiHelper.TEXT_DARK);
 
@@ -227,12 +227,8 @@ public class HistoryPanel extends JPanel {
         table.setFillsViewportHeight(true);
 
         tableScroll = new JScrollPane(table);
-        if (adminMode) {
-            tableScroll.setPreferredSize(new Dimension(0, 700));
-            tableScroll.setMinimumSize(new Dimension(0, 650));
-        } else {
-            tableScroll.setPreferredSize(new Dimension(0, 340));
-        }
+        // Let BorderLayout.CENTER fill available height naturally
+        // (removing fixed preferred/min sizes that caused clipping in 768px window)
         tableScroll.setBorder(new LineBorder(UiHelper.BG_LIGHT_BLUE, 1));
 
         emptyLbl = new JLabel("No game history found.", SwingConstants.CENTER);

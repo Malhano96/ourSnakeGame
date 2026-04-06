@@ -439,7 +439,6 @@ public class UiHelper {
         }
 
         panel.add(buttonPanel);
-        panel.add(Box.createVerticalStrut(12));
 
         final int[] result = { -1 };
         for (int i = 0; i < buttons.length; i++) {
@@ -451,8 +450,8 @@ public class UiHelper {
         }
 
         dialog.setContentPane(panel);
-        dialog.setSize(400, 250 + options.length * (BTN_HEIGHT + 8));
-        dialog.setMinimumSize(new Dimension(350, 200));
+        dialog.setSize(420, 90 + options.length * (BTN_HEIGHT + 8));
+        dialog.setMinimumSize(new Dimension(350, 150));
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
         return result[0];
