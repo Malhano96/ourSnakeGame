@@ -112,18 +112,21 @@ public class HistoryPanel extends JPanel {
         card.setBorder(new CompoundBorder(
             new LineBorder(UiHelper.BG_LIGHT_BLUE, 1, true),
             new EmptyBorder(20, 20, 20, 20)));
+        if (adminMode) {
+            card.setPreferredSize(new Dimension(1000, 800));
+        }
 
         // ── Title block ───────────────────────────────────────────────────────
         JPanel tb = new JPanel();
         tb.setBackground(Color.WHITE);
         tb.setLayout(new BoxLayout(tb, BoxLayout.Y_AXIS));
 
-        JLabel histIcon = new JLabel("\uD83D\uDCCA", SwingConstants.CENTER);
-        histIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 28));
+        JLabel histIcon = new JLabel(adminMode ? "\uD83D\uDC51" : "\uD83D\uDCCA", SwingConstants.CENTER);
+        histIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, adminMode ? 32 : 28));
         histIcon.setAlignmentX(Component.CENTER_ALIGNMENT);
-        histIcon.setBorder(new javax.swing.border.EmptyBorder(12, 0, 0, 0)); // Extra top padding for large emoji
+        histIcon.setBorder(new javax.swing.border.EmptyBorder(adminMode ? 8 : 12, 0, 0, 0)); // Extra top padding for emoji
 
-        JLabel title = UiHelper.centred("Game History", 24, Font.BOLD, UiHelper.TEXT_DARK);
+        JLabel title = UiHelper.centred(adminMode ? "Admin Panel" : "Game History", 24, Font.BOLD, UiHelper.TEXT_DARK);
 
         String uname = SessionManager.getInstance().getCurrentUserName();
         if (uname == null) uname = "";
@@ -138,6 +141,7 @@ public class HistoryPanel extends JPanel {
         tb.add(title);
         tb.add(Box.createVerticalStrut(2));
         tb.add(sub);
+        tb.add(Box.createVerticalStrut(1));
         tb.add(countLbl);
 
         // ── Filter block ──────────────────────────────────────────────────────
@@ -216,11 +220,19 @@ public class HistoryPanel extends JPanel {
         JTable table;
         if (adminMode) {
             table = UiHelper.buildAdminTable(model);
+            table.setRowHeight(30);
         } else {
             table = UiHelper.buildTable(model);
         }
+        table.setFillsViewportHeight(true);
 
         tableScroll = new JScrollPane(table);
+        if (adminMode) {
+            tableScroll.setPreferredSize(new Dimension(0, 700));
+            tableScroll.setMinimumSize(new Dimension(0, 650));
+        } else {
+            tableScroll.setPreferredSize(new Dimension(0, 340));
+        }
         tableScroll.setBorder(new LineBorder(UiHelper.BG_LIGHT_BLUE, 1));
 
         emptyLbl = new JLabel("No game history found.", SwingConstants.CENTER);
