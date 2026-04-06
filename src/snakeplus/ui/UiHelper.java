@@ -1,7 +1,34 @@
 package snakeplus.ui;
 
-import java.awt.*;
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Insets;
+import java.awt.RenderingHints;
+
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
@@ -383,14 +410,19 @@ public class UiHelper {
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         p.setBackground(Color.WHITE);
         p.setBorder(new EmptyBorder(12, 16, 8, 16));
+
         JLabel t = centred(titleText, 16, Font.BOLD, TEXT_DARK);
         t.setFont(new Font("Segoe UI Emoji", Font.BOLD, 16));
         t.setForeground(TEXT_DARK);
         t.setBorder(new EmptyBorder(6, 0, 2, 0));// prevents clipping
+        t.setAlignmentX(Component.CENTER_ALIGNMENT); 
+
         JLabel s = new JLabel(subtitle);
         s.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         s.setForeground(TEXT_GRAY);
         s.setBorder(new EmptyBorder(2, 0, 4, 0));// clipping
+        s.setAlignmentX(Component.CENTER_ALIGNMENT); 
+        
         p.add(t);
         p.add(Box.createVerticalStrut(4));
         p.add(s);
@@ -412,55 +444,56 @@ public class UiHelper {
 
     // --------------------- Dialogs --------------------
 
-    /**
-     * Reusable radio-button selection dialog.
-     * Returns selected index, or -1 if cancelled.
-     */
     public static int radioDialog(JFrame parent, String title, String subtitle, String[] options, int currentIndex) {
         JDialog dialog = new JDialog(parent, title, true);
-        dialog.setResizable(false);
+        dialog.setResizable(true);
 
         JPanel panel = dialogPanel(title, subtitle);
 
-        ButtonGroup group = new ButtonGroup();
-        JRadioButton[] radios = new JRadioButton[options.length];
-        int maxTextWidth = 0;
+        // Use buttons instead of radios for better styling
+        JButton[] buttons = new JButton[options.length];
         for (int i = 0; i < options.length; i++) {
-            radios[i] = new JRadioButton(options[i], i == currentIndex);
-            radios[i].setFont(new Font("Segoe UI", Font.PLAIN, 14));
-            radios[i].setBackground(Color.WHITE);
-            group.add(radios[i]);
-            panel.add(radios[i]);
-            panel.add(Box.createVerticalStrut(6));
-            maxTextWidth = Math.max(maxTextWidth,
-                    radios[i].getFontMetrics(radios[i].getFont()).stringWidth(options[i]));
+            String text = options[i];
+            String emoji = "";
+            if (text.equals("PLAYER")) {
+                text = "Player";
+                emoji = "\uD83C\uDFAE"; // Game controller emoji
+            } else if (text.equals("ADMIN")) {
+                text = "Admin";
+                emoji = "\uD83D\uDC51"; // Crown emoji
+            }
+            buttons[i] = menuButton(text, emoji);
+            buttons[i].setMaximumSize(new Dimension(Integer.MAX_VALUE, BTN_HEIGHT));
+            buttons[i].setAlignmentX(Component.CENTER_ALIGNMENT);
         }
 
-        panel.add(Box.createVerticalStrut(12));
-        JButton ok = primaryBtn("Save");
-        ok.setAlignmentX(Component.CENTER_ALIGNMENT);
-        ok.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setBackground(Color.WHITE);
+        buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
+        for (JButton btn : buttons) {
+            buttonPanel.add(btn);
+            buttonPanel.add(Box.createVerticalStrut(8));
+        }
+
+        panel.add(buttonPanel);
 
         final int[] result = { -1 };
-        ok.addActionListener(e -> {
-            for (int i = 0; i < radios.length; i++) {
-                if (radios[i].isSelected()) {
-                    result[0] = i;
-                    break;
-                }
-            }
-            dialog.dispose();
-        });
-        panel.add(ok);
+        for (int i = 0; i < buttons.length; i++) {
+            int idx = i;
+            buttons[i].addActionListener(e -> {
+                result[0] = idx;
+                dialog.dispose();
+            });
+        }
 
         dialog.setContentPane(panel);
-        int width = Math.max(300, maxTextWidth + 100);
-        int height = 130 + options.length * 45;
-        dialog.setSize(width, height);
+        dialog.setSize(420, 90 + options.length * (BTN_HEIGHT + 8));
+        dialog.setMinimumSize(new Dimension(350, 150));
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
         return result[0];
     }
+
 
     public static int listDialog(JFrame parent, String title, String subtitle, String[] options, int currentIndex) {
         JDialog dialog = new JDialog(parent, title, true);
@@ -474,7 +507,7 @@ public class UiHelper {
         list.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
 
         JScrollPane scroll = new JScrollPane(list);
-        scroll.setPreferredSize(new Dimension(300, 180));
+        scroll.setPreferredSize(new Dimension(420, 300));
         scroll.setBorder(new LineBorder(GRAY_BORDER, 1));
         panel.add(scroll);
 
@@ -500,8 +533,10 @@ public class UiHelper {
         });
 
         panel.add(ok);
+        panel.add(Box.createVerticalStrut(12));
         dialog.setContentPane(panel);
-        dialog.setSize(380, 340);
+        dialog.setMinimumSize(new Dimension(460, 460));
+        dialog.setSize(460, 560);
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
         return result[0];
@@ -553,6 +588,23 @@ public class UiHelper {
                 t.getColumnModel().getColumn(ci).setCellRenderer(badge);
             }
         }
+
+
+
+        // FIX: Also apply alternating row colors to the Length column (index 4)
+    t.getColumnModel().getColumn(4).setCellRenderer(new DefaultTableCellRenderer() {
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                boolean isSelected, boolean hasFocus, int row, int column) {
+            Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            c.setBackground(tableRowBg(row, isSelected));
+            setBorder(new EmptyBorder(0, 8, 0, 8));
+            return c;
+        }
+    });
+
+
+
 
         // Player column (index 0) — purple text with person icon
         t.getColumnModel().getColumn(0).setCellRenderer((tbl, val, sel, foc, row, col) -> {
